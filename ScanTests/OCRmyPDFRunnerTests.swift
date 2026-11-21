@@ -5,7 +5,7 @@ final class OCRmyPDFRunnerTests: XCTestCase {
     func testAppleOCRArgumentsSelectLiveText() {
         let input = URL(fileURLWithPath: "/tmp/in.pdf"), output = URL(fileURLWithPath: "/tmp/out.pdf")
         let tesseract = OCRmyPDFRunner.arguments(input: input, output: output, language: .german)
-        XCTAssertFalse(tesseract.contains("--ocr-engine"))
+        XCTAssertEqual(tesseract.firstIndex(of: "--ocr-engine").map { tesseract[$0 + 1] }, "tesseract")
         XCTAssertEqual(tesseract.suffix(2), ["/tmp/in.pdf", "/tmp/out.pdf"])
         let apple = OCRmyPDFRunner.arguments(input: input, output: output, language: .german, usesAppleOCR: true)
         XCTAssertEqual(apple.firstIndex(of: "--ocr-engine").map { apple[$0 + 1] }, "appleocr")
@@ -19,6 +19,15 @@ final class OCRmyPDFRunnerTests: XCTestCase {
         let other = OCRmyPDFRunner.failure(errorOutput: "first\nPriorOcrFoundError: page already has text", status: 6, fileName: "a.pdf")
         XCTAssertFalse(other is OCRmyPDFRunner.LiveTextTimeout)
         XCTAssertTrue(other.localizedDescription.contains("a.pdf"))
+    }
+
+    func testMissingLanguageErrorNamesRequestedLanguageAndKeepsFullDiagnostic() {
+        let diagnostic = "OCR engine does not have language data for the following requested languages: deu\nInstall the missing language data.\nSimplified Chinese is 'chi_sim' and Traditional Chinese is 'chi_tra'."
+        let failure = OCRmyPDFRunner.failure(errorOutput: diagnostic, status: 2, fileName: "scan.pdf", language: .german) as? OCRmyPDFRunner.Failure
+
+        XCTAssertTrue(failure?.localizedDescription.contains("German (Deutsch) (deu)") == true)
+        XCTAssertFalse(failure?.localizedDescription.contains("Chinese") == true)
+        XCTAssertEqual(failure?.diagnostic, diagnostic)
     }
 
     func testCustomPathWinsAndAMissingOneFallsBackToTheSearch() throws {

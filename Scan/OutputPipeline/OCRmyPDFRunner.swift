@@ -123,8 +123,8 @@ nonisolated struct OCRmyPDFRunner: Sendable {
     /// `usesAppleOCR` recognizes with Apple Live Text through the
     /// ocrmypdf-appleocr plugin instead of Tesseract.
     static func arguments(input: URL, output: URL, language: OCRLanguage, usesAppleOCR: Bool = false) -> [String] {
-        var arguments = ["--language", language.tesseractCode, "--skip-text", "--output-type", "pdf"]
-        if usesAppleOCR { arguments += ["--ocr-engine", "appleocr", "--appleocr-recognition-mode", "livetext"] }
+        var arguments = ["--language", language.tesseractCode, "--skip-text", "--output-type", "pdf", "--ocr-engine", usesAppleOCR ? "appleocr" : "tesseract"]
+        if usesAppleOCR { arguments += ["--appleocr-recognition-mode", "livetext"] }
         return arguments + [input.path, output.path]
     }
 
@@ -141,10 +141,24 @@ nonisolated struct OCRmyPDFRunner: Sendable {
     }
 
     /// The error for a run of ocrmypdf on `fileName` that failed.
-    static func failure(errorOutput: String, status: Int32, fileName: String) -> Error {
+    struct Failure: LocalizedError {
+        let message: String
+        let diagnostic: String
+        var errorDescription: String? { message }
+    }
+
+    static func failure(errorOutput: String, status: Int32, fileName: String, language: OCRLanguage = .german, usesAppleOCR: Bool = false) -> Error {
         if errorOutput.contains("Timeout in VKCImageAnalyzerRequest") { return LiveTextTimeout() }
-        let detail = errorOutput.split(separator: "\n").last.map(String.init) ?? "exit status \(status)"
-        return ScannerError.outputFailed("ocrmypdf failed for \(fileName): \(detail)")
+        let engine = usesAppleOCR ? "Apple Live Text" : "Tesseract"
+        let detail: String
+        if errorOutput.localizedCaseInsensitiveContains("does not have language data") || errorOutput.localizedCaseInsensitiveContains("language data for") {
+            detail = "\(engine) OCR is missing language data for \(language.displayName) (\(language.tesseractCode)). Install that language's OCR data and try again."
+        } else {
+            let usefulLines = errorOutput.split(whereSeparator: \.isNewline).map(String.init).filter { !$0.isEmpty }
+            detail = usefulLines.suffix(3).joined(separator: " ")
+        }
+        let message = "ocrmypdf failed for \(fileName): \(detail.isEmpty ? "exit status \(status)" : detail)"
+        return Failure(message: message, diagnostic: errorOutput.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     /// PATH for the child process: ocrmypdf itself calls tesseract and
@@ -169,7 +183,7 @@ nonisolated struct OCRmyPDFRunner: Sendable {
             defer { try? FileManager.default.removeItem(at: output) }
             let result = try await run(arguments: Self.arguments(input: url, output: output, language: language, usesAppleOCR: usesAppleOCR))
             guard result.status == 0, FileManager.default.fileExists(atPath: output.path) else {
-                throw Self.failure(errorOutput: result.errorOutput, status: result.status, fileName: url.lastPathComponent)
+                throw Self.failure(errorOutput: result.errorOutput, status: result.status, fileName: url.lastPathComponent, language: language, usesAppleOCR: usesAppleOCR)
             }
             _ = try FileManager.default.replaceItemAt(url, withItemAt: output)
             processed.append(url)

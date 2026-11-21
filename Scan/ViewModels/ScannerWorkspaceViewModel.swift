@@ -136,10 +136,10 @@ final class ScanNotificationService: NSObject, UNUserNotificationCenterDelegate 
         _ = try? await center.requestAuthorization(options: [.alert, .sound])
     }
 
-    func notifySuccess(identity: ScannerIdentity, outputURLs: [URL], pages: Int) {
+    func notifySuccess(identity: ScannerIdentity, outputURLs: [URL], pages: Int, warning: String? = nil) {
         let content = UNMutableNotificationContent()
-        content.title = "Scan complete"
-        content.body = "\(identity.name) scanned \(pages) page\(pages == 1 ? "" : "s")."
+        content.title = warning == nil ? "Scan complete" : "Scan saved with an OCR warning"
+        content.body = warning ?? "\(identity.name) scanned \(pages) page\(pages == 1 ? "" : "s")."
         content.sound = .default
         content.categoryIdentifier = categoryID
         content.userInfo = ["url": outputURLs.first?.path as Any]
@@ -327,6 +327,7 @@ final class ScannerWorkspaceViewModel {
     private static let openWithKey = "scan.openWithBundleID"
     /// True while ocrmypdf runs on the last export.
     var isRunningOCR = false
+    private(set) var lastOCRWarning: String?
     /// Set while an export runs its OCR and AI steps; nil otherwise.
     private(set) var postScanActivity: PostScanActivity?
     /// How far each page has got in the last export, shown on its thumbnail.
@@ -969,8 +970,12 @@ final class ScannerWorkspaceViewModel {
             }
             log("OCR finished for \(processed.map(\.lastPathComponent).joined(separator: ", ")).")
         } catch {
-            status = .error(error.localizedDescription)
-            log("OCR failed: \(error.localizedDescription)")
+            status = .idle
+            lastOCRWarning = "The PDF was saved, but \(ocrSettings.language.displayName) text recognition failed; the exported PDF was kept unchanged."
+            log("OCR enrichment failed; the exported PDF was kept unchanged. \(error.localizedDescription)")
+            if let failure = error as? OCRmyPDFRunner.Failure, !failure.diagnostic.isEmpty {
+                log("ocrmypdf diagnostic: \(failure.diagnostic)")
+            }
         }
     }
 
