@@ -13,7 +13,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{name} est proposé sur ce Mac par Apple Intelligence dès le texte des premières pages."
+            "value": "{name} est proposé sur ce Mac par Apple Intelligence à partir du texte des premières pages."
           }
         },
         "es": {
@@ -25,7 +25,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "{name}는 첫 페이지의 텍스트에서 Apple Intelligence에 의해 이 Mac에 제안되었습니다."
+            "value": "{name}는 Apple Intelligence가 이 Mac에서 처음 몇 페이지의 텍스트를 바탕으로 제안합니다."
           }
         },
         "nl": {
@@ -37,7 +37,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "{name} viene proposto su questo Mac da Apple Intelligence fin dal testo delle prime pagine."
+            "value": "{name} viene proposto su questo Mac da Apple Intelligence in base al testo delle prime pagine."
           }
         },
         "pt": {
@@ -77,13 +77,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{sender}, {type} et {subject} sont lus sur ce Mac par Apple Intelligence, en utilisant uniquement les mots écrits dans le document. {docdate} est la date à laquelle le document a été rédigé ou la date de numérisation. {person} provient de la liste des personnes dans Paramètres ▸ Langue."
+            "value": "{sender}, {type} et {subject} sont lus sur ce Mac par Apple Intelligence, en utilisant uniquement les mots écrits dans le document. {docdate} est la date à laquelle le document a été rédigé ou la date de numérisation. {person} provient de la liste des personnes dans Réglages ▸ Langue."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple Intelligence lee {sender}, {type} y {subject} en esta Mac, utilizando solo palabras escritas en el documento. {docdate} es la fecha en que se escribió el documento o la fecha de escaneo. {person} proviene de la lista de personas en Configuración ▸ Idioma."
+            "value": "Apple Intelligence lee {sender}, {type} y {subject} en este Mac, utilizando solo palabras escritas en el documento. {docdate} es la fecha en que se escribió el documento o la fecha de escaneo. {person} proviene de la lista de personas en Ajustes ▸ Idioma."
           }
         },
         "ko": {
@@ -107,13 +107,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "{sender}, {type} e {subject} são lidos neste Mac pela Apple Intelligence, usando apenas palavras escritas no documento. {docdate} é a data em que o documento foi escrito ou a data da digitalização. {person} vem da lista de pessoas em Configurações ▸ Idioma."
+            "value": "{sender}, {type} e {subject} são lidos neste Mac pela Apple Intelligence, usando apenas palavras escritas no documento. {docdate} é a data em que o documento foi escrito ou a data da digitalização. {person} vem da lista de pessoas em Ajustes ▸ Idioma."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "{sender}、{type}、{subject} は、Apple Intelligence によってこの Mac 上で読み取られ、ドキュメントに書かれた単語のみが使用されます。 {docdate} は、ドキュメントが書き込まれた日付、またはスキャンした日付です。 {person} は、[設定] ▸ [言語] のユーザー リストから取得されます。"
+            "value": "{sender}、{type}、{subject} は、Apple Intelligence によってこの Mac 上で読み取られ、書類に書かれた単語のみが使用されます。{docdate} は書類が書かれた日付、またはスキャンした日付です。{person} は「設定」▸「言語」の人物リストから取得されます。"
           }
         },
         "tr": {
@@ -451,13 +451,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ {sender}、{type}、および {subject} は空のままです。 {docdate} と {person} は引き続き機能します。"
+            "value": "%@ {sender}、{type}、および {subject} は空のままです。{docdate} と {person} は引き続き機能します。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ {sender}, {type} ve {subject} boş kalır; {docdate} ve {person} hala çalışıyor."
+            "value": "%@ {sender}, {type} ve {subject} boş kalır; {docdate} ve {person} yine de çalışır."
           }
         },
         "ar": {
@@ -473,7 +473,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Firmware %@ ist nicht ausgewählt"
+            "value": "%@-Firmware ist nicht ausgewählt"
           }
         },
         "fr": {
@@ -591,13 +591,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ cihaz yazılımı: %2$@"
+            "value": "%1$@ ürün yazılımı: %2$@"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "البرامج الثابتة %1$@: %2$@"
+            "value": "البرنامج الثابت %1$@: %2$@"
           }
         }
       }
@@ -759,7 +759,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%llddpi"
+            "value": "%lld dpi"
           }
         },
         "nl": {
@@ -811,25 +811,25 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld Seite%2$@ auf %3$@"
+            "value": "%1$lld Seite%2$@ am %3$@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Page %1$lld%2$@ sur %3$@"
+            "value": "%1$lld page%2$@ le %3$@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld página%2$@ en %3$@"
+            "value": "%1$lld página%2$@ el %3$@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld 페이지%2$@ on %3$@"
+            "value": "%3$@에 %1$lld 페이지%2$@"
           }
         },
         "nl": {
@@ -841,13 +841,13 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld pagina%2$@ su %3$@"
+            "value": "%1$lld pagina%2$@ il %3$@"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Página %1$lld%2$@ em %3$@"
+            "value": "%1$lld página%2$@ em %3$@"
           }
         },
         "ja": {
@@ -859,13 +859,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld sayfası%2$@ %3$@ üzerinde"
+            "value": "%3$@ tarihinde %1$lld sayfa%2$@"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "صفحة %1$lld%2$@ على %3$@"
+            "value": "%1$lld صفحة%2$@ في %3$@"
           }
         }
       }
@@ -881,19 +881,19 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld Seite%2$@ am %3$lld Tag%4$@ in %5$@"
+            "value": "%1$lld Seite%2$@ an %3$lld Tag%4$@ im Jahr %5$@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Page %1$lld%2$@ le jour %3$lld%4$@ à %5$@"
+            "value": "%1$lld page%2$@ sur %3$lld jour%4$@ en %5$@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld página%2$@ el día %3$lld%4$@ en %5$@"
+            "value": "%1$lld página%2$@ en %3$lld día%4$@ de %5$@"
           }
         },
         "ko": {
@@ -911,13 +911,13 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld pagina%2$@ il giorno %3$lld%4$@ in %5$@"
+            "value": "%1$lld pagina%2$@ in %3$lld giorno%4$@ nel %5$@"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld página%2$@ no dia %3$lld%4$@ em %5$@"
+            "value": "%1$lld página%2$@ em %3$lld dia%4$@ em %5$@"
           }
         },
         "ja": {
@@ -929,13 +929,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld sayfası%2$@, %3$lld günü%4$@, %5$@"
+            "value": "%5$@ yılında %3$lld gün%4$@ içinde %1$lld sayfa%2$@"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "صفحة %1$lld%2$@ في يوم %3$lld%4$@ في %5$@"
+            "value": "%1$lld صفحة%2$@ خلال %3$lld يوم%4$@ في %5$@"
           }
         }
       }
@@ -987,7 +987,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Página %1$lld%2$@%3$@"
+            "value": "%1$lld página%2$@%3$@"
           }
         },
         "ja": {
@@ -1161,7 +1161,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "활동 기록…"
+            "value": "활동 로그…"
           }
         },
         "nl": {
@@ -1213,13 +1213,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Orientation des pages IA"
+            "value": "Orientation des pages par IA"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Orientación de la página AI"
+            "value": "Orientación de páginas por IA"
           }
         },
         "ko": {
@@ -1237,13 +1237,13 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Orientamento della pagina AI"
+            "value": "Orientamento della pagina con IA"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Orientação da página AI"
+            "value": "Orientação da página com IA"
           }
         },
         "ja": {
@@ -1261,7 +1261,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اتجاه صفحة الذكاء الاصطناعي"
+            "value": "اتجاه الصفحة بالذكاء الاصطناعي"
           }
         }
       }
@@ -1335,7 +1335,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Texterkennung auf dem Gerät von Apple liest jede Seite und dreht sie so, dass der Text aufrecht steht, auch auf den Seiten, die verkehrt herum eingezogen werden. Seiten ohne Text behalten die obige automatische Ausrichtung bei."
+            "value": "Apples Texterkennung auf dem Gerät liest jede Seite und dreht sie so, dass der Text aufrecht steht, auch bei Seiten, die verkehrt herum eingezogen werden. Seiten ohne Text behalten die obige automatische Ausrichtung bei."
           }
         },
         "fr": {
@@ -1347,31 +1347,31 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El reconocimiento de texto en el dispositivo de Apple lee cada página y la gira para que el texto esté en posición vertical, incluidas las páginas que se introducen al revés. Las páginas sin texto mantienen la orientación automática arriba."
+            "value": "El reconocimiento de texto en el dispositivo de Apple lee cada página y la gira para que el texto esté en posición vertical, incluidas las páginas que se introducen al revés. Las páginas sin texto mantienen la orientación automática de arriba."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple의 기기 내 텍스트 인식 기능은 각 페이지를 읽고 페이지를 거꾸로 공급하는 것을 포함하여 텍스트가 똑바로 되도록 바꿉니다. 텍스트가 없는 페이지는 위의 자동 방향을 유지합니다."
+            "value": "Apple의 기기 내 텍스트 인식 기능이 각 페이지를 읽고, 거꾸로 급지된 페이지를 포함하여 텍스트가 똑바로 서도록 페이지를 회전합니다. 텍스트가 없는 페이지는 위의 자동 방향을 유지합니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De tekstherkenning op het apparaat van Apple leest elke pagina en draait deze zodat de tekst rechtop staat, inclusief pagina's die ondersteboven worden ingevoerd. Pagina's zonder tekst behouden de automatische oriëntatie bovenaan."
+            "value": "De tekstherkenning van Apple op het apparaat leest elke pagina en draait deze zodat de tekst rechtop staat, inclusief pagina's die ondersteboven worden ingevoerd. Pagina's zonder tekst behouden de bovenstaande automatische oriëntatie."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il riconoscimento del testo sul dispositivo di Apple legge ogni pagina e la gira in modo che il testo sia verticale, comprese le pagine inserite sottosopra. Le pagine senza testo mantengono l'orientamento automatico riportato sopra."
+            "value": "Il riconoscimento del testo sul dispositivo di Apple legge ogni pagina e la gira in modo che il testo sia nel verso giusto, comprese le pagine inserite sottosopra. Le pagine senza testo mantengono l'orientamento automatico riportato sopra."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O reconhecimento de texto no dispositivo da Apple lê cada página e vira-a para que o texto fique na vertical, incluindo páginas alimentadas de cabeça para baixo. As páginas sem texto mantêm a orientação automática acima."
+            "value": "O reconhecimento de texto no dispositivo da Apple lê cada página e vira-a para que o texto fique na posição correta, incluindo páginas alimentadas de cabeça para baixo. As páginas sem texto mantêm a orientação automática acima."
           }
         },
         "ja": {
@@ -1383,7 +1383,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple'ın cihazdaki metin tanıma özelliği her sayfayı okur ve ters beslenen sayfalar da dahil olmak üzere metnin dik olmasını sağlar. Metin içermeyen sayfalar otomatik yönlendirmeyi yukarıda tutar."
+            "value": "Apple'ın cihazdaki metin tanıma özelliği her sayfayı okur ve ters beslenen sayfalar da dahil olmak üzere metnin dik olmasını sağlar. Metin içermeyen sayfalarda yukarıdaki otomatik yönlendirme geçerli kalır."
           }
         },
         "ar": {
@@ -1411,7 +1411,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se aplica a todos los escáneres. Mantiene el registro después de un bloqueo o bloqueo. Léelo en Terminal con:"
+            "value": "Se aplica a todos los escáneres. Conserva el registro tras un bloqueo o un cierre inesperado. Léelo en Terminal con:"
           }
         },
         "ko": {
@@ -1423,7 +1423,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geldt voor alle scanners. Houdt het logboek bij na vastlopen of crashen. Lees het in Terminal met:"
+            "value": "Geldt voor alle scanners. Het logboek blijft bewaard na vastlopen of een crash. Lees het in Terminal met:"
           }
         },
         "it": {
@@ -1435,25 +1435,25 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplica-se a todos os scanners. Mantém o log após um travamento ou travamento. Leia no Terminal com:"
+            "value": "Aplica-se a todos os scanners. Mantém o registro após um travamento ou encerramento inesperado. Leia no Terminal com:"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すべてのスキャナに適用されます。ハングまたはクラッシュ後にログを保存します。ターミナルで次のように読み取ります。"
+            "value": "すべてのスキャナに適用されます。フリーズやクラッシュの後もログが残ります。ターミナルで次のコマンドを実行して読めます:"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tüm tarayıcılar için geçerlidir. Bir askıda kalma veya çökme sonrasında günlüğü tutar. Terminalde şunu okuyun:"
+            "value": "Tüm tarayıcılar için geçerlidir. Bir askıda kalma veya çökme sonrasında günlüğü tutar. Terminal'de şu komutla okuyun:"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ينطبق على جميع الماسحات الضوئية. يحتفظ بالسجل بعد تعليق أو تعطل. اقرأها في Terminal باستخدام:"
+            "value": "ينطبق على جميع الماسحات الضوئية. يحتفظ بالسجل بعد تعليق أو تعطل. اقرأه في Terminal باستخدام:"
           }
         }
       }
@@ -1469,31 +1469,31 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Page d'alignement automatique"
+            "value": "Aligner automatiquement la page"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Página de alineación automática"
+            "value": "Alinear página automáticamente"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "자동 정렬 페이지"
+            "value": "페이지 자동 정렬"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pagina automatisch uitlijnen"
+            "value": "Lijn pagina automatisch uit"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pagina di allineamento automatico"
+            "value": "Allinea automaticamente pagina"
           }
         },
         "pt": {
@@ -1527,7 +1527,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Automatische Orientierung"
+            "value": "Automatische Ausrichtung"
           }
         },
         "fr": {
@@ -1581,7 +1581,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "التوجه التلقائي"
+            "value": "الاتجاه التلقائي"
           }
         }
       }
@@ -1661,7 +1661,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taille moyenne du fichier"
+            "value": "Taille moyenne des fichiers"
           }
         },
         "es": {
@@ -1709,7 +1709,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "متوسط ​​حجم الملف"
+            "value": "متوسط حجم الملف"
           }
         }
       }
@@ -1749,7 +1749,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pagine medie per scansione"
+            "value": "Media di pagine per scansione"
           }
         },
         "pt": {
@@ -1773,7 +1773,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "متوسط ​​الصفحات لكل مسح"
+            "value": "متوسط الصفحات لكل مسح"
           }
         }
       }
@@ -1789,7 +1789,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Temps d'analyse moyen"
+            "value": "Temps de numérisation moyen"
           }
         },
         "es": {
@@ -1819,7 +1819,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tempo médio de verificação"
+            "value": "Tempo médio de digitalização"
           }
         },
         "ja": {
@@ -1837,7 +1837,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "متوسط ​​وقت المسح"
+            "value": "متوسط وقت المسح"
           }
         }
       }
@@ -1865,7 +1865,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "빈 페이지가 제거되었습니다."
+            "value": "제거된 빈 페이지"
           }
         },
         "nl": {
@@ -1877,7 +1877,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pagine bianche rimosse"
+            "value": "Pagine vuote rimosse"
           }
         },
         "pt": {
@@ -1889,19 +1889,19 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "空白ページが削除されました"
+            "value": "削除した空白ページ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Boş sayfalar kaldırıldı"
+            "value": "Kaldırılan boş sayfalar"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تمت إزالة الصفحات الفارغة"
+            "value": "الصفحات الفارغة المُزالة"
           }
         }
       }
@@ -1911,7 +1911,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der geschäftigste Tag"
+            "value": "Aktivster Tag"
           }
         },
         "fr": {
@@ -1923,13 +1923,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "día más ocupado"
+            "value": "Día con más actividad"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "가장 바쁜 날"
+            "value": "가장 많이 스캔한 날"
           }
         },
         "nl": {
@@ -1953,7 +1953,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最も忙しい日"
+            "value": "最も多かった日"
           }
         },
         "tr": {
@@ -1965,7 +1965,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اليوم الأكثر ازدحاما"
+            "value": "اليوم الأكثر نشاطًا"
           }
         }
       }
@@ -1975,7 +1975,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stornieren"
+            "value": "Abbrechen"
           }
         },
         "fr": {
@@ -1999,13 +1999,13 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annuleren"
+            "value": "Annuleer"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancellare"
+            "value": "Annulla"
           }
         },
         "pt": {
@@ -2023,13 +2023,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İptal etmek"
+            "value": "Vazgeç"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يلغي"
+            "value": "إلغاء"
           }
         }
       }
@@ -2063,7 +2063,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scan annuleren"
+            "value": "Annuleer scan"
           }
         },
         "it": {
@@ -2109,7 +2109,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Analyses annulées"
+            "value": "Numérisations annulées"
           }
         },
         "es": {
@@ -2139,7 +2139,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verificações canceladas"
+            "value": "Digitalizações canceladas"
           }
         },
         "ja": {
@@ -2167,25 +2167,25 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Überprüfen Sie die Sensoren vor dem Scannen"
+            "value": "Sensoren vor dem Scannen überprüfen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifiez les capteurs avant de scanner"
+            "value": "Vérifier les capteurs avant de numériser"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verifique los sensores antes de escanear"
+            "value": "Comprobar los sensores antes de escanear"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "스캔하기 전에 센서를 확인하세요"
+            "value": "스캔 전에 센서 확인"
           }
         },
         "nl": {
@@ -2197,31 +2197,31 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Controllare i sensori prima della scansione"
+            "value": "Controlla i sensori prima della scansione"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verifique os sensores antes de digitalizar"
+            "value": "Verificar os sensores antes de digitalizar"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキャンする前にセンサーを確認してください"
+            "value": "スキャン前にセンサーを確認"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taramadan önce sensörleri kontrol edin"
+            "value": "Taramadan önce sensörleri kontrol et"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تحقق من أجهزة الاستشعار قبل المسح"
+            "value": "التحقق من أجهزة الاستشعار قبل المسح"
           }
         }
       }
@@ -2231,25 +2231,25 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wählen Sie die Firmware %@…"
+            "value": "%@-Firmware auswählen…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez le micrologiciel %@…"
+            "value": "Choisir le micrologiciel %@…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elija el firmware %@..."
+            "value": "Elegir el firmware %@…"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 펌웨어를 선택하세요…"
+            "value": "%@ 펌웨어 선택…"
           }
         },
         "nl": {
@@ -2261,31 +2261,31 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegli il firmware %@..."
+            "value": "Scegli il firmware %@…"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escolha o firmware %@…"
+            "value": "Escolher o firmware %@…"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ファームウェアを選択してください…"
+            "value": "%@ ファームウェアを選択…"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ürün yazılımını seçin…"
+            "value": "%@ ürün yazılımını seç…"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختر البرامج الثابتة %@ ..."
+            "value": "اختيار البرنامج الثابت %@…"
           }
         }
       }
@@ -2295,19 +2295,19 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wählen Sie den Standardspeicherort…"
+            "value": "Standardspeicherort auswählen…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez l'emplacement d'enregistrement par défaut…"
+            "value": "Choisir l'emplacement d'enregistrement par défaut…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elija la ubicación de almacenamiento predeterminada..."
+            "value": "Elegir la ubicación de guardado predeterminada…"
           }
         },
         "ko": {
@@ -2319,37 +2319,37 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kies standaard opslaglocatie…"
+            "value": "Kies standaardopslaglocatie…"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegli la posizione di salvataggio predefinita..."
+            "value": "Scegli la posizione di salvataggio predefinita…"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escolha o local de salvamento padrão…"
+            "value": "Escolher o local de salvamento padrão…"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "デフォルトの保存場所を選択してください…"
+            "value": "デフォルトの保存場所を選択…"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Varsayılan Kaydetme Konumunu Seçin…"
+            "value": "Varsayılan Kaydetme Konumunu Seç…"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختر موقع الحفظ الافتراضي..."
+            "value": "اختيار موقع الحفظ الافتراضي…"
           }
         }
       }
@@ -2365,19 +2365,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez une destination…"
+            "value": "Choisir une destination…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige destino…"
+            "value": "Elegir destino…"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "목적지를 선택하세요…"
+            "value": "저장 위치 선택…"
           }
         },
         "nl": {
@@ -2389,31 +2389,31 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegli la destinazione..."
+            "value": "Scegli la destinazione…"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escolha o destino…"
+            "value": "Escolher o destino…"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "目的地を選択してください…"
+            "value": "保存場所を選択…"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hedef seçin…"
+            "value": "Hedef seç…"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختر الوجهة…"
+            "value": "اختيار الوجهة…"
           }
         }
       }
@@ -2423,19 +2423,19 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wählen Sie Foto…"
+            "value": "Foto auswählen…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez une photo…"
+            "value": "Choisir une photo…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige Foto…"
+            "value": "Elegir foto…"
           }
         },
         "ko": {
@@ -2447,19 +2447,19 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kies Foto…"
+            "value": "Kies foto…"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegli foto..."
+            "value": "Scegli foto…"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escolha a foto…"
+            "value": "Escolher foto…"
           }
         },
         "ja": {
@@ -2471,13 +2471,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fotoğrafı Seçin…"
+            "value": "Fotoğraf Seç…"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختر صورة…"
+            "value": "اختيار صورة…"
           }
         }
       }
@@ -2487,7 +2487,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wählen…"
+            "value": "Auswählen…"
           }
         },
         "fr": {
@@ -2505,19 +2505,19 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "선택하다…"
+            "value": "선택…"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kiezen…"
+            "value": "Kies…"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegliere…"
+            "value": "Scegli…"
           }
         },
         "pt": {
@@ -2529,19 +2529,19 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "選ぶ…"
+            "value": "選択…"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seçmek…"
+            "value": "Seç…"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يختار…"
+            "value": "اختيار…"
           }
         }
       }
@@ -2551,61 +2551,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klar"
+            "value": "Alle entfernen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clair"
+            "value": "Effacer"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claro"
+            "value": "Borrar"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "분명한"
+            "value": "지우기"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Duidelijk"
+            "value": "Wis"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chiaro"
+            "value": "Cancella"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claro"
+            "value": "Limpar"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "クリア"
+            "value": "消去"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Temizlemek"
+            "value": "Temizle"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "واضح"
+            "value": "مسح"
           }
         }
       }
@@ -2615,7 +2615,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gescannte Seiten löschen"
+            "value": "Gescannte Seiten entfernen"
           }
         },
         "fr": {
@@ -2639,7 +2639,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gescande pagina's wissen"
+            "value": "Wis gescande pagina's"
           }
         },
         "it": {
@@ -2657,7 +2657,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキャンしたページをクリアする"
+            "value": "スキャンしたページを消去"
           }
         },
         "tr": {
@@ -2749,7 +2749,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Analyses terminées"
+            "value": "Numérisations terminées"
           }
         },
         "es": {
@@ -2779,7 +2779,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verificações concluídas"
+            "value": "Digitalizações concluídas"
           }
         },
         "ja": {
@@ -2819,7 +2819,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copie el registro de actividad al registro del sistema macOS"
+            "value": "Copiar el registro de actividad en el registro del sistema de macOS"
           }
         },
         "ko": {
@@ -2843,25 +2843,25 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copie o log de atividades para o log do sistema macOS"
+            "value": "Copiar o registro de atividades para o registro do sistema do macOS"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アクティビティ ログを macOS システム ログにコピーする"
+            "value": "アクティビティログを macOS システムログにコピー"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Etkinlik günlüğünü macOS sistem günlüğüne kopyalayın"
+            "value": "Etkinlik günlüğünü macOS sistem günlüğüne kopyala"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "انسخ سجل النشاط إلى سجل نظام macOS"
+            "value": "نسخ سجل النشاط إلى سجل نظام macOS"
           }
         }
       }
@@ -2877,13 +2877,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Commande Copier"
+            "value": "Copier la commande"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "comando copiar"
+            "value": "Copiar el comando"
           }
         },
         "ko": {
@@ -2907,13 +2907,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comando copiar"
+            "value": "Copiar comando"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "コピーコマンド"
+            "value": "コマンドをコピー"
           }
         },
         "tr": {
@@ -2925,7 +2925,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أمر النسخ"
+            "value": "نسخ الأمر"
           }
         }
       }
@@ -2959,7 +2959,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kopieerdetails"
+            "value": "Kopieer details"
           }
         },
         "it": {
@@ -3099,7 +3099,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cortar para conteúdo"
+            "value": "Recortar no conteúdo"
           }
         },
         "ja": {
@@ -3127,7 +3127,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daten geschrieben"
+            "value": "Geschriebene Daten"
           }
         },
         "fr": {
@@ -3151,7 +3151,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gegevens geschreven"
+            "value": "Geschreven gegevens"
           }
         },
         "it": {
@@ -3181,7 +3181,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "البيانات مكتوبة"
+            "value": "البيانات المكتوبة"
           }
         }
       }
@@ -3239,7 +3239,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tarih formatı"
+            "value": "Tarih biçimi"
           }
         },
         "ar": {
@@ -3291,7 +3291,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Localização padrão"
+            "value": "Local padrão"
           }
         },
         "ja": {
@@ -3343,7 +3343,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Standaard OCR-taal"
+            "value": "Standaard-OCR-taal"
           }
         },
         "it": {
@@ -3437,7 +3437,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الملف الشخصي الافتراضي"
+            "value": "ملف التعريف الافتراضي"
           }
         }
       }
@@ -3459,7 +3459,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Borrar"
+            "value": "Eliminar"
           }
         },
         "ko": {
@@ -3471,37 +3471,37 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verwijderen"
+            "value": "Verwijder"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eliminare"
+            "value": "Elimina"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Excluir"
+            "value": "Apagar"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "消去"
+            "value": "削除"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Silmek"
+            "value": "Sil"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يمسح"
+            "value": "حذف"
           }
         }
       }
@@ -3547,7 +3547,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Excluir a página selecionada"
+            "value": "Apagar a página selecionada"
           }
         },
         "ja": {
@@ -3593,7 +3593,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "페이지 기울기 및 자르기"
+            "value": "기울기 보정 및 페이지에 맞게 자르기"
           }
         },
         "nl": {
@@ -3611,25 +3611,25 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desviar e cortar na página"
+            "value": "Endireitar e recortar na página"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "デスキューとページへのトリミング"
+            "value": "傾き補正とページに合わせたトリミング"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eğriliği düzeltin ve sayfaya kırpın"
+            "value": "Eğriliği düzelt ve sayfaya kırp"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "انحرف واقتصاص إلى الصفحة"
+            "value": "تصحيح الانحراف والاقتصاص إلى الصفحة"
           }
         }
       }
@@ -3657,7 +3657,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "목적지"
+            "value": "저장 위치"
           }
         },
         "nl": {
@@ -3681,13 +3681,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "行き先"
+            "value": "保存場所"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Varış noktası"
+            "value": "Hedef"
           }
         },
         "ar": {
@@ -3703,7 +3703,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einzelheiten"
+            "value": "Details"
           }
         },
         "fr": {
@@ -3721,7 +3721,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "세부"
+            "value": "세부정보"
           }
         },
         "nl": {
@@ -3751,7 +3751,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Detaylar"
+            "value": "Ayrıntılar"
           }
         },
         "ar": {
@@ -3773,13 +3773,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les capacités de l'appareil sont lues à l'ouverture de la session Image Capture."
+            "value": "Les capacités de l'appareil sont lues à l'ouverture de la session Transfert d'images."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las capacidades del dispositivo se leen cuando se abre la sesión de Captura de imagen."
+            "value": "Las capacidades del dispositivo se leen cuando se abre la sesión de Captura de Imagen."
           }
         },
         "ko": {
@@ -3797,7 +3797,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le funzionalità del dispositivo vengono lette all'apertura della sessione di acquisizione immagine."
+            "value": "Le funzionalità del dispositivo vengono lette all'apertura della sessione di Acquisizione Immagine."
           }
         },
         "pt": {
@@ -3809,7 +3809,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "デバイスの機能は、イメージ キャプチャ セッションが開くときに読み取られます。"
+            "value": "デバイスの機能は、イメージキャプチャのセッションが開くときに読み取られます。"
           }
         },
         "tr": {
@@ -3879,7 +3879,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Teşhis"
+            "value": "Tanılama"
           }
         },
         "ar": {
@@ -3895,19 +3895,19 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erledigt"
+            "value": "Fertig"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fait"
+            "value": "OK"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hecho"
+            "value": "OK"
           }
         },
         "ko": {
@@ -3919,37 +3919,37 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klaar"
+            "value": "Gereed"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fatto"
+            "value": "Fine"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Feito"
+            "value": "OK"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "終わり"
+            "value": "完了"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tamamlamak"
+            "value": "Bitti"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "منتهي"
+            "value": "تم"
           }
         }
       }
@@ -3959,7 +3959,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Doppeleinzug erkannt: Mehrere Blätter wurden gleichzeitig durchlaufen. Bereits gescannte Seiten bleiben erhalten. Entfernen Sie die Blätter und scannen Sie dann erneut."
+            "value": "Doppeleinzug erkannt: Mehrere Blätter wurden gleichzeitig eingezogen. Bereits gescannte Seiten bleiben erhalten. Entfernen Sie die Blätter und scannen Sie dann erneut."
           }
         },
         "fr": {
@@ -3971,7 +3971,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se detectó doble alimentación: varias hojas pasaron juntas. Las páginas ya escaneadas se conservan. Retire las hojas y luego escanee nuevamente."
+            "value": "Se detectó doble alimentación: varias hojas pasaron juntas. Las páginas ya escaneadas se conservan. Retira las hojas y vuelve a escanear."
           }
         },
         "ko": {
@@ -3983,13 +3983,13 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dubbele invoer gedetecteerd: meerdere vellen tegelijk doorlopen. Reeds gescande pagina's worden bewaard. Verwijder de vellen en scan opnieuw."
+            "value": "Dubbele invoer gedetecteerd: meerdere vellen zijn tegelijk ingevoerd. Reeds gescande pagina's worden bewaard. Verwijder de vellen en scan opnieuw."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rilevata doppia alimentazione: diversi fogli sono stati caricati insieme. Le pagine già scansionate vengono conservate. Rimuovere i fogli, quindi eseguire nuovamente la scansione."
+            "value": "Rilevata doppia alimentazione: diversi fogli sono passati insieme. Le pagine già scansionate vengono conservate. Rimuovi i fogli, quindi esegui di nuovo la scansione."
           }
         },
         "pt": {
@@ -4077,7 +4077,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إدارة شؤون الإعلام"
+            "value": "نقطة في البوصة"
           }
         }
       }
@@ -4105,7 +4105,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "여기에 사진을 놓거나 아래에서 사진을 선택하세요."
+            "value": "여기에 사진을 놓거나 아래에서 사진을 선택하십시오."
           }
         },
         "nl": {
@@ -4117,13 +4117,13 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lascia una foto qui o scegline una qui sotto."
+            "value": "Trascina qui una foto o scegline una qui sotto."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deixe uma foto aqui ou escolha uma abaixo."
+            "value": "Arraste uma foto para cá ou escolha uma abaixo."
           }
         },
         "ja": {
@@ -4151,61 +4151,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Doppeltes Profil"
+            "value": "Profil duplizieren"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Profil en double"
+            "value": "Dupliquer le profil"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perfil duplicado"
+            "value": "Duplicar perfil"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "프로필이 중복되었습니다."
+            "value": "프로필 복제"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dubbel profiel"
+            "value": "Dupliceer profiel"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Profilo duplicato"
+            "value": "Duplica profilo"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perfil duplicado"
+            "value": "Duplicar perfil"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "プロファイルの重複"
+            "value": "プロファイルを複製"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Profili kopyala"
+            "value": "Profili çoğalt"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ملف تعريف مكرر"
+            "value": "تكرار ملف التعريف"
           }
         }
       }
@@ -4227,7 +4227,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada escaneo y exportación se cuenta para su escáner. La historia permanece en esta Mac."
+            "value": "Cada escaneo y exportación se cuenta para su escáner. El historial se queda en este Mac."
           }
         },
         "ko": {
@@ -4251,13 +4251,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada digitalização e exportação é contada para seu scanner. A história permanece neste Mac."
+            "value": "Cada digitalização e exportação é contada para seu scanner. O histórico permanece neste Mac."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すべてのスキャンとエクスポートは、そのスキャナーに対してカウントされます。履歴はこの Mac に残ります。"
+            "value": "すべてのスキャンと書き出しは、スキャナごとにカウントされます。履歴はこの Mac に残ります。"
           }
         },
         "tr": {
@@ -4269,7 +4269,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يتم احتساب كل عملية مسح وتصدير للماسح الضوئي الخاص بها. يبقى التاريخ على جهاز Mac هذا."
+            "value": "يتم احتساب كل عملية مسح وتصدير للماسح الضوئي الخاص بها. يبقى السجل على جهاز Mac هذا."
           }
         }
       }
@@ -4285,13 +4285,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chaque page numérisée s'est révélée vierge. Désactivez la suppression des pages blanches pour les voir."
+            "value": "Toutes les pages numérisées sont blanches. Désactivez la suppression des pages blanches pour les voir."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada página escaneada se encontró en blanco. Desactiva la eliminación de páginas en blanco para verlas."
+            "value": "Todas las páginas escaneadas están en blanco. Desactiva la eliminación de páginas en blanco para verlas."
           }
         },
         "ko": {
@@ -4361,7 +4361,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "내보내다"
+            "value": "내보내기"
           }
         },
         "nl": {
@@ -4373,7 +4373,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esportare"
+            "value": "Esporta"
           }
         },
         "pt": {
@@ -4385,19 +4385,19 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "輸出"
+            "value": "書き出し"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İhracat"
+            "value": "Dışa Aktar"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يصدّر"
+            "value": "تصدير"
           }
         }
       }
@@ -4413,7 +4413,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exporter des pages"
+            "value": "Exporter les pages"
           }
         },
         "es": {
@@ -4431,7 +4431,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pagina's exporteren"
+            "value": "Exporteer pagina's"
           }
         },
         "it": {
@@ -4449,7 +4449,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ページのエクスポート"
+            "value": "ページを書き出す"
           }
         },
         "tr": {
@@ -4477,7 +4477,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Échec des analyses"
+            "value": "Numérisations échouées"
           }
         },
         "es": {
@@ -4507,7 +4507,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Falha nas verificações"
+            "value": "Digitalizações com falha"
           }
         },
         "ja": {
@@ -4525,7 +4525,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "فشل عمليات الفحص"
+            "value": "عمليات المسح الفاشلة"
           }
         }
       }
@@ -4885,7 +4885,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trova gli scanner collegati e aggiorna l'elenco dei dispositivi di scansione."
+            "value": "Trova gli scanner collegati e aggiorna l'elenco dei dispositivi di Scan."
           }
         },
         "pt": {
@@ -4897,7 +4897,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "接続されているスキャナを検索し、スキャンのデバイス リストを更新します。"
+            "value": "接続されているスキャナを検索し、Scan のデバイスリストを更新します。"
           }
         },
         "tr": {
@@ -4909,7 +4909,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "البحث عن الماسحات الضوئية المتصلة وتحديث قائمة أجهزة المسح الضوئي."
+            "value": "يبحث عن الماسحات الضوئية المتصلة ويحدّث قائمة الأجهزة في Scan."
           }
         }
       }
@@ -4983,7 +4983,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Für {date}, {docdate} und {time}: yyyy = Jahr, MM = Monat, dd = Tag, HH = Stunde, mm = Minute, ss = Sekunde; zum Beispiel dd.MM.yyyy. Leer verwendet den Standardwert."
+            "value": "Für {date}, {docdate} und {time}: yyyy = Jahr, MM = Monat, dd = Tag, HH = Stunde, mm = Minute, ss = Sekunde; zum Beispiel dd.MM.yyyy. Lassen Sie das Feld leer, um den Standardwert zu verwenden."
           }
         },
         "fr": {
@@ -5007,7 +5007,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voor {date}, {docdate} en {time}: yyyy = jaar, MM = maand, dd = dag, HH = uur, mm = minuut, ss = seconde; bijvoorbeeld dd.MM.yyyy. Leeg gebruikt de standaardwaarde."
+            "value": "Voor {date}, {docdate} en {time}: yyyy = jaar, MM = maand, dd = dag, HH = uur, mm = minuut, ss = seconde; bijvoorbeeld dd.MM.yyyy. Laat leeg om de standaardwaarde te gebruiken."
           }
         },
         "it": {
@@ -5053,19 +5053,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour le token {person} du modèle de nom de fichier : une personne par ligne, par exemple Anna = Anna Schmidt, Schmidt Anna. Si le document contient « Anna Schmidt » ou « Schmidt Anna », « Anna » est ajouté au nom du fichier."
+            "value": "Pour le jeton {person} du modèle de nom de fichier : une personne par ligne, par exemple Anna = Anna Schmidt, Schmidt Anna. Si le document contient « Anna Schmidt » ou « Schmidt Anna », « Anna » est ajouté au nom du fichier."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para el token {person} de la plantilla de nombre de archivo: una persona por línea, por ejemplo Anna = Anna Schmidt, Schmidt Anna. Si el documento contiene \"Anna Schmidt\" o \"Schmidt Anna\", se agrega \"Anna\" al nombre del archivo."
+            "value": "Para la variable {person} de la plantilla de nombre de archivo: una persona por línea, por ejemplo Anna = Anna Schmidt, Schmidt Anna. Si el documento contiene \"Anna Schmidt\" o \"Schmidt Anna\", se agrega \"Anna\" al nombre del archivo."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "파일 이름 템플릿의 {person} 토큰의 경우: 한 줄에 한 사람씩(예: Anna = Anna Schmidt, Schmidt Anna) 문서에 \"Anna Schmidt\" 또는 \"Schmidt Anna\"가 포함된 경우 파일 이름에 \"Anna\"가 추가됩니다."
+            "value": "파일 이름 템플릿의 {person} 토큰: 한 줄에 한 사람씩 입력합니다(예: Anna = Anna Schmidt, Schmidt Anna). 문서에 \"Anna Schmidt\" 또는 \"Schmidt Anna\"가 포함되어 있으면 파일 이름에 \"Anna\"가 추가됩니다."
           }
         },
         "nl": {
@@ -5117,7 +5117,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gefunden %1$lld %2$@."
+            "value": "%1$lld %2$@ gefunden."
           }
         },
         "fr": {
@@ -5235,7 +5235,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "وجدت تلقائيا"
+            "value": "يُعثر عليه تلقائيًا"
           }
         }
       }
@@ -5327,7 +5327,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "영상"
+            "value": "이미지"
           }
         },
         "nl": {
@@ -5373,7 +5373,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erhöhen Sie den Wert, um schwache Schatten durch Falten und Papiertexturen zu unterdrücken. Reduzieren Sie es, um leichte Bleistiftstriche und subtile Details beizubehalten."
+            "value": "Erhöhen Sie den Wert, um schwache Schatten durch Falten und Papiertexturen zu unterdrücken. Reduzieren Sie ihn, um leichte Bleistiftstriche und subtile Details beizubehalten."
           }
         },
         "fr": {
@@ -5385,25 +5385,25 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aumente para suprimir las sombras tenues de los pliegues y la textura del papel; redúzcalo para conservar ligeras marcas de lápiz y detalles sutiles."
+            "value": "Auméntalo para suprimir las sombras tenues de los pliegues y la textura del papel; redúcelo para conservar ligeras marcas de lápiz y detalles sutiles."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "주름과 종이 질감으로 인한 희미한 그림자를 억제하려면 높이십시오. 가벼운 연필 자국과 미묘한 디테일을 유지하려면 크기를 줄이세요."
+            "value": "주름과 종이 질감으로 인한 희미한 그림자를 억제하려면 높이십시오. 가벼운 연필 자국과 미묘한 디테일을 유지하려면 낮추십시오."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vergroten om vage schaduwen van vouwen en papiertextuur te onderdrukken; verklein het om lichte potloodstrepen en subtiele details te behouden."
+            "value": "Verhoog de waarde om vage schaduwen van vouwen en papiertextuur te onderdrukken; verlaag deze om lichte potloodstrepen en subtiele details te behouden."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aumentare per eliminare le ombre deboli dovute alle pieghe e alla trama della carta; riducilo per conservare leggeri segni di matita e dettagli sottili."
+            "value": "Aumentalo per eliminare le ombre deboli dovute alle pieghe e alla trama della carta; riducilo per conservare leggeri segni di matita e dettagli sottili."
           }
         },
         "pt": {
@@ -5415,13 +5415,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "増やすと、折り目や紙の質感によるかすかな影が抑制されます。軽い鉛筆の跡や微妙なディテールを残すために縮小します。"
+            "value": "値を上げると、折り目や紙の質感によるかすかな影が抑えられます。薄い鉛筆の跡や細かいディテールを残すには、値を下げます。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kırışıklardan ve kağıt dokusundan kaynaklanan soluk gölgeleri bastırmak için artırın; Açık kalem izlerini ve ince ayrıntıları korumak için azaltın."
+            "value": "Kırışıklardan ve kağıt dokusundan kaynaklanan soluk gölgeleri bastırmak için artırın; açık kalem izlerini ve ince ayrıntıları korumak için azaltın."
           }
         },
         "ar": {
@@ -5449,7 +5449,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "calidad JPEG"
+            "value": "Calidad JPEG"
           }
         },
         "ko": {
@@ -5537,7 +5537,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Linguagem"
+            "value": "Idioma"
           }
         },
         "ja": {
@@ -5571,7 +5571,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Langue / ROC"
+            "value": "Langue / OCR"
           }
         },
         "es": {
@@ -5635,13 +5635,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La plus grande analyse"
+            "value": "Plus grande numérisation"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "escaneo más grande"
+            "value": "Escaneo más grande"
           }
         },
         "ko": {
@@ -5665,7 +5665,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Maior varredura"
+            "value": "Maior digitalização"
           }
         },
         "ja": {
@@ -5735,7 +5735,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最終エクスポート: %@"
+            "value": "最後の書き出し: %@"
           }
         },
         "tr": {
@@ -5763,13 +5763,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dernière analyse"
+            "value": "Dernière numérisation"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "último escaneo"
+            "value": "Último escaneo"
           }
         },
         "ko": {
@@ -5793,7 +5793,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Última verificação"
+            "value": "Última digitalização"
           }
         },
         "ja": {
@@ -5821,61 +5821,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Starten Sie „Beim Anmelden scannen“."
+            "value": "Scan beim Anmelden starten"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lancer Scan lors de la connexion"
+            "value": "Ouvrir Scan à l'ouverture de session"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inicie Escanear al iniciar sesión"
+            "value": "Abrir Scan al iniciar sesión"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "로그인 시 스캔 실행"
+            "value": "로그인 시 Scan 실행"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start Scannen bij inloggen"
+            "value": "Start Scan bij inloggen"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avvia Scansione all'accesso"
+            "value": "Avvia Scan all'accesso"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inicie a verificação no login"
+            "value": "Abrir o Scan ao iniciar sessão"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ログイン時にスキャンを開始する"
+            "value": "ログイン時に Scan を起動"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giriş sırasında Taramayı başlat"
+            "value": "Giriş sırasında Scan'i başlat"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إطلاق المسح عند تسجيل الدخول"
+            "value": "فتح Scan عند تسجيل الدخول"
           }
         }
       }
@@ -5885,19 +5885,19 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Legacy ScanSnap und USB der Fi-Serie (S300 Experimental) plus Bilderfassung"
+            "value": "Ältere ScanSnap-Modelle und die fi-Serie über USB (S300 experimentell) plus Image Capture"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "ScanSnap hérité et USB série fi (S300 expérimental) plus capture d'images"
+            "value": "ScanSnap hérité et USB série fi (S300 expérimental) plus Transfert d'images"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "ScanSnap heredado y USB serie fi (S300 experimental) más captura de imagen"
+            "value": "ScanSnap heredado y USB serie fi (S300 experimental) más Captura de Imagen"
           }
         },
         "ko": {
@@ -5909,25 +5909,25 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Legacy ScanSnap en fi-serie USB (S300 experimenteel) plus Image Capture"
+            "value": "Oudere ScanSnap-modellen en de fi-serie via USB (S300 experimenteel) plus Image Capture"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "ScanSnap legacy e USB serie fi (S300 sperimentale) più Acquisizione immagine"
+            "value": "ScanSnap legacy e USB serie fi (S300 sperimentale) più Acquisizione Immagine"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "ScanSnap legado e USB da série fi (S300 experimental) mais captura de imagem"
+            "value": "ScanSnap legado e USB da série fi (S300 experimental) mais Captura de Imagem"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "レガシー ScanSnap および fi シリーズ USB (S300 実験的) とイメージ キャプチャ"
+            "value": "レガシー ScanSnap および fi シリーズ USB (S300 実験的) とイメージキャプチャ"
           }
         },
         "tr": {
@@ -5939,7 +5939,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Legacy ScanSnap وfi-series USB (S300 التجريبي) بالإضافة إلى ميزة التقاط الصور"
+            "value": "أجهزة ScanSnap القديمة وسلسلة fi عبر USB (S300 تجريبي) بالإضافة إلى التقاط الصور"
           }
         }
       }
@@ -5967,7 +5967,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "더 적은"
+            "value": "적음"
           }
         },
         "nl": {
@@ -6013,49 +6013,49 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manuelle Exporte, automatische Speicherungen und über Verknüpfungen ausgeführte Scans werden in diesem Ordner gespeichert."
+            "value": "Manuelle Exporte, automatische Speicherungen und über Kurzbefehle ausgeführte Scans werden in diesem Ordner gespeichert."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les exportations manuelles, les sauvegardes automatiques et les analyses exécutées à partir des raccourcis sont enregistrées dans ce dossier."
+            "value": "Les exportations manuelles, les enregistrements automatiques et les numérisations lancées depuis Raccourcis sont placés dans ce dossier."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las exportaciones manuales, los guardados automáticos y los escaneos ejecutados desde Accesos directos se guardan en esta carpeta."
+            "value": "Las exportaciones manuales, los guardados automáticos y los escaneos ejecutados desde Atajos se guardan en esta carpeta."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "바로가기에서 실행되는 수동 내보내기, 자동 저장 및 스캔이 이 폴더에 저장됩니다."
+            "value": "수동 내보내기, 자동 저장 및 단축어에서 실행한 스캔은 이 폴더에 저장됩니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Handmatige exports, automatische opslag en scans uitgevoerd vanuit Snelkoppelingen worden in deze map opgeslagen."
+            "value": "Handmatige exports, automatische opslag en scans uitgevoerd vanuit Opdrachten worden in deze map opgeslagen."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le esportazioni manuali, i salvataggi automatici e le scansioni eseguite dai collegamenti vengono salvati in questa cartella."
+            "value": "Le esportazioni manuali, i salvataggi automatici e le scansioni eseguite da Comandi Rapidi vengono salvati in questa cartella."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exportações manuais, salvamentos automáticos e verificações executadas a partir de atalhos são salvas nesta pasta."
+            "value": "Exportações manuais, salvamentos automáticos e digitalizações executadas pelo app Atalhos são salvos nesta pasta."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "手動エクスポート、自動保存、およびショートカットから実行されたスキャンは、このフォルダーに保存されます。"
+            "value": "手動での書き出し、自動保存、およびショートカットから実行されたスキャンは、このフォルダに保存されます。"
           }
         },
         "tr": {
@@ -6067,7 +6067,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يتم حفظ عمليات التصدير اليدوية والحفظ التلقائي وعمليات الفحص التي يتم إجراؤها من الاختصارات في هذا المجلد."
+            "value": "يتم حفظ عمليات التصدير اليدوية والحفظ التلقائي وعمليات المسح التي يتم إجراؤها من الاختصارات في هذا المجلد."
           }
         }
       }
@@ -6107,7 +6107,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Misura il tono della carta di ogni pagina e lo allunga al bianco, come fa ScanSnap Home; il nero resta nero."
+            "value": "Misura il tono della carta di ogni pagina e lo porta al bianco, come fa ScanSnap Home; il nero resta nero."
           }
         },
         "pt": {
@@ -6119,13 +6119,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ScanSnap Home と同様に、各ページの紙のトーンを測定し、白に引き伸ばします。黒は黒のまま。"
+            "value": "ScanSnap Home と同様に、各ページの紙のトーンを測定し、白に引き伸ばします。黒は黒のままです。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "ScanSnap Home'un yaptığı gibi her sayfanın kağıt tonunu ölçer ve onu beyaza kadar uzatır; siyah siyah kalır."
+            "value": "ScanSnap Home'un yaptığı gibi her sayfanın kağıt tonunu ölçer ve beyaza çeker; siyah siyah kalır."
           }
         },
         "ar": {
@@ -6223,7 +6223,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "더"
+            "value": "많음"
           }
         },
         "nl": {
@@ -6247,13 +6247,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "もっと"
+            "value": "多い"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daha"
+            "value": "Çok"
           }
         },
         "ar": {
@@ -6287,7 +6287,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "복수급지(스테이플)"
+            "value": "복수 급지(스테이플)"
           }
         },
         "nl": {
@@ -6311,7 +6311,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "マルチフィード（ステープル）"
+            "value": "重送（ホチキス留め）"
           }
         },
         "tr": {
@@ -6323,7 +6323,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "التغذية المتعددة (المواد الغذائية الأساسية)"
+            "value": "التغذية المتعددة (الدبابيس)"
           }
         }
       }
@@ -6357,7 +6357,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Detectie van meerdere invoer"
+            "value": "Detectie van multi-invoer"
           }
         },
         "it": {
@@ -6403,7 +6403,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les nouveaux scans ne sont pas comptés. Les chiffres ci-dessus restent tels quels."
+            "value": "Les nouvelles numérisations ne sont pas comptées. Les chiffres ci-dessus restent tels quels."
           }
         },
         "es": {
@@ -6433,7 +6433,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Novas varreduras não são contadas. Os números acima permanecem como estão."
+            "value": "Novas digitalizações não são contadas. Os números acima permanecem como estão."
           }
         },
         "ja": {
@@ -6537,7 +6537,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No hay fotos disponibles para este modelo."
+            "value": "No hay ninguna foto disponible para este modelo"
           }
         },
         "ko": {
@@ -6579,7 +6579,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا توجد صورة متاحة لهذا النموذج"
+            "value": "لا توجد صورة متاحة لهذا الطراز"
           }
         }
       }
@@ -6589,25 +6589,25 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es wurden noch keine Scans aufgezeichnet. Der Scan zeichnet den Verlauf von nun an auf; Frühere Scans werden nicht gezählt."
+            "value": "Es wurden noch keine Scans aufgezeichnet. Scan zeichnet den Verlauf ab jetzt auf; frühere Scans werden nicht gezählt."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun scan enregistré pour l'instant. Scan enregistre désormais l'historique ; les analyses antérieures ne sont pas comptées."
+            "value": "Aucune numérisation enregistrée pour l'instant. Scan enregistre désormais l'historique ; les numérisations antérieures ne sont pas comptées."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aún no se han registrado escaneos. Scan registra el historial a partir de ahora; Los escaneos anteriores no se cuentan."
+            "value": "Aún no se han registrado escaneos. Scan registra el historial a partir de ahora; los escaneos anteriores no se cuentan."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아직 기록된 스캔이 없습니다. 스캔은 지금부터 기록을 기록합니다. 이전 스캔은 계산되지 않습니다."
+            "value": "아직 기록된 스캔이 없습니다. Scan은 지금부터 기록을 남깁니다. 이전 스캔은 계산되지 않습니다."
           }
         },
         "nl": {
@@ -6619,31 +6619,31 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessuna scansione ancora registrata. La scansione registra la cronologia da ora in poi; le scansioni precedenti non vengono conteggiate."
+            "value": "Nessuna scansione ancora registrata. Scan registra la cronologia da ora in poi; le scansioni precedenti non vengono conteggiate."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nenhuma varredura registrada ainda. A varredura registra o histórico a partir de agora; verificações anteriores não são contadas."
+            "value": "Nenhuma digitalização registrada ainda. O Scan registra o histórico a partir de agora; digitalizações anteriores não são contadas."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まだスキャンは記録されていません。スキャンは今後履歴を記録します。以前のスキャンはカウントされません。"
+            "value": "まだスキャンは記録されていません。Scan は今後の履歴を記録します。以前のスキャンはカウントされません。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Henüz kayıtlı tarama yok. Tarama artık geçmişi kaydeder; daha önceki taramalar sayılmaz."
+            "value": "Henüz kayıtlı tarama yok. Scan geçmişi bundan sonra kaydeder; daha önceki taramalar sayılmaz."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يتم تسجيل أي عمليات مسح حتى الآن. يقوم المسح بتسجيل التاريخ من الآن فصاعدا؛ لا يتم احتساب عمليات الفحص السابقة."
+            "value": "لم يتم تسجيل أي عمليات مسح حتى الآن. يحفظ Scan السجل من الآن فصاعدًا؛ لا يتم احتساب عمليات المسح السابقة."
           }
         }
       }
@@ -6665,7 +6665,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "motor de reconocimiento óptico de caracteres"
+            "value": "Motor de OCR"
           }
         },
         "ko": {
@@ -6729,7 +6729,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "lenguaje OCR"
+            "value": "Idioma de OCR"
           }
         },
         "ko": {
@@ -6747,7 +6747,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Linguaggio OCR"
+            "value": "Lingua OCR"
           }
         },
         "pt": {
@@ -6851,19 +6851,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "chemin ocrmypdf"
+            "value": "Chemin d'ocrmypdf"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "ruta ocrmypdf"
+            "value": "Ruta de ocrmypdf"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "OcrmyPDF 경로"
+            "value": "ocrmypdf 경로"
           }
         },
         "nl": {
@@ -6875,13 +6875,13 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "percorso ocrmypdf"
+            "value": "Percorso di ocrmypdf"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "caminho ocrmypdf"
+            "value": "Caminho do ocrmypdf"
           }
         },
         "ja": {
@@ -6899,7 +6899,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مسار اوكرمي بي دي اف"
+            "value": "مسار ocrmypdf"
           }
         }
       }
@@ -6921,13 +6921,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se encontró ocrmypdf. Instálelo con \"brew install ocrmypdf\"."
+            "value": "No se encontró ocrmypdf. Instálalo con \"brew install ocrmypdf\"."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "ocrmypdf를 찾을 수 없습니다. \"brew install ocrmypdf\"로 설치하세요."
+            "value": "ocrmypdf를 찾을 수 없습니다. \"brew install ocrmypdf\"로 설치하십시오."
           }
         },
         "nl": {
@@ -6951,7 +6951,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ocrmypdfが見つかりませんでした。 「brew install ocrmypdf」でインストールします。"
+            "value": "ocrmypdfが見つかりませんでした。「brew install ocrmypdf」でインストールしてください。"
           }
         },
         "tr": {
@@ -6985,13 +6985,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apagado"
+            "value": "Desactivado"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "끄다"
+            "value": "끔"
           }
         },
         "nl": {
@@ -7003,7 +7003,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spento"
+            "value": "Disattivato"
           }
         },
         "pt": {
@@ -7027,7 +7027,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عن"
+            "value": "إيقاف"
           }
         }
       }
@@ -7067,7 +7067,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo pagine bianche"
+            "value": "Solo pagine vuote"
           }
         },
         "pt": {
@@ -7101,61 +7101,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffnen Sie „Scannen“."
+            "value": "Scan öffnen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrir l'analyse"
+            "value": "Ouvrir Scan"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir escaneo"
+            "value": "Abrir Scan"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오픈 스캔"
+            "value": "Scan 열기"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Scannen"
+            "value": "Open Scan"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apri Scansione"
+            "value": "Apri Scan"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir verificação"
+            "value": "Abrir o Scan"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "オープンスキャン"
+            "value": "Scan を開く"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taramayı Aç"
+            "value": "Scan'i Aç"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "افتح المسح"
+            "value": "فتح Scan"
           }
         }
       }
@@ -7165,61 +7165,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scan öffnen."
+            "value": "Scan wird geöffnet."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouverture de la numérisation."
+            "value": "Ouverture de Scan."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escaneo de apertura."
+            "value": "Abriendo Scan."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "스캔을 여는 중입니다."
+            "value": "Scan을 여는 중입니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scan openen."
+            "value": "Scan wordt geopend."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scansione in apertura."
+            "value": "Apertura di Scan in corso."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrindo digitalização."
+            "value": "Abrindo o Scan."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキャンを開きます。"
+            "value": "Scan を開いています。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tarama açılıyor."
+            "value": "Scan açılıyor."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "فتح المسح."
+            "value": "جارٍ فتح Scan."
           }
         }
       }
@@ -7235,19 +7235,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre l'espace de travail Numériser."
+            "value": "Ouvre l'espace de travail de Scan."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre el espacio de trabajo Escanear."
+            "value": "Abre el espacio de trabajo de Scan."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "스캔 작업 공간을 엽니다."
+            "value": "Scan 작업 공간을 엽니다."
           }
         },
         "nl": {
@@ -7259,31 +7259,31 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apre l'area di lavoro Scansione."
+            "value": "Apre l'area di lavoro di Scan."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre o espaço de trabalho Verificação."
+            "value": "Abre o espaço de trabalho do Scan."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキャンワークスペースを開きます。"
+            "value": "Scan のワークスペースを開きます。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tarama çalışma alanını açar."
+            "value": "Scan çalışma alanını açar."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يفتح مساحة عمل المسح الضوئي."
+            "value": "يفتح مساحة عمل Scan."
           }
         }
       }
@@ -7299,19 +7299,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sortir"
+            "value": "Sortie"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Producción"
+            "value": "Salida"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "산출"
+            "value": "출력"
           }
         },
         "nl": {
@@ -7323,7 +7323,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Produzione"
+            "value": "Uscita"
           }
         },
         "pt": {
@@ -7363,13 +7363,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sortie DPI %lld"
+            "value": "Résolution de sortie : %lld ppp"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salida DPI %lld"
+            "value": "Resolución de salida: %lld ppp"
           }
         },
         "ko": {
@@ -7381,7 +7381,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uitvoer DPI %lld"
+            "value": "Uitvoer-DPI %lld"
           }
         },
         "it": {
@@ -7411,7 +7411,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إخراج نقطة في البوصة %lld"
+            "value": "دقة الإخراج: %lld نقطة في البوصة"
           }
         }
       }
@@ -7445,7 +7445,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Via Wi-Fi kunnen de sensoren niet worden gecontroleerd voordat ze worden gescand."
+            "value": "Via Wi-Fi kunnen de sensoren niet vóór het scannen worden gecontroleerd."
           }
         },
         "it": {
@@ -7567,7 +7567,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "paginas"
+            "value": "Páginas"
           }
         },
         "ko": {
@@ -7695,19 +7695,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "limpieza de papel"
+            "value": "Limpieza del papel"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "종이 청소"
+            "value": "종이 정리"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Papier opruimen"
+            "value": "Papier opschonen"
           }
         },
         "it": {
@@ -7759,7 +7759,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atasco de papel. Retire la hoja atascada y luego escanee nuevamente."
+            "value": "Atasco de papel. Retira la hoja atascada y vuelve a escanear."
           }
         },
         "ko": {
@@ -7777,7 +7777,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inceppamento della carta. Remove the stuck sheet, then scan again."
+            "value": "Inceppamento della carta. Rimuovi il foglio bloccato, quindi esegui di nuovo la scansione."
           }
         },
         "pt": {
@@ -7875,7 +7875,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menschen"
+            "value": "Personen"
           }
         },
         "fr": {
@@ -7887,7 +7887,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gente"
+            "value": "Personas"
           }
         },
         "ko": {
@@ -7899,7 +7899,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mensen"
+            "value": "Personen"
           }
         },
         "it": {
@@ -7917,19 +7917,19 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "人々"
+            "value": "人物"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İnsanlar"
+            "value": "Kişiler"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الناس"
+            "value": "الأشخاص"
           }
         }
       }
@@ -7987,7 +7987,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@'un fotoğrafı"
+            "value": "%@ fotoğrafı"
           }
         },
         "ar": {
@@ -8057,7 +8057,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يعالج"
+            "value": "المعالجة"
           }
         }
       }
@@ -8121,7 +8121,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "معالجة %lld..."
+            "value": "جارٍ معالجة %lld…"
           }
         }
       }
@@ -8185,7 +8185,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "جارٍ معالجة الصفحات..."
+            "value": "جارٍ معالجة الصفحات…"
           }
         }
       }
@@ -8213,7 +8213,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "윤곽"
+            "value": "프로필"
           }
         },
         "nl": {
@@ -8237,7 +8237,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "プロフィール"
+            "value": "プロファイル"
           }
         },
         "tr": {
@@ -8249,7 +8249,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حساب تعريفي"
+            "value": "ملف التعريف"
           }
         }
       }
@@ -8313,7 +8313,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الملف الشخصي لـ %@"
+            "value": "ملف التعريف لـ %@"
           }
         }
       }
@@ -8377,7 +8377,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اسم الملف الشخصي"
+            "value": "اسم ملف التعريف"
           }
         }
       }
@@ -8451,19 +8451,19 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurzer Blick"
+            "value": "Übersicht"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aperçu rapide"
+            "value": "Coup d'œil"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vista rápida"
+            "value": "Vista Rápida"
           }
         },
         "ko": {
@@ -8475,19 +8475,19 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Snel kijken"
+            "value": "Snel bekijken"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sguardo veloce"
+            "value": "Quick Look"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Olhar rápido"
+            "value": "Visualização Rápida"
           }
         },
         "ja": {
@@ -8515,43 +8515,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schnellansicht der ausgewählten Seite"
+            "value": "Übersicht der ausgewählten Seite"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aperçu rapide de la page sélectionnée"
+            "value": "Coup d'œil sur la page sélectionnée"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Página seleccionada de vista rápida"
+            "value": "Vista Rápida de la página seleccionada"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quick Look 선택 페이지"
+            "value": "선택한 페이지 훑어보기"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Snelle weergave van geselecteerde pagina"
+            "value": "Bekijk geselecteerde pagina snel"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Visualizzazione rapida della pagina selezionata"
+            "value": "Quick Look della pagina selezionata"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Página selecionada de visualização rápida"
+            "value": "Visualização Rápida da página selecionada"
           }
         },
         "ja": {
@@ -8655,7 +8655,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lee el estado del escáner antes de la primera hoja. Una cubierta abierta, una alimentación múltiple o un error resultante de un atasco de papel (luz naranja) detiene el escaneo con un mensaje claro."
+            "value": "Lee el estado del escáner antes de la primera hoja. Una tapa abierta, una alimentación múltiple o un error resultante de un atasco de papel (luz naranja) detiene el escaneo con un mensaje claro."
           }
         },
         "ko": {
@@ -8707,13 +8707,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeichnen Sie Scanstatistiken auf"
+            "value": "Scanstatistiken aufzeichnen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enregistrer les statistiques d'analyse"
+            "value": "Enregistrer les statistiques de numérisation"
           }
         },
         "es": {
@@ -8743,7 +8743,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registrar estatísticas de varredura"
+            "value": "Registrar estatísticas de digitalização"
           }
         },
         "ja": {
@@ -8755,13 +8755,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tarama istatistiklerini kaydedin"
+            "value": "Tarama istatistiklerini kaydet"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "سجل إحصائيات المسح"
+            "value": "تسجيل إحصائيات المسح"
           }
         }
       }
@@ -8777,25 +8777,25 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enregistré depuis %@."
+            "value": "Enregistré depuis le %@."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grabado desde %@."
+            "value": "Registrado desde el %@."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 이후 녹음되었습니다."
+            "value": "%@부터 기록되었습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opgenomen sinds %@."
+            "value": "Geregistreerd sinds %@."
           }
         },
         "it": {
@@ -8807,7 +8807,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gravado desde %@."
+            "value": "Registrado desde %@."
           }
         },
         "ja": {
@@ -8819,7 +8819,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@'den bu yana kaydedildi."
+            "value": "%@ tarihinden bu yana kaydediliyor."
           }
         },
         "ar": {
@@ -8835,7 +8835,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktualisieren Sie die Scanner"
+            "value": "Scanner aktualisieren"
           }
         },
         "fr": {
@@ -8877,7 +8877,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキャナーを更新する"
+            "value": "スキャナを更新"
           }
         },
         "tr": {
@@ -8941,7 +8941,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキャナーを更新する"
+            "value": "スキャナを更新"
           }
         },
         "tr": {
@@ -9033,7 +9033,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer les pages vierges"
+            "value": "Supprimer les pages blanches"
           }
         },
         "es": {
@@ -9115,7 +9115,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Foto verwijderen"
+            "value": "Verwijder foto"
           }
         },
         "it": {
@@ -9167,7 +9167,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Informar un problema..."
+            "value": "Informar de un problema…"
           }
         },
         "ko": {
@@ -9179,13 +9179,13 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Een probleem melden…"
+            "value": "Meld een probleem…"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Segnala un problema..."
+            "value": "Segnala un problema…"
           }
         },
         "pt": {
@@ -9203,13 +9203,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir Sorun Bildirin…"
+            "value": "Sorun Bildir…"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الإبلاغ عن مشكلة..."
+            "value": "الإبلاغ عن مشكلة…"
           }
         }
       }
@@ -9231,31 +9231,31 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reiniciar"
+            "value": "Restablecer"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다시 놓기"
+            "value": "재설정"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opnieuw instellen"
+            "value": "Stel opnieuw in"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reset"
+            "value": "Ripristina"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reiniciar"
+            "value": "Redefinir"
           }
         },
         "ja": {
@@ -9273,7 +9273,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إعادة ضبط"
+            "value": "إعادة تعيين"
           }
         }
       }
@@ -9289,43 +9289,43 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Révéler dans le Finder"
+            "value": "Afficher dans le Finder"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revelar en Finder"
+            "value": "Mostrar en el Finder"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finder에 공개"
+            "value": "Finder에서 보기"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Onthul in Finder"
+            "value": "Toon in Finder"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rivela nel Finder"
+            "value": "Mostra nel Finder"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revelar no Finder"
+            "value": "Mostrar no Finder"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ファインダーで表示"
+            "value": "Finder で表示"
           }
         },
         "tr": {
@@ -9337,7 +9337,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "كشف في الباحث"
+            "value": "إظهار في Finder"
           }
         }
       }
@@ -9353,13 +9353,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Révéler la dernière exportation dans le Finder"
+            "value": "Afficher la dernière exportation dans le Finder"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revelar la última exportación en Finder"
+            "value": "Mostrar la última exportación en el Finder"
           }
         },
         "ko": {
@@ -9371,25 +9371,25 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Onthul laatste export in Finder"
+            "value": "Toon laatste export in Finder"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rivela l'ultima esportazione nel Finder"
+            "value": "Mostra l'ultima esportazione nel Finder"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revelar a última exportação no Finder"
+            "value": "Mostrar a última exportação no Finder"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finder で最後のエクスポートを表示する"
+            "value": "Finder で最後の書き出しを表示"
           }
         },
         "tr": {
@@ -9401,7 +9401,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "كشف آخر تصدير في Finder"
+            "value": "إظهار آخر تصدير في Finder"
           }
         }
       }
@@ -9417,7 +9417,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tourner"
+            "value": "Faire pivoter"
           }
         },
         "es": {
@@ -9435,13 +9435,13 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Draaien"
+            "value": "Draai"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ruotare"
+            "value": "Ruota"
           }
         },
         "pt": {
@@ -9465,7 +9465,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تناوب"
+            "value": "تدوير"
           }
         }
       }
@@ -9481,7 +9481,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rotation à 90°"
+            "value": "Faire pivoter de 90°"
           }
         },
         "es": {
@@ -9609,7 +9609,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pivoter la page sélectionnée"
+            "value": "Faire pivoter la page sélectionnée"
           }
         },
         "es": {
@@ -9667,19 +9667,19 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Führen Sie nach dem Scannen OCR (ocrmypdf) aus"
+            "value": "Nach dem Scannen OCR (ocrmypdf) ausführen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exécutez OCR (ocrmypdf) après la numérisation"
+            "value": "Exécuter l'OCR (ocrmypdf) après la numérisation"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ejecute OCR (ocrmypdf) después de escanear"
+            "value": "Ejecutar OCR (ocrmypdf) después de escanear"
           }
         },
         "ko": {
@@ -9703,7 +9703,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Execute OCR (ocrmypdf) após a digitalização"
+            "value": "Executar OCR (ocrmypdf) após a digitalização"
           }
         },
         "ja": {
@@ -9715,13 +9715,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taramadan sonra OCR'yi (ocrmypdf) çalıştırın"
+            "value": "Taramadan sonra OCR'yi (ocrmypdf) çalıştır"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قم بتشغيل التعرف الضوئي على الحروف (ocrmypdf) بعد المسح"
+            "value": "تشغيل التعرف الضوئي على الحروف (ocrmypdf) بعد المسح"
           }
         }
       }
@@ -9749,13 +9749,13 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ocrmypdf 실행 중…"
+            "value": "ocrmypdf 실행 중…"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ocmypdf uitvoeren…"
+            "value": "ocrmypdf uitvoeren…"
           }
         },
         "it": {
@@ -9785,7 +9785,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تشغيل اوكرمي بي دي اف..."
+            "value": "جارٍ تشغيل ocrmypdf…"
           }
         }
       }
@@ -9801,13 +9801,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Même paramètre que Paramètres ▸ Langue. S'applique à chaque PDF exporté."
+            "value": "Même réglage que dans Réglages ▸ Langue. S'applique à chaque PDF exporté."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Misma configuración que Configuración ▸ Idioma. Se aplica a todos los PDF exportados."
+            "value": "Mismo ajuste que Ajustes ▸ Idioma. Se aplica a todos los PDF exportados."
           }
         },
         "ko": {
@@ -9831,13 +9831,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mesma configuração de Configurações ▸ Idioma. Aplica-se a todos os PDFs exportados."
+            "value": "Mesma configuração que em Ajustes ▸ Idioma. Aplica-se a todos os PDFs exportados."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "[設定] ▸ [言語] と同じ設定。エクスポートされるすべての PDF に適用されます。"
+            "value": "「設定」▸「言語」と同じ設定です。書き出すすべての PDF に適用されます。"
           }
         },
         "tr": {
@@ -9907,13 +9907,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaydet"
+            "value": "Kaydetme konumu"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حفظ ل"
+            "value": "الحفظ في"
           }
         }
       }
@@ -9965,7 +9965,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "保存/エクスポート"
+            "value": "保存/書き出し"
           }
         },
         "tr": {
@@ -9987,43 +9987,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sparen"
+            "value": "Speichern"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Économie"
+            "value": "Enregistrement"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ahorro"
+            "value": "Guardado"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "절약"
+            "value": "저장"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Besparing"
+            "value": "Opslaan"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Risparmio"
+            "value": "Salvataggio"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salvando"
+            "value": "Salvamento"
           }
         },
         "ja": {
@@ -10035,13 +10035,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaydediliyor"
+            "value": "Kaydetme"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "توفير"
+            "value": "الحفظ"
           }
         }
       }
@@ -10127,13 +10127,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escanee un documento para revisar las páginas antes de exportarlo."
+            "value": "Escanea un documento para revisar las páginas antes de exportarlo."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "내보내기 전에 문서를 스캔하여 페이지를 검토하세요."
+            "value": "내보내기 전에 문서를 스캔하여 페이지를 검토하십시오."
           }
         },
         "nl": {
@@ -10157,7 +10157,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "エクスポートする前にドキュメントをスキャンしてページを確認します。"
+            "value": "書類をスキャンして、書き出す前にページを確認します。"
           }
         },
         "tr": {
@@ -10203,13 +10203,13 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Document scannen"
+            "value": "Scan document"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scansione documento"
+            "value": "Scansiona documento"
           }
         },
         "pt": {
@@ -10221,7 +10221,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ドキュメントをスキャンする"
+            "value": "書類をスキャン"
           }
         },
         "tr": {
@@ -10233,7 +10233,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مسح المستند"
+            "value": "مسح المستند ضوئيًا"
           }
         }
       }
@@ -10261,43 +10261,43 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "${profile}로 문서 스캔"
+            "value": "${profile}(으)로 문서 스캔"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Document scannen met ${profile}"
+            "value": "Scan document met ${profile}"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scansionare il documento con ${profile}"
+            "value": "Scansiona documento con ${profile}"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Digitalize documento com ${profile}"
+            "value": "Digitalizar documento com ${profile}"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "${profile} でドキュメントをスキャンします"
+            "value": "${profile} で書類をスキャン"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Belgeyi ${profile} ile tarayın"
+            "value": "Belgeyi ${profile} ile tara"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قم بمسح المستند ضوئيًا باستخدام ${profile}"
+            "value": "مسح المستند ضوئيًا باستخدام ${profile}"
           }
         }
       }
@@ -10313,55 +10313,55 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aide sur la numérisation"
+            "value": "Aide de Scan"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ayuda para escanear"
+            "value": "Ayuda de Scan"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "스캔 도움말"
+            "value": "Scan 도움말"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hulp bij scannen"
+            "value": "Scan Help"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Guida alla scansione"
+            "value": "Aiuto Scan"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajuda para digitalizar"
+            "value": "Ajuda do Scan"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキャンヘルプ"
+            "value": "Scan ヘルプ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tarama Yardımı"
+            "value": "Scan Yardımı"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مساعدة المسح"
+            "value": "مساعدة Scan"
           }
         }
       }
@@ -10395,13 +10395,13 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Profiel scannen"
+            "value": "Scanprofiel"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scansione profilo"
+            "value": "Profilo di scansione"
           }
         },
         "pt": {
@@ -10419,13 +10419,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Profili Tara"
+            "value": "Tarama Profili"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مسح الملف الشخصي"
+            "value": "ملف تعريف المسح"
           }
         }
       }
@@ -10435,61 +10435,61 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scannen Sie den Quellcode auf GitHub"
+            "value": "Scan-Quellcode auf GitHub"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scanner le code source sur GitHub"
+            "value": "Code source de Scan sur GitHub"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escanear el código fuente en GitHub"
+            "value": "Código fuente de Scan en GitHub"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitHub에서 소스 코드 스캔"
+            "value": "GitHub의 Scan 소스 코드"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scan de broncode op GitHub"
+            "value": "Broncode van Scan op GitHub"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scansiona il codice sorgente su GitHub"
+            "value": "Codice sorgente di Scan su GitHub"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Digitalize o código-fonte no GitHub"
+            "value": "Código-fonte do Scan no GitHub"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitHub でソース コードをスキャンする"
+            "value": "GitHub の Scan ソースコード"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitHub'da Kaynak Kodunu Tarayın"
+            "value": "GitHub'da Scan Kaynak Kodu"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مسح كود المصدر على جيثب"
+            "value": "الشيفرة المصدرية لـ Scan على GitHub"
           }
         }
       }
@@ -10511,7 +10511,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "escaneado"
+            "value": "Escaneado"
           }
         },
         "ko": {
@@ -10569,7 +10569,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gescannt %1$lld %2$@."
+            "value": "%1$lld %2$@ gescannt."
           }
         },
         "fr": {
@@ -10593,7 +10593,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gescand %1$lld %2$@."
+            "value": "%1$lld %2$@ gescand."
           }
         },
         "it": {
@@ -10617,13 +10617,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taranan %1$lld %2$@."
+            "value": "%1$lld %2$@ tarandı."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تم مسح %1$lld %2$@."
+            "value": "تم مسح %1$lld %2$@ ضوئيًا."
           }
         }
       }
@@ -10651,7 +10651,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "스캐너 공급 오류(%@)."
+            "value": "스캐너 급지 오류(%@)."
           }
         },
         "nl": {
@@ -10675,7 +10675,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキャナーフィードエラー (%@)。"
+            "value": "スキャナの給紙エラー (%@)。"
           }
         },
         "tr": {
@@ -10739,7 +10739,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキャナー"
+            "value": "スキャナ"
           }
         },
         "tr": {
@@ -10825,13 +10825,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scannt"
+            "value": "Scans"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Analyses"
+            "value": "Numérisations"
           }
         },
         "es": {
@@ -10849,7 +10849,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scannen"
+            "value": "Scans"
           }
         },
         "it": {
@@ -10861,7 +10861,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verificações"
+            "value": "Digitalizações"
           }
         },
         "ja": {
@@ -10873,13 +10873,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "taramalar"
+            "value": "Taramalar"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المسح"
+            "value": "عمليات المسح"
           }
         }
       }
@@ -10907,7 +10907,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "저장된 프로필이 있는 문서를 스캔하고 내보낸 파일을 반환합니다."
+            "value": "저장된 프로필로 문서를 스캔하고 내보낸 파일을 반환합니다."
           }
         },
         "nl": {
@@ -10931,19 +10931,19 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "保存されたプロファイルを使用してドキュメントをスキャンし、エクスポートされたファイルを返します。"
+            "value": "保存されたプロファイルを使用して書類をスキャンし、書き出したファイルを返します。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaydedilmiş profilli bir belgeyi tarar ve dışa aktarılan dosyaları döndürür."
+            "value": "Belgeyi kaydedilmiş bir profille tarar ve dışa aktarılan dosyaları döndürür."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يقوم بمسح مستند بملف تعريف محفوظ ويعيد الملفات المصدرة."
+            "value": "يمسح مستندًا ضوئيًا باستخدام ملف تعريف محفوظ ويُرجع الملفات المصدَّرة."
           }
         }
       }
@@ -10965,7 +10965,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sensores y atasco de papel."
+            "value": "Sensores y atasco de papel"
           }
         },
         "ko": {
@@ -11081,37 +11081,37 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeigen"
+            "value": "Anzeigen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Montrer"
+            "value": "Afficher"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Espectáculo"
+            "value": "Mostrar"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보여주다"
+            "value": "보기"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Show"
+            "value": "Toon"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spettacolo"
+            "value": "Mostra"
           }
         },
         "pt": {
@@ -11123,19 +11123,19 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "見せる"
+            "value": "表示"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Göstermek"
+            "value": "Göster"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يعرض"
+            "value": "إظهار"
           }
         }
       }
@@ -11157,7 +11157,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostrar ubicación de guardado predeterminada en Finder"
+            "value": "Mostrar la ubicación de guardado predeterminada en el Finder"
           }
         },
         "ko": {
@@ -11169,7 +11169,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toon standaard opslaglocatie in Finder"
+            "value": "Toon standaardopslaglocatie in Finder"
           }
         },
         "it": {
@@ -11233,13 +11233,13 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Details tonen..."
+            "value": "Toon details…"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostra dettagli..."
+            "value": "Mostra dettagli…"
           }
         },
         "pt": {
@@ -11291,7 +11291,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finder에 표시"
+            "value": "Finder에서 보기"
           }
         },
         "nl": {
@@ -11315,7 +11315,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ファインダーで表示"
+            "value": "Finder で表示"
           }
         },
         "tr": {
@@ -11327,7 +11327,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إظهار في الباحث"
+            "value": "إظهار في Finder"
           }
         }
       }
@@ -11401,19 +11401,19 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einige ältere ScanSnap-Modelle wurden identifiziert, aber nicht vollständig validiert. Das experimentelle Backend S300/S300M und S1300/S1300i fragt unter Diagnose möglicherweise nach einer modellspezifischen Firmware-Datei. Die Firmware ist nicht im Lieferumfang von Scan enthalten. Ein als nicht unterstützt markierter Scanner kann weiterhin für die Diagnose sichtbar bleiben, während Image Capture-kompatible Scanner weiterhin das Image Capture-Backend von macOS verwenden."
+            "value": "Einige ältere ScanSnap-Modelle wurden identifiziert, aber nicht vollständig validiert. Das experimentelle Backend für S300/S300M und S1300/S1300i fragt unter Diagnose möglicherweise nach einer modellspezifischen Firmware-Datei. Die Firmware ist nicht im Lieferumfang von Scan enthalten. Ein als nicht unterstützt markierter Scanner kann weiterhin für die Diagnose sichtbar bleiben, während Image Capture-kompatible Scanner weiterhin das Image Capture-Backend von macOS verwenden."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Certains modèles ScanSnap existants sont identifiés mais pas entièrement validés. Le backend expérimental S300/S300M et S1300/S1300i peut demander un fichier de micrologiciel spécifique au modèle sous Diagnostics ; le micrologiciel n'est pas fourni avec Scan. Un scanner marqué comme non pris en charge peut toujours rester visible pour les diagnostics, tandis que les scanners compatibles Image Capture continuent d'utiliser le backend Image Capture de macOS."
+            "value": "Certains modèles ScanSnap hérités sont identifiés mais pas entièrement validés. Le backend expérimental S300/S300M et S1300/S1300i peut demander un fichier de micrologiciel spécifique au modèle dans Diagnostic ; le micrologiciel n'est pas fourni avec Scan. Un scanner marqué comme non pris en charge peut toujours rester visible pour le diagnostic, tandis que les scanners compatibles avec Transfert d'images continuent d'utiliser le backend Transfert d'images de macOS."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Algunos modelos de ScanSnap heredados están identificados pero no completamente validados. El backend experimental S300/S300M y S1300/S1300i puede solicitar un archivo de firmware específico del modelo en Diagnóstico; El firmware no está incluido con Scan. Un escáner marcado como no compatible aún puede permanecer visible para diagnósticos, mientras que los escáneres compatibles con Image Capture continúan usando el backend de Image Capture de macOS."
+            "value": "Algunos modelos de ScanSnap heredados están identificados pero no completamente validados. El backend experimental S300/S300M y S1300/S1300i puede solicitar un archivo de firmware específico del modelo en Diagnóstico; el firmware no está incluido con Scan. Un escáner marcado como no compatible aún puede permanecer visible para diagnósticos, mientras que los escáneres compatibles con Captura de Imagen continúan usando el backend de Captura de Imagen de macOS."
           }
         },
         "ko": {
@@ -11425,7 +11425,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sommige oudere ScanSnap-modellen zijn geïdentificeerd, maar niet volledig gevalideerd. De experimentele backend van de S300/S300M en S1300/S1300i vraagt ​​mogelijk om een ​​modelspecifiek firmwarebestand onder Diagnostiek; firmware wordt niet meegeleverd met Scan. Een scanner die als niet-ondersteund is gemarkeerd, kan nog steeds zichtbaar blijven voor diagnostiek, terwijl scanners die compatibel zijn met Image Capture de Image Capture-backend van macOS blijven gebruiken."
+            "value": "Sommige oudere ScanSnap-modellen zijn geïdentificeerd, maar niet volledig gevalideerd. De experimentele backend van de S300/S300M en S1300/S1300i vraagt mogelijk om een modelspecifiek firmwarebestand onder Diagnostiek; firmware wordt niet meegeleverd met Scan. Een scanner die als niet-ondersteund is gemarkeerd, kan nog steeds zichtbaar blijven voor diagnostiek, terwijl scanners die compatibel zijn met Image Capture de Image Capture-backend van macOS blijven gebruiken."
           }
         },
         "it": {
@@ -11443,19 +11443,19 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "一部の従来の ScanSnap モデルは特定されていますが、完全には検証されていません。 S300/S300M および S1300/S1300i 実験用バックエンドは、診断でモデル固有のファームウェア ファイルを要求する場合があります。ファームウェアは Scan にバンドルされていません。サポートされていないとマークされたスキャナーは引き続き診断用に表示されますが、イメージ キャプチャと互換性のあるスキャナーは引き続き macOS のイメージ キャプチャ バックエンドを使用します。"
+            "value": "一部の従来の ScanSnap モデルは特定されていますが、完全には検証されていません。S300/S300M および S1300/S1300i 実験用バックエンドは、診断でモデル固有のファームウェア ファイルを要求する場合があります。ファームウェアは Scan にバンドルされていません。サポートされていないとマークされたスキャナは引き続き診断用に表示されますが、イメージキャプチャと互換性のあるスキャナは引き続き macOS のイメージキャプチャ バックエンドを使用します。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bazı eski ScanSnap modelleri tanımlanmış ancak tam olarak doğrulanmamıştır. S300/S300M ve S1300/S1300i deneysel arka ucu, Tanılama altında modele özel bir ürün yazılımı dosyası isteyebilir; Firmware Scan ile birlikte verilmemektedir. Desteklenmiyor olarak işaretlenen bir tarayıcı tanılama için görünmeye devam edebilir; Image Capture uyumlu tarayıcılar ise macOS'un Image Capture arka ucunu kullanmaya devam eder."
+            "value": "Bazı eski ScanSnap modelleri tanımlanmış ancak tam olarak doğrulanmamıştır. S300/S300M ve S1300/S1300i deneysel arka ucu, Tanılama altında modele özel bir ürün yazılımı dosyası isteyebilir; ürün yazılımı Scan ile birlikte verilmemektedir. Desteklenmiyor olarak işaretlenen bir tarayıcı tanılama için görünmeye devam edebilir; Görüntü Yakalama uyumlu tarayıcılar ise macOS'un Görüntü Yakalama arka ucunu kullanmaya devam eder."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تم تحديد بعض نماذج ScanSnap القديمة ولكن لم يتم التحقق من صحتها بشكل كامل. قد تطلب الواجهة الخلفية التجريبية S300/S300M وS1300/S1300i ملف برنامج ثابت خاص بالطراز ضمن التشخيص؛ لم يتم تضمين البرامج الثابتة مع المسح الضوئي. يمكن أن يظل الماسح الضوئي الذي تم وضع علامة \"غير مدعوم\" عليه مرئيًا للتشخيصات، بينما تستمر الماسحات الضوئية المتوافقة مع Image Capture في استخدام الواجهة الخلفية Image Capture لنظام التشغيل macOS."
+            "value": "تم التعرّف على بعض طرازات ScanSnap القديمة ولكن لم يتم التحقق من صحتها بشكل كامل. قد تطلب الواجهة الخلفية التجريبية S300/S300M وS1300/S1300i ملف برنامج ثابت خاص بالطراز ضمن التشخيص؛ لم يتم تضمين البرامج الثابتة مع Scan. يمكن أن يظل الماسح الضوئي الذي تم وضع علامة \"غير مدعوم\" عليه مرئيًا للتشخيصات، بينما تستمر الماسحات الضوئية المتوافقة مع Image Capture في استخدام الواجهة الخلفية Image Capture لنظام التشغيل macOS."
           }
         }
       }
@@ -11483,7 +11483,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "원천"
+            "value": "소스"
           }
         },
         "nl": {
@@ -11535,13 +11535,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redresse les feuilles de travers et coupe les bords du papier, comme avec ScanSnap Home. Également disponible sous Édition > Page d’alignement automatique."
+            "value": "Redresse les feuilles de travers et coupe les bords du papier, comme avec ScanSnap Home. Également disponible sous Édition > Aligner automatiquement la page."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Endereza las hojas torcidas y recorta los bordes del papel, como ScanSnap Home. También disponible como Editar > Página de alineación automática."
+            "value": "Endereza las hojas torcidas y recorta los bordes del papel, como ScanSnap Home. También disponible como Edición > Alinear página automáticamente."
           }
         },
         "ko": {
@@ -11553,7 +11553,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Maakt scheve vellen recht en snijdt de papierranden weg, zoals ScanSnap Home. Ook beschikbaar als Bewerken > Pagina automatisch uitlijnen."
+            "value": "Maakt scheve vellen recht en snijdt de papierranden weg, zoals ScanSnap Home. Ook beschikbaar als Bewerken > Lijn pagina automatisch uit."
           }
         },
         "it": {
@@ -11565,13 +11565,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Endireita folhas distorcidas e corta as bordas do papel, como o ScanSnap Home. Também disponível como Editar > Alinhar página automaticamente."
+            "value": "Endireita folhas inclinadas e recorta as bordas do papel, como o ScanSnap Home. Também disponível como Editar > Alinhar página automaticamente."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ScanSnap Home と同様に、傾いたシートをまっすぐにし、用紙の端を切り取ります。 [編集] > [ページの自動配置] からも使用できます。"
+            "value": "ScanSnap Home と同様に、傾いたシートをまっすぐにし、用紙の端を切り取ります。「編集」>「ページの自動配置」からも使用できます。"
           }
         },
         "tr": {
@@ -11611,7 +11611,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "강한"
+            "value": "강함"
           }
         },
         "nl": {
@@ -11699,7 +11699,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "サポートされている: %@ dpi"
+            "value": "サポート対象: %@ dpi"
           }
         },
         "tr": {
@@ -11785,25 +11785,25 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die App lauscht nur, während eine unterstützte Scannersitzung geöffnet ist. Nicht unterstützte Geräte bleiben für manuelle Scans verfügbar."
+            "value": "Die App reagiert nur, solange eine unterstützte Scannersitzung geöffnet ist. Nicht unterstützte Geräte bleiben für manuelle Scans verfügbar."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'application écoute uniquement lorsqu'une session de scanner prise en charge est ouverte. Les appareils non pris en charge restent disponibles pour les analyses manuelles."
+            "value": "L'app écoute uniquement lorsqu'une session de scanner prise en charge est ouverte. Les appareils non pris en charge restent disponibles pour les numérisations manuelles."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La aplicación escucha solo mientras está abierta una sesión de escáner compatible. Los dispositivos no compatibles siguen estando disponibles para análisis manuales."
+            "value": "La app escucha solo mientras está abierta una sesión de escáner compatible. Los dispositivos no compatibles siguen estando disponibles para escaneos manuales."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "앱은 지원되는 스캐너 세션이 열려 있는 동안에만 수신 대기합니다. 지원되지 않는 장치는 수동 검색에 계속 사용할 수 있습니다."
+            "value": "앱은 지원되는 스캐너 세션이 열려 있는 동안에만 수신 대기합니다. 지원되지 않는 장치는 수동 스캔에 계속 사용할 수 있습니다."
           }
         },
         "nl": {
@@ -11821,13 +11821,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O aplicativo escuta apenas enquanto uma sessão de scanner compatível está aberta. Os dispositivos não suportados permanecem disponíveis para verificações manuais."
+            "value": "O aplicativo escuta apenas enquanto uma sessão de scanner compatível está aberta. Os dispositivos não compatíveis permanecem disponíveis para digitalizações manuais."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アプリは、サポートされているスキャナー セッションが開いている間のみリッスンします。サポートされていないデバイスは引き続き手動スキャンに使用できます。"
+            "value": "アプリは、サポートされているスキャナのセッションが開いている間のみ待ち受けます。サポートされていないデバイスは引き続き手動スキャンに使用できます。"
           }
         },
         "tr": {
@@ -11839,7 +11839,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يستمع التطبيق فقط أثناء فتح جلسة الماسح الضوئي المدعومة. تظل الأجهزة غير المدعومة متاحة لإجراء عمليات الفحص اليدوي."
+            "value": "يستمع التطبيق فقط أثناء فتح جلسة الماسح الضوئي المدعومة. تظل الأجهزة غير المدعومة متاحة لإجراء عمليات المسح اليدوي."
           }
         }
       }
@@ -11925,7 +11925,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El escáner no tiene una computadora registrada y Scan aún no puede registrar esta Mac."
+            "value": "El escáner no tiene ningún ordenador registrado y Scan aún no puede registrar este Mac."
           }
         },
         "ko": {
@@ -11955,13 +11955,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキャナーには登録されたコンピューターがありません。Scan はまだこの Mac を登録できません。"
+            "value": "スキャナには登録されたコンピュータがありません。Scan はまだこの Mac を登録できません。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tarayıcının kayıtlı bir bilgisayarı yok ve Tarama henüz bu Mac'i kaydedemiyor."
+            "value": "Tarayıcının kayıtlı bir bilgisayarı yok ve Scan henüz bu Mac'i kaydedemiyor."
           }
         },
         "ar": {
@@ -11989,7 +11989,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El escáner está siendo utilizado por otro software (código -4). Salga de ScanSnap Manager y ScanSnap Home, luego apague y encienda el escáner."
+            "value": "El escáner está siendo utilizado por otro software (código -4). Sal de ScanSnap Manager y ScanSnap Home y, luego, apaga y enciende el escáner."
           }
         },
         "ko": {
@@ -12007,7 +12007,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lo scanner è utilizzato da un altro software (codice -4). Uscire da ScanSnap Manager e ScanSnap Home, quindi spegnere e riaccendere lo scanner."
+            "value": "Lo scanner è utilizzato da un altro software (codice -4). Esci da ScanSnap Manager e ScanSnap Home, quindi spegni e riaccendi lo scanner."
           }
         },
         "pt": {
@@ -12019,7 +12019,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキャナは他のソフトウェアによって使用されています (コード -4)。 ScanSnap Manager および ScanSnap Home を終了し、スキャナーの電源をオフにしてからオンにします。"
+            "value": "スキャナは他のソフトウェアによって使用されています (コード -4)。ScanSnap Manager および ScanSnap Home を終了し、スキャナの電源をオフにしてからオンにしてください。"
           }
         },
         "tr": {
@@ -12041,13 +12041,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Scanner reagiert nicht über WLAN. Stellen Sie sicher, dass es eingeschaltet ist (Abdeckung geöffnet) und sich im selben Netzwerk befindet."
+            "value": "Der Scanner reagiert nicht über WLAN. Stellen Sie sicher, dass er eingeschaltet ist (Abdeckung geöffnet) und sich im selben Netzwerk befindet."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le scanner ne répond pas via Wi-Fi. Assurez-vous qu'il est allumé (couvercle ouvert) et sur le même réseau."
+            "value": "Le scanner ne répond pas via Wi-Fi. Assurez-vous qu'il est allumé (capot ouvert) et sur le même réseau."
           }
         },
         "es": {
@@ -12059,13 +12059,13 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "스캐너가 Wi-Fi를 통해 응답하지 않습니다. 켜져 있고(커버가 열린 상태) 동일한 네트워크에 있는지 확인하세요."
+            "value": "스캐너가 Wi-Fi를 통해 응답하지 않습니다. 스캐너가 켜져 있고(덮개가 열린 상태) 동일한 네트워크에 있는지 확인하십시오."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De scanner reageert niet via Wi-Fi. Zorg ervoor dat deze is ingeschakeld (kap open) en op hetzelfde netwerk is aangesloten."
+            "value": "De scanner reageert niet via Wi-Fi. Zorg ervoor dat deze is ingeschakeld (klep open) en op hetzelfde netwerk is aangesloten."
           }
         },
         "it": {
@@ -12083,7 +12083,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキャナーが Wi-Fi 経由で応答しません。電源がオンになっていて (カバーが開いていて)、同じネットワーク上にあることを確認してください。"
+            "value": "スキャナが Wi-Fi 経由で応答しません。電源がオンになっていて (カバーが開いていて)、同じネットワーク上にあることを確認してください。"
           }
         },
         "tr": {
@@ -12105,7 +12105,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Scanner hat sein WLAN-Passwort abgelehnt (Code %d). Beim Scannen werden das Werkspasswort und die letzten 4 Zeichen der Seriennummer verwendet."
+            "value": "Der Scanner hat sein WLAN-Passwort abgelehnt (Code %d). Scan verwendet das Werkspasswort, also die letzten 4 Zeichen der Seriennummer."
           }
         },
         "fr": {
@@ -12123,7 +12123,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "스캐너가 Wi-Fi 비밀번호(코드 %d)를 거부했습니다. 스캔은 일련번호의 마지막 4자리인 공장 비밀번호를 사용합니다."
+            "value": "스캐너가 Wi-Fi 암호(코드 %d)를 거부했습니다. Scan은 일련번호의 마지막 4자인 공장 출하 시 암호를 사용합니다."
           }
         },
         "nl": {
@@ -12135,31 +12135,31 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lo scanner ha rifiutato la password Wi-Fi (codice %d). La scansione utilizza la password di fabbrica, ovvero gli ultimi 4 caratteri del numero di serie."
+            "value": "Lo scanner ha rifiutato la password Wi-Fi (codice %d). Scan utilizza la password di fabbrica, ovvero gli ultimi 4 caratteri del numero di serie."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O scanner recusou a senha do Wi-Fi (código %d). A digitalização utiliza a senha de fábrica, os últimos 4 caracteres do número de série."
+            "value": "O scanner recusou a senha do Wi-Fi (código %d). O Scan utiliza a senha de fábrica, os últimos 4 caracteres do número de série."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキャナーが Wi-Fi パスワード (コード %d) を拒否しました。スキャンでは、工場出荷時のパスワード、つまりシリアル番号の最後の 4 文字が使用されます。"
+            "value": "スキャナが Wi-Fi パスワード (コード %d) を拒否しました。Scan では、工場出荷時のパスワード、つまりシリアル番号の最後の 4 文字が使用されます。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tarayıcı Wi-Fi şifresini reddetti (kod %d). Tarama, seri numarasının son 4 karakteri olan fabrika şifresini kullanır."
+            "value": "Tarayıcı Wi-Fi parolasını reddetti (kod %d). Scan, seri numarasının son 4 karakteri olan fabrika parolasını kullanır."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "رفض الماسح الضوئي كلمة مرور Wi-Fi (الرمز %d). يستخدم المسح الضوئي كلمة مرور المصنع، وهي آخر 4 أحرف من الرقم التسلسلي."
+            "value": "رفض الماسح الضوئي كلمة مرور Wi-Fi (الرمز %d). يستخدم Scan كلمة مرور المصنع، وهي آخر 4 أحرف من الرقم التسلسلي."
           }
         }
       }
@@ -12211,7 +12211,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキャナーが接続を拒否しました (コード %d)。"
+            "value": "スキャナが接続を拒否しました (コード %d)。"
           }
         },
         "tr": {
@@ -12251,7 +12251,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "스캐너가 이 Mac(코드 -7)을 거부했습니다. 등록된 컴퓨터 목록에 없습니다."
+            "value": "스캐너가 이 Mac을 거부했습니다(코드 -7). 등록된 컴퓨터 목록에 없습니다."
           }
         },
         "nl": {
@@ -12275,7 +12275,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキャナーはこの Mac を拒否しました (コード -7)。登録されているコンピューターのリストにありません。"
+            "value": "スキャナはこの Mac を拒否しました (コード -7)。登録されているコンピュータのリストにありません。"
           }
         },
         "tr": {
@@ -12339,7 +12339,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキャナーのカバーが開いています。"
+            "value": "スキャナのカバーが開いています。"
           }
         },
         "tr": {
@@ -12351,7 +12351,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "غطاء الماسحة الضوئية مفتوح."
+            "value": "غطاء الماسح الضوئي مفتوح."
           }
         }
       }
@@ -12373,7 +12373,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta Mac no tiene ruta de red hacia el escáner."
+            "value": "Este Mac no tiene ruta de red hacia el escáner."
           }
         },
         "ko": {
@@ -12415,7 +12415,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يحتوي جهاز Mac هذا على طريق شبكة إلى الماسح الضوئي."
+            "value": "لا يوجد لدى جهاز Mac هذا مسار شبكة إلى الماسح الضوئي."
           }
         }
       }
@@ -12437,7 +12437,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "este escáner"
+            "value": "Este escáner"
           }
         },
         "ko": {
@@ -12467,7 +12467,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このスキャナー"
+            "value": "このスキャナ"
           }
         },
         "tr": {
@@ -12495,13 +12495,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le pilote de ce scanner ne prend pas en charge ces options ; ils sont utilisés par les modèles Fujitsu SCSI-over-USB tels que le S1500 et l'iX500."
+            "value": "Le pilote de ce scanner ne prend pas en charge ces options ; elles sont utilisées par les modèles Fujitsu SCSI-over-USB tels que le S1500 et l'iX500."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El controlador de este escáner no admite estas opciones; los utilizan los modelos SCSI sobre USB de Fujitsu, como el S1500 y el iX500."
+            "value": "El controlador de este escáner no admite estas opciones; las utilizan los modelos SCSI sobre USB de Fujitsu, como el S1500 y el iX500."
           }
         },
         "ko": {
@@ -12519,13 +12519,13 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il driver di questo scanner non supporta queste opzioni; sono utilizzati dai modelli Fujitsu SCSI-over-USB come S1500 e iX500."
+            "value": "Il driver di questo scanner non supporta queste opzioni; sono utilizzate dai modelli Fujitsu SCSI-over-USB come S1500 e iX500."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O driver deste scanner não oferece suporte a essas opções; eles são usados ​​​​por modelos Fujitsu SCSI sobre USB, como o S1500 e o iX500."
+            "value": "O driver deste scanner não oferece suporte a essas opções; elas são usadas por modelos Fujitsu SCSI sobre USB, como o S1500 e o iX500."
           }
         },
         "ja": {
@@ -12543,7 +12543,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يدعم برنامج تشغيل الماسحة الضوئية هذه الخيارات؛ يتم استخدامها بواسطة طرازات Fujitsu SCSI-over-USB مثل S1500 وiX500."
+            "value": "لا يدعم برنامج تشغيل هذا الماسح الضوئي هذه الخيارات؛ يتم استخدامها بواسطة طرازات Fujitsu SCSI-over-USB مثل S1500 وiX500."
           }
         }
       }
@@ -12665,7 +12665,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zaman formatı"
+            "value": "Saat biçimi"
           }
         },
         "ar": {
@@ -12693,7 +12693,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fichas: {date}, {time}, {name}, {docdate}, {sender}, {type}, {subject}, {person}, {page}, {side}"
+            "value": "Variables: {date}, {time}, {name}, {docdate}, {sender}, {type}, {subject}, {person}, {page}, {side}"
           }
         },
         "ko": {
@@ -12711,7 +12711,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gettoni: {date}, {time}, {name}, {docdate}, {sender}, {type}, {subject}, {person}, {page}, {side}"
+            "value": "Token: {date}, {time}, {name}, {docdate}, {sender}, {type}, {subject}, {person}, {page}, {side}"
           }
         },
         "pt": {
@@ -12729,7 +12729,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tokenlar: {date}, {time}, {name}, {docdate}, {sender}, {type}, {subject}, {person}, {page}, {side}"
+            "value": "Belirteçler: {date}, {time}, {name}, {docdate}, {sender}, {type}, {subject}, {person}, {page}, {side}"
           }
         },
         "ar": {
@@ -12863,7 +12863,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "استخدم الافتراضي العالمي"
+            "value": "استخدام الإعداد الافتراضي العام"
           }
         }
       }
@@ -12873,7 +12873,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verwenden Sie die physische Scan-Taste"
+            "value": "Physische Scan-Taste verwenden"
           }
         },
         "fr": {
@@ -12885,7 +12885,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilice el botón de escaneo físico"
+            "value": "Usar el botón físico de escaneo"
           }
         },
         "ko": {
@@ -12903,13 +12903,13 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilizza il pulsante fisico Scansione"
+            "value": "Utilizza il pulsante fisico Scan"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use o botão Digitalizar físico"
+            "value": "Usar o botão físico Scan"
           }
         },
         "ja": {
@@ -12921,13 +12921,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fiziksel Tarama düğmesini kullanın"
+            "value": "Fiziksel Scan düğmesini kullan"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "استخدم زر المسح الفعلي"
+            "value": "استخدام زر Scan الفعلي"
           }
         }
       }
@@ -12937,7 +12937,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verwenden Sie den Standardordner %@"
+            "value": "Standardordner %@ verwenden"
           }
         },
         "fr": {
@@ -12949,7 +12949,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilice la carpeta predeterminada %@"
+            "value": "Usar la carpeta predeterminada %@"
           }
         },
         "ko": {
@@ -12973,13 +12973,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use a pasta padrão %@"
+            "value": "Usar a pasta padrão %@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "デフォルトのフォルダー %@ を使用します"
+            "value": "デフォルトのフォルダ %@ を使用します"
           }
         },
         "tr": {
@@ -13037,7 +13037,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Veja o código-fonte no GitHub"
+            "value": "Ver o código-fonte no GitHub"
           }
         },
         "ja": {
@@ -13049,13 +13049,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitHub'da Kaynak Kodunu Görüntüleyin"
+            "value": "GitHub'da Kaynak Kodunu Görüntüle"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عرض كود المصدر على جيثب"
+            "value": "عرض الشيفرة المصدرية على GitHub"
           }
         }
       }
@@ -13077,13 +13077,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "papel blanco"
+            "value": "Blanquear el papel"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "종이를 희게 하라"
+            "value": "종이 하얗게 만들기"
           }
         },
         "nl": {
@@ -13095,7 +13095,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sbiancare la carta"
+            "value": "Sbianca la carta"
           }
         },
         "pt": {
@@ -13129,7 +13129,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Foto"
+            "value": "Ihr Foto"
           }
         },
         "fr": {
@@ -13141,19 +13141,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "tu foto"
+            "value": "Tu foto"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "귀하의 사진"
+            "value": "내 사진"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jouw foto"
+            "value": "Uw foto"
           }
         },
         "it": {
@@ -13385,7 +13385,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "App wählen…"
+            "value": "App auswählen…"
           }
         },
         "fr": {
@@ -13537,7 +13537,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elk bewaard bestand wordt in deze app geopend, na de OCR als die wordt uitgevoerd, bijvoorbeeld om het in een documentbeheerder te importeren."
+            "value": "Elk opgeslagen bestand wordt in deze app geopend, na de OCR als die wordt uitgevoerd, bijvoorbeeld om het in een documentbeheerder te importeren."
           }
         },
         "it": {
@@ -13769,7 +13769,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ihre Dateien sind gespeichert, aber Text und endgültiger Name werden noch hinzugefügt. Scan wird beendet, sobald sie fertig sind."
+            "value": "Die Dateien sind gespeichert, aber Text und endgültiger Name werden noch hinzugefügt. Scan wird beendet, sobald sie fertig sind."
           }
         },
         "fr": {
@@ -13973,7 +13973,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escaneado en pausa"
+            "value": "Escaneo en pausa"
           }
         },
         "ko": {
@@ -14079,7 +14079,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مسح المزيد"
+            "value": "مسح المزيد ضوئيًا"
           }
         }
       }
@@ -14089,7 +14089,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beenden und speichern"
+            "value": "Abschließen und speichern"
           }
         },
         "fr": {
@@ -14207,7 +14207,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الصفحات حتى الآن: %lld. ضع المزيد من الأوراق واضغط زر Scan في الماسح، أو انقر على مسح المزيد، لإضافتها إلى هذا المستند."
+            "value": "الصفحات حتى الآن: %lld. ضع المزيد من الأوراق واضغط زر Scan في الماسح، أو انقر على مسح المزيد ضوئيًا، لإضافتها إلى هذا المستند."
           }
         }
       }
@@ -14345,13 +14345,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lässt das Dokument geöffnet, auch nach einem Papierstau: Legen Sie weitere Blätter ein und drücken Sie die Taste des Scanners, bis Sie „Beenden und speichern“ wählen."
+            "value": "Lässt das Dokument geöffnet, auch nach einem Papierstau: Legen Sie weitere Blätter ein und drücken Sie die Taste des Scanners, bis Sie „Abschließen und speichern“ wählen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Garde le document ouvert, même après un bourrage : chargez une autre pile et appuyez sur le bouton du scanner, jusqu'à choisir Terminer et enregistrer."
+            "value": "Garde le document ouvert, même après un bourrage : chargez une autre pile et appuyez sur le bouton du scanner, jusqu'à ce que vous choisissiez Terminer et enregistrer."
           }
         },
         "es": {
