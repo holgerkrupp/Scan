@@ -44,7 +44,7 @@ struct ScanActivityGrid: View {
                 }
             }
             HStack(spacing: 4) {
-                Text("\(layout.totalPages) page\(layout.totalPages == 1 ? "" : "s") on \(layout.activeDays) day\(layout.activeDays == 1 ? "" : "s") in \(String(year))").font(.caption).foregroundStyle(.secondary)
+                Text("\(layout.totalPages) pages on \(layout.activeDays) days in \(String(year))").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Text("Less").font(.caption2).foregroundStyle(.secondary)
                 ForEach(0..<5, id: \.self) { level in
@@ -62,7 +62,7 @@ struct ScanActivityGrid: View {
             RoundedRectangle(cornerRadius: 2)
                 .fill(Self.color(level: layout.level(for: pages)))
                 .frame(width: cell, height: cell)
-                .help("\(pages) page\(pages == 1 ? "" : "s") on \(day.formatted(date: .abbreviated, time: .omitted))")
+                .help("\(pages) pages on \(day.formatted(date: .abbreviated, time: .omitted))")
         } else {
             Color.clear.frame(width: cell, height: cell)
         }
