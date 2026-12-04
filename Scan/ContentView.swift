@@ -159,13 +159,19 @@ struct ContentView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
+    /// The page count, and how many blank pages are hidden.
+    private var pageCount: Text {
+        let pages = viewModel.pages.count, hidden = viewModel.hiddenBlankPageCount
+        return hidden > 0 ? Text("\(pages) pages · \(hidden) blank hidden") : Text("\(pages) pages")
+    }
+
     /// One line at the bottom of the pages: what the app is doing at the
     /// left, the page count and the thumbnail size at the right.
     private var statusBar: some View {
         HStack(spacing: 12) {
             ActivityStatus(content: activity).layoutPriority(-1)
             Spacer(minLength: 8)
-            Text("\(viewModel.pages.count) page\(viewModel.pages.count == 1 ? "" : "s")\(viewModel.hiddenBlankPageCount > 0 ? " · \(viewModel.hiddenBlankPageCount) blank hidden" : "")").foregroundStyle(.secondary).lineLimit(1)
+            pageCount.foregroundStyle(.secondary).lineLimit(1)
             thumbnailSizeSlider
         }
         .font(.callout)

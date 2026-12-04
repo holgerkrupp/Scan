@@ -58,8 +58,7 @@ struct ScanDocumentIntent: AppIntent, LongRunningIntent {
         let files = result.outputURLs.map {
             IntentFile(fileURL: $0, filename: $0.lastPathComponent, type: Self.contentType(for: $0))
         }
-        let pageNoun = result.pagesScanned == 1 ? "page" : "pages"
-        return .result(value: files, dialog: "Scanned \(result.pagesScanned) \(pageNoun).")
+        return .result(value: files, dialog: "Scanned \(result.pagesScanned) pages.")
     }
 
     private static func contentType(for url: URL) -> UTType? {
@@ -76,8 +75,7 @@ struct RefreshScannersIntent: AppIntent {
         let workspace = await MainActor.run { ScannerWorkspaceViewModel.shared }
         await workspace.refreshDevices()
         let count = await MainActor.run { workspace.discoveredIdentities.count }
-        let noun = count == 1 ? "scanner" : "scanners"
-        return .result(dialog: "Found \(count) \(noun).")
+        return .result(dialog: "Found \(count) scanners.")
     }
 }
 
