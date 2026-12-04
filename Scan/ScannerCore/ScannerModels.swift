@@ -165,6 +165,17 @@ nonisolated struct ExportSettings: Hashable, Sendable, Codable {
     var timeFormat = ExportSettings.defaultTimeFormat
     static let defaultDateFormat = "yyyy-MM-dd"
     static let defaultTimeFormat = "HH-mm-ss"
+    var filenameStyle: FilenameStyle = .asWritten
+}
+
+/// How the rendered file name is spelled.
+nonisolated enum FilenameStyle: String, CaseIterable, Identifiable, Sendable, Codable {
+    /// As the tokens give it: `2026-04-26 Rechnung Stadtwerke Müllgebühren`.
+    case asWritten
+    /// `2026-04-26-rechnung-stadtwerke-muellgebuehren`: lowercase, umlauts
+    /// spelled out, everything else joined by hyphens.
+    case lowercaseHyphens
+    var id: String { rawValue }
 }
 
 nonisolated extension ExportSettings {
@@ -183,6 +194,7 @@ nonisolated extension ExportSettings {
         automaticallySaveAfterScanning = try container.decodeIfPresent(Bool.self, forKey: .automaticallySaveAfterScanning) ?? automaticallySaveAfterScanning
         dateFormat = try container.decodeIfPresent(String.self, forKey: .dateFormat) ?? dateFormat
         timeFormat = try container.decodeIfPresent(String.self, forKey: .timeFormat) ?? timeFormat
+        filenameStyle = try container.decodeIfPresent(FilenameStyle.self, forKey: .filenameStyle) ?? filenameStyle
     }
 }
 

@@ -114,6 +114,47 @@ import XCTest
         XCTAssertEqual(name("{date} {time}", dateFormat: " ", timeFormat: ""), "2026-11-09 10-00-00", "an empty format uses the default")
     }
 
+    func testLowercaseHyphenatedFileNames() {
+        let settings = { (template: String) in ExportSettings(filenameTemplate: template, filenameStyle: .lowercaseHyphens) }
+        let receipt = DocumentNaming(name: nil, metadata: DocumentMetadata(date: "2026-04-26", sender: "Stadtwerke", type: "Rechnung", subject: "Müllgebühren"))
+        XCTAssertEqual(ScanOutputWriter.renderName(settings("{docdate}-{type}-{sender}-{subject}"), date: exportDate, naming: receipt, page: nil, side: nil), "2026-04-26-rechnung-stadtwerke-muellgebuehren")
+        let notice = DocumentNaming(name: "Finanzamt Bescheid Einkommensteuer Solidaritätszuschlag", metadata: DocumentMetadata(date: "2026-08-19"))
+        XCTAssertEqual(ScanOutputWriter.renderName(settings("{docdate}-{name}"), date: exportDate, naming: notice, page: nil, side: nil), "2026-08-19-finanzamt-bescheid-einkommensteuer-solidaritaetszuschlag")
+        XCTAssertEqual(ScanOutputWriter.lowercaseHyphenated("Café Müller & Söhne, Straße 5 — ÄRGER"), "cafe-mueller-soehne-strasse-5-aerger")
+        XCTAssertEqual(name("{docdate}-{type}-{sender}-{subject}", receipt), "2026-04-26-Rechnung-Stadtwerke-Müllgebühren", "off by default")
+        // The date keeps its format; only the words are rewritten.
+        let builder = FilenameRecipe(date: .documentDate, title: .typeSenderSubject).template
+        for (format, expected) in [("yyyy_MM_dd", "2026_04_26-rechnung-stadtwerke-muellgebuehren"), ("dd.MM.yyyy", "26.04.2026-rechnung-stadtwerke-muellgebuehren"), ("yyyyMMdd", "20260426-rechnung-stadtwerke-muellgebuehren")] {
+            XCTAssertEqual(ScanOutputWriter.renderName(ExportSettings(filenameTemplate: builder, dateFormat: format, filenameStyle: .lowercaseHyphens), date: exportDate, naming: receipt, page: nil, side: nil), expected)
+        }
+        let doctor = DocumentNaming(name: nil, metadata: DocumentMetadata(date: "2026-04-26", sender: "Dr. Müller", type: "Rechnung", subject: "Behandlung"))
+        XCTAssertEqual(ScanOutputWriter.renderName(ExportSettings(filenameTemplate: builder, dateFormat: "dd.MM.yyyy", filenameStyle: .lowercaseHyphens), date: exportDate, naming: doctor, page: nil, side: nil), "26.04.2026-rechnung-dr-mueller-behandlung")
+    }
+
+    func testFilenameBuilderReadsAndWritesTemplates() {
+        XCTAssertEqual(FilenameRecipe(date: .documentDate, title: .typeSenderSubject).template, "{docdate}-{type} {sender} {subject}")
+        XCTAssertEqual(FilenameRecipe(date: .scanDate, title: .summary).template, "{date}-{name}")
+        XCTAssertEqual(FilenameRecipe(date: .noDate, title: .summary).template, "{name}")
+        XCTAssertEqual(FilenameRecipe(date: .documentDate, title: .noTitle).template, "{docdate}")
+        for date in FilenameRecipe.DatePart.allCases {
+            for title in FilenameRecipe.TitlePart.allCases {
+                let recipe = FilenameRecipe(date: date, title: title)
+                XCTAssertEqual(FilenameRecipe(template: recipe.template), recipe)
+            }
+        }
+        XCTAssertEqual(FilenameRecipe(template: "{docdate}-{name}"), FilenameRecipe(date: .documentDate, title: .summary))
+        XCTAssertNil(FilenameRecipe(template: "{date}-{time}-{name}"), "a hand-written template is custom")
+        XCTAssertNil(FilenameRecipe(template: "Scan-{date}-{page}"))
+    }
+
+    func testFilenameBuilderExampleFollowsTheProfile() {
+        var export = ExportSettings(filenameTemplate: FilenameRecipe(date: .documentDate, title: .typeSenderSubject).template, filenameStyle: .lowercaseHyphens)
+        XCTAssertEqual(FilenameRecipe.example(for: export), "2026-04-26-rechnung-stadtwerke-muellgebuehren")
+        export.filenameStyle = .asWritten
+        export.dateFormat = "dd.MM.yyyy"
+        XCTAssertEqual(FilenameRecipe.example(for: export), "26.04.2026-Rechnung Stadtwerke Müllgebühren")
+    }
+
     func testProfilesSavedWithoutDateFormatsStillLoad() throws {
         var saved = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(ExportSettings(filenameTemplate: "Mine-{date}"))) as? [String: Any])
         saved.removeValue(forKey: "dateFormat")
@@ -122,6 +163,7 @@ import XCTest
         XCTAssertEqual(decoded.filenameTemplate, "Mine-{date}")
         XCTAssertEqual(decoded.dateFormat, ExportSettings.defaultDateFormat)
         XCTAssertEqual(decoded.timeFormat, ExportSettings.defaultTimeFormat)
+        XCTAssertEqual(decoded.filenameStyle, .asWritten)
     }
 
     func testSettingsSavedBeforeThePeopleListStillLoad() throws {
