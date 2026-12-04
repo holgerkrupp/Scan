@@ -243,19 +243,15 @@ final class ScanOutputWriter {
         context.beginPDFPage([kCGPDFContextMediaBox as String: boxData] as CFDictionary); context.interpolationQuality = .high; context.draw(image, in: pageBounds); drawInvisibleText(lines, in: pageBounds, context: context); context.endPDFPage()
     }
 
-    /// Vision calls back on its own queue, so neither this nor its closures may be tied to the main actor.
+    /// Uses Vision's async request: a failed `VNRecognizeTextRequest` is reported both to its completion
+    /// handler and by `perform` throwing, and resuming a continuation from both crashed the app.
     nonisolated private func recognizeText(in image: CGImage, languages: [String]) async throws -> [RecognizedTextLine] {
-        try await withCheckedThrowingContinuation { continuation in
-            let request = VNRecognizeTextRequest { request, error in
-                if let error { continuation.resume(throwing: error); return }
-                let lines = (request.results as? [VNRecognizedTextObservation] ?? []).compactMap { observation -> RecognizedTextLine? in
-                    guard let candidate = observation.topCandidates(1).first else { return nil }
-                    return RecognizedTextLine(text: candidate.string, normalizedBounds: observation.boundingBox)
-                }
-                continuation.resume(returning: lines)
-            }
-            request.recognitionLevel = .accurate; request.usesLanguageCorrection = true; request.recognitionLanguages = languages.isEmpty ? ["en-US"] : languages
-            DispatchQueue.global(qos: .userInitiated).async { do { try VNImageRequestHandler(cgImage: image).perform([request]) } catch { continuation.resume(throwing: error) } }
+        var request = RecognizeTextRequest()
+        request.recognitionLevel = .accurate; request.usesLanguageCorrection = true
+        request.recognitionLanguages = (languages.isEmpty ? ["en-US"] : languages).map { Locale.Language(identifier: $0) }
+        return try await request.perform(on: image).compactMap { observation in
+            guard let candidate = observation.topCandidates(1).first else { return nil }
+            return RecognizedTextLine(text: candidate.string, normalizedBounds: observation.boundingBox.cgRect)
         }
     }
 
