@@ -301,14 +301,34 @@ final class ScanOutputWriter {
         let day = text(for: date, pattern: export.dateFormat, fallback: ExportSettings.defaultDateFormat)
         let time = text(for: date, pattern: export.timeFormat, fallback: ExportSettings.defaultTimeFormat)
         let documentDate = documentDay(metadata.date).map { text(for: $0, pattern: export.dateFormat, fallback: ExportSettings.defaultDateFormat) } ?? day
+        // In lowercase-with-hyphens style only the words are rewritten; dates,
+        // times and the template's own separators keep their characters.
+        let hyphens = export.filenameStyle == .lowercaseHyphens
+        let words: (String) -> String = { hyphens ? lowercaseHyphenated($0) : $0 }
         var value = export.filenameTemplate
-        for (token, text) in [("{date}", day), ("{time}", time), ("{name}", naming.name ?? DocumentName.fallback), ("{docdate}", documentDate), ("{sender}", metadata.sender), ("{type}", metadata.type), ("{subject}", metadata.subject), ("{person}", metadata.person), ("{page}", page.map { String(format: "%03d", $0) } ?? "batch"), ("{side}", side ?? "all")] {
+        for (token, text) in [("{date}", day), ("{time}", time), ("{name}", words(naming.name ?? DocumentName.fallback)), ("{docdate}", documentDate), ("{sender}", words(metadata.sender)), ("{type}", words(metadata.type)), ("{subject}", words(metadata.subject)), ("{person}", words(metadata.person)), ("{page}", page.map { String(format: "%03d", $0) } ?? "batch"), ("{side}", side ?? "all")] {
             value = value.replacingOccurrences(of: token, with: text)
         }
         // A token that stayed empty must not leave doubled separators behind.
         value = value.replacing(/\ {2,}/, with: " ").replacing(/-{2,}/, with: "-").replacing(/_{2,}/, with: "_")
-        let safe = value.components(separatedBy: CharacterSet(charactersIn: "/:\\?%*|\"<>\n\r")).joined(separator: "-").trimmingCharacters(in: CharacterSet(charactersIn: " -_.").union(.whitespacesAndNewlines))
+        var safe = value.components(separatedBy: CharacterSet(charactersIn: "/:\\?%*|\"<>\n\r")).joined(separator: "-").trimmingCharacters(in: CharacterSet(charactersIn: " -_.").union(.whitespacesAndNewlines))
+        if hyphens { safe = spelledOut(safe).replacing(/\s+/, with: "-").replacing(/-{2,}/, with: "-") }
         return safe.isEmpty ? "Scan" : safe
+    }
+
+    /// `Rechnung Stadtwerke Müllgebühren` → `rechnung-stadtwerke-muellgebuehren`:
+    /// German umlauts and ß are spelled out, other accents dropped, and every
+    /// run of anything but a–z and 0–9 becomes one hyphen. Applied to the
+    /// words of a name (title, sender, type, subject, person), not to dates.
+    static func lowercaseHyphenated(_ words: String) -> String {
+        spelledOut(words).replacing(/[^a-z0-9]+/, with: "-").trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+    }
+
+    /// Lowercase, umlauts and ß spelled out, other accents dropped.
+    private static func spelledOut(_ text: String) -> String {
+        var value = text.precomposedStringWithCanonicalMapping.lowercased()
+        for (letter, spelled) in [("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")] { value = value.replacing(letter, with: spelled) }
+        return value.folding(options: [.diacriticInsensitive, .widthInsensitive], locale: nil)
     }
 
     private static func text(for date: Date, pattern: String, fallback: String) -> String {
