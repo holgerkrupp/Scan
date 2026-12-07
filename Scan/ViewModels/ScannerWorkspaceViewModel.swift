@@ -384,6 +384,8 @@ final class ScannerWorkspaceViewModel {
     private var traceObserver: NSObjectProtocol?
     private let automaticRefreshDelay: Duration
     private var automaticRefreshTask: Task<Void, Never>?
+    private let discoveryRetryDelay: Duration
+    private var discoveryRetryTask: Task<Void, Never>?
     private let hardwareSettingsStore: HardwareButtonSettingsStore
     private var hardwareDiagnosticKeys: Set<String> = []
     private var processingGeneration = 0
@@ -394,8 +396,8 @@ final class ScannerWorkspaceViewModel {
 
     convenience init() { self.init(discovery: CompositeScannerDiscovery(wifi: VENSScannerDiscovery()), registry: .live, outputWriter: ScanOutputWriter(), profileStore: ScanProfileStore(defaults: .standard)) }
 
-    init(discovery: ScannerDiscovery, registry: ScannerDriverRegistry, outputWriter: ScanOutputWriter, profileStore: ScanProfileStore, automaticRefreshDelay: Duration = .seconds(1), statisticsStore: ScanStatisticsStore? = nil) {
-        self.discovery = discovery; self.registry = registry; self.outputWriter = outputWriter; self.profileStore = profileStore; self.automaticRefreshDelay = automaticRefreshDelay; self.statisticsStore = statisticsStore ?? .shared
+    init(discovery: ScannerDiscovery, registry: ScannerDriverRegistry, outputWriter: ScanOutputWriter, profileStore: ScanProfileStore, automaticRefreshDelay: Duration = .seconds(1), discoveryRetryDelay: Duration = .seconds(5), statisticsStore: ScanStatisticsStore? = nil) {
+        self.discovery = discovery; self.registry = registry; self.outputWriter = outputWriter; self.profileStore = profileStore; self.automaticRefreshDelay = automaticRefreshDelay; self.discoveryRetryDelay = discoveryRetryDelay; self.statisticsStore = statisticsStore ?? .shared
         let hardwareStore = HardwareButtonSettingsStore(defaults: .standard)
         self.hardwareSettingsStore = hardwareStore
         self.hardwareButtonSettings = hardwareStore.load()
@@ -525,13 +527,27 @@ final class ScannerWorkspaceViewModel {
     private func refreshDevices(isAutomatic: Bool) async {
         isRefreshing = true; defer { isRefreshing = false }
         let previousSelectionID = selectedIdentity?.id
+        let previousCount = discoveredIdentities.count
         let identities = await discovery.discover()
         discoveredIdentities = identities
         if selectedIdentity == nil || !identities.contains(where: { $0.id == selectedIdentity?.id }) { selectedIdentity = identities.first }
         // An automatic refresh keeps the current status (such as an unread scan error) unless the selected scanner changed.
         if !isAutomatic || selectedIdentity?.id != previousSelectionID { status = selectedIdentity == nil ? .disconnected : .idle }
-        log("Discovered \(identities.count) scanner candidate\(identities.count == 1 ? "" : "s").")
+        if !isAutomatic || identities.count != previousCount { log("Discovered \(identities.count) scanner candidate\(identities.count == 1 ? "" : "s").") }
         if hardwareButtonSettings.enabled, !isScanning { await restartHardwareMonitoring() }
+        retryDiscoveryWhileEmpty(identities)
+    }
+
+    /// A scanner that is switched on or wakes up does not always announce
+    /// itself, so keep looking while none is known.
+    private func retryDiscoveryWhileEmpty(_ identities: [ScannerIdentity]) {
+        discoveryRetryTask?.cancel()
+        guard identities.isEmpty else { return }
+        discoveryRetryTask = Task { [weak self, discoveryRetryDelay] in
+            try? await Task.sleep(for: discoveryRetryDelay)
+            guard !Task.isCancelled, let self, !self.isScanning else { return }
+            await self.refreshDevices(isAutomatic: true)
+        }
     }
 
     private func restartHardwareMonitoring() async {
