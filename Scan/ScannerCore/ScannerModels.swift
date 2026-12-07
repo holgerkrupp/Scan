@@ -157,13 +157,19 @@ nonisolated struct ExportSettings: Hashable, Sendable, Codable {
     var filenameTemplate = ExportSettings.defaultFilenameTemplate
     static let defaultFilenameTemplate = "{date}-{time}-{name}"
     static let previousDefaultFilenameTemplate = "Scan-{date}-{page}"
-    var ocrLanguages: [String] = ["en-US"]
+    /// Languages Vision reads a Searchable PDF in: the Mac's language when
+    /// it is offered, and English.
+    var ocrLanguages: [String] = ExportSettings.defaultOCRLanguages()
     var automaticallySaveAfterScanning = true
     /// Patterns for `{date}`/`{docdate}` and `{time}`, in `DateFormatter`
     /// notation; an empty one uses the default.
     var dateFormat = ExportSettings.defaultDateFormat
     var timeFormat = ExportSettings.defaultTimeFormat
     static let defaultDateFormat = "yyyy-MM-dd"
+    static func defaultOCRLanguages(preferred: [String] = Locale.preferredLanguages) -> [String] {
+        let mac = ScanProfile.documentLanguages(preferred: preferred)[0]
+        return mac == "en-US" ? ["en-US"] : [mac, "en-US"]
+    }
     static let defaultTimeFormat = "HH-mm-ss"
     var filenameStyle: FilenameStyle = .asWritten
 }

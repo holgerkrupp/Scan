@@ -43,4 +43,27 @@ final class OCRmyPDFRunnerTests: XCTestCase {
         XCTAssertEqual(settings.engine, .automatic)
         XCTAssertEqual(settings.ocrmypdfPath, "")
     }
+
+    func testAnEngineThisVersionDoesNotKnowKeepsTheLanguageAndThePeople() throws {
+        let saved = Data(#"{"language":"french","engine":"Some other engine","people":"Alice = alice"}"#.utf8)
+        let settings = try JSONDecoder().decode(OCRSettings.self, from: saved)
+        XCTAssertEqual(settings.language, .french)
+        XCTAssertEqual(settings.people, "Alice = alice")
+        XCTAssertEqual(settings.engine, .automatic)
+        XCTAssertTrue(settings.runOCRmyPDF)
+    }
+
+    func testTheDefaultLanguagesFollowTheMac() {
+        XCTAssertEqual(OCRLanguage.preferred(in: ["fr-CA", "en-US"]), .french)
+        XCTAssertEqual(OCRLanguage.preferred(in: ["ja-JP", "nl-BE"]), .dutch, "the first language OCR offers")
+        XCTAssertEqual(OCRLanguage.preferred(in: ["ja-JP"]), .english)
+        XCTAssertEqual(ExportSettings.defaultOCRLanguages(preferred: ["de-AT"]), ["de-DE", "en-US"])
+        XCTAssertEqual(ExportSettings.defaultOCRLanguages(preferred: ["en-GB"]), ["en-US"])
+        XCTAssertEqual(ExportSettings.defaultOCRLanguages(preferred: ["ja-JP"]), ["en-US"])
+    }
+
+    func testAProfileSavedWithoutOCRLanguagesReadsTheMacsLanguage() throws {
+        let export = try JSONDecoder().decode(ExportSettings.self, from: Data(#"{"outputFormat":"Searchable PDF"}"#.utf8))
+        XCTAssertEqual(export.ocrLanguages, ExportSettings.defaultOCRLanguages())
+    }
 }

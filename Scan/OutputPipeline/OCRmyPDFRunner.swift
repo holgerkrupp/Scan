@@ -33,6 +33,15 @@ nonisolated enum OCRLanguage: String, CaseIterable, Identifiable, Codable, Senda
         case .italian: "ita"; case .dutch: "nld"; case .polish: "pol"; case .portuguese: "por"
         }
     }
+
+    /// The first of the Mac's preferred languages that OCR offers, English otherwise.
+    static func preferred(in languages: [String] = Locale.preferredLanguages) -> OCRLanguage {
+        for identifier in languages {
+            let code = identifier.split(separator: "-").first.map(String.init) ?? identifier
+            if let match = allCases.first(where: { $0.visionCode.hasPrefix(code + "-") }) { return match }
+        }
+        return .english
+    }
 }
 
 /// Which recognizer ocrmypdf uses for the text layer.
@@ -47,8 +56,8 @@ nonisolated enum OCRmyPDFEngine: String, CaseIterable, Identifiable, Codable, Se
 
 /// App-wide OCR preferences from the Settings window's Language section.
 nonisolated struct OCRSettings: Codable, Equatable, Sendable {
-    /// Default OCR language; German unless the user picks another.
-    var language: OCRLanguage = .german
+    /// Default OCR language; the Mac's language unless the user picks another.
+    var language: OCRLanguage = .preferred()
     /// Runs the `ocrmypdf` command-line tool on every exported PDF.
     var runOCRmyPDF = true
     var engine: OCRmyPDFEngine = .automatic
@@ -57,18 +66,20 @@ nonisolated struct OCRSettings: Codable, Equatable, Sendable {
     /// For `{person}`: one per line, `Shown name = text to find, other text`.
     var people = ""
 
-    init(language: OCRLanguage = .german, runOCRmyPDF: Bool = true, engine: OCRmyPDFEngine = .automatic, ocrmypdfPath: String = "", people: String = "") {
+    init(language: OCRLanguage = .preferred(), runOCRmyPDF: Bool = true, engine: OCRmyPDFEngine = .automatic, ocrmypdfPath: String = "", people: String = "") {
         self.language = language; self.runOCRmyPDF = runOCRmyPDF; self.engine = engine; self.ocrmypdfPath = ocrmypdfPath; self.people = people
     }
 
-    // Settings saved before a field existed must keep decoding.
+    // Settings saved before a field existed must keep decoding. A value this
+    // version does not know, such as an engine saved by another version, falls
+    // back to its default instead of resetting the language and the people list.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        language = try container.decodeIfPresent(OCRLanguage.self, forKey: .language) ?? .german
-        runOCRmyPDF = try container.decodeIfPresent(Bool.self, forKey: .runOCRmyPDF) ?? true
-        engine = try container.decodeIfPresent(OCRmyPDFEngine.self, forKey: .engine) ?? .automatic
-        ocrmypdfPath = try container.decodeIfPresent(String.self, forKey: .ocrmypdfPath) ?? ""
-        people = try container.decodeIfPresent(String.self, forKey: .people) ?? ""
+        language = (try? container.decodeIfPresent(OCRLanguage.self, forKey: .language)) ?? .preferred()
+        runOCRmyPDF = (try? container.decodeIfPresent(Bool.self, forKey: .runOCRmyPDF)) ?? true
+        engine = (try? container.decodeIfPresent(OCRmyPDFEngine.self, forKey: .engine)) ?? .automatic
+        ocrmypdfPath = (try? container.decodeIfPresent(String.self, forKey: .ocrmypdfPath)) ?? ""
+        people = (try? container.decodeIfPresent(String.self, forKey: .people)) ?? ""
     }
 }
 
