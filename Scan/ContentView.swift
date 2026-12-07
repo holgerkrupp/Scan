@@ -5,6 +5,7 @@ struct ContentView: View {
     @State private var viewModel = ScannerWorkspaceViewModel.shared
     @State private var showingDocumentation = false
     @State private var showingActivityLog = false
+    @State private var confirmingProfileDeletion = false
     @AppStorage("scan.showsSettingsPanel") private var showsSettingsPanel = true
     /// Scanner whose details sheet is open; set by double-clicking it in the sidebar.
     @State private var scannerDetails: ScannerDetails?
@@ -47,6 +48,12 @@ struct ContentView: View {
         }
         .sheet(item: $scannerDetails) { details in
             ScannerDetailsView(details: details)
+        }
+        .alert("Delete Profile?", isPresented: $confirmingProfileDeletion) {
+            Button("Delete", role: .destructive) { viewModel.deleteSelectedProfile() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("“\(viewModel.selectedProfile.displayName)” will be removed. Files already saved are not affected.")
         }
         .alert(viewModel.scanInterruption?.isEndOfStack == true ? "Add More Pages?" : "Scanning Paused", isPresented: Binding(get: { viewModel.scanInterruption != nil }, set: { _ in }), presenting: viewModel.scanInterruption) { _ in
             Button("Scan More") { Task { await viewModel.startScan(continuing: true) } }
@@ -281,7 +288,20 @@ struct ContentView: View {
 
     private var inspector: some View {
         Form {
-            Section("Profile") { Picker("Profile", selection: Binding(get: { viewModel.selectedProfile.id }, set: { id in viewModel.selectProfile(id: id) })) { ForEach(viewModel.profiles) { Text($0.name).tag($0.id) } }; TextField("Profile name", text: profileString(\.name)); Button("Duplicate profile") { viewModel.duplicateSelectedProfile() } }
+            Section {
+                Picker("Profile", selection: Binding(get: { viewModel.selectedProfile.id }, set: { id in viewModel.selectProfile(id: id) })) { ForEach(viewModel.profiles) { Text($0.displayName).tag($0.id) } }
+                TextField("Profile name", text: profileString(\.name)).disabled(viewModel.selectedProfile.isIncluded)
+                HStack {
+                    Button("Duplicate profile") { viewModel.duplicateSelectedProfile() }
+                    Spacer()
+                    Button("Delete profile…", role: .destructive) { confirmingProfileDeletion = true }
+                        .disabled(viewModel.selectedProfile.isIncluded || viewModel.profiles.count < 2)
+                }
+            } header: {
+                Text("Profile")
+            } footer: {
+                if viewModel.selectedProfile.isIncluded { Text("This profile comes with the app and cannot be renamed or deleted. Changing a setting creates a copy.") }
+            }
             Section("Source") {
                 Picker("Source", selection: profile(\.options.acquisition.source)) { ForEach(ScanSource.allCases) { Text($0.localizedName).tag($0).disabled(!viewModel.isSupported($0)) } }.pickerStyle(.menu)
                 Picker("Color mode", selection: profile(\.options.acquisition.colorMode)) { ForEach(ScanColorMode.allCases) { Text($0.localizedName).tag($0).disabled(!viewModel.isSupported($0)) } }

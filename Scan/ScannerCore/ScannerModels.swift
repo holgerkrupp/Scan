@@ -224,11 +224,23 @@ nonisolated struct ScanOptions: Hashable, Sendable, Codable {
 
 nonisolated struct ScanProfile: Identifiable, Hashable, Sendable, Codable {
     let id: UUID; var name: String; var options: ScanOptions
-    init(id: UUID = UUID(), name: String, options: ScanOptions) { self.id = id; self.name = name; self.options = options }
+    /// Shipped with the app: cannot be renamed or deleted, and changing a setting makes a copy.
+    var isIncluded: Bool
+    /// For menus: a profile whose name was cleared must not show as an empty row.
+    var displayName: String { name.isEmpty ? String(localized: "Untitled profile") : name }
+    init(id: UUID = UUID(), isIncluded: Bool = false, name: String, options: ScanOptions) { self.id = id; self.isIncluded = isIncluded; self.name = name; self.options = options }
+    /// Profiles saved before `isIncluded` existed must keep decoding.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        options = try container.decode(ScanOptions.self, forKey: .options)
+        isIncluded = try container.decodeIfPresent(Bool.self, forKey: .isIncluded) ?? false
+    }
     /// For paper documents: both sides, 300 dpi, color kept only on the
     /// pages that have some, straightened to the sheet, a searchable PDF
     /// named after the document's date, type, subject and person.
-    static let documents = ScanProfile(name: "Documents (best quality)", options: ScanOptions(acquisition: AcquisitionSettings(source: .adfDuplex, colorMode: .automatic, resolutionDPI: 300), processing: ImageProcessingSettings(removeBlankPages: true, deskew: true, autoRotate: true, aiOrientation: true, whitenPaper: true), export: ExportSettings(outputFormat: .searchablePDF, sizePreset: .highQuality, outputDPI: 300, jpegQuality: 0.92, filenameTemplate: "{docdate} {type} {subject} {person}", ocrLanguages: documentLanguages())))
+    static let documents = ScanProfile(isIncluded: true, name: String(localized: "Documents (best quality)"), options: ScanOptions(acquisition: AcquisitionSettings(source: .adfDuplex, colorMode: .automatic, resolutionDPI: 300), processing: ImageProcessingSettings(removeBlankPages: true, deskew: true, autoRotate: true, aiOrientation: true, whitenPaper: true), export: ExportSettings(outputFormat: .searchablePDF, sizePreset: .highQuality, outputDPI: 300, jpegQuality: 0.92, filenameTemplate: "{docdate} {type} {subject} {person}", ocrLanguages: documentLanguages())))
     /// The languages the inspector offers for the searchable PDF's text,
     /// the Mac's own first when it is one of them: letters are rarely only
     /// in English, and accents or umlauts read as English come out wrong.
@@ -237,11 +249,13 @@ nonisolated struct ScanProfile: Identifiable, Hashable, Sendable, Codable {
         guard let mac = preferred.first.map({ String($0.prefix(2)) }), let first = offered.first(where: { $0.hasPrefix(mac) }) else { return offered }
         return [first] + offered.filter { $0 != first }
     }
+    /// The English names the shipped profiles were saved under before they were translated.
+    static let shippedNames = ["Documents (best quality)", "Duplex PDF 300 dpi color", "Duplex searchable PDF", "Single-sided JPEG"]
     static let defaults: [ScanProfile] = [
         documents,
-        ScanProfile(name: "Duplex PDF 300 dpi color", options: ScanOptions(acquisition: AcquisitionSettings(source: .adfDuplex, colorMode: .color, resolutionDPI: 300), processing: ImageProcessingSettings(removeBlankPages: true, autoCrop: true, deskew: true, autoRotate: true, aiOrientation: true, whitenPaper: true), export: ExportSettings(outputFormat: .pdf, sizePreset: .highQuality, outputDPI: 300, jpegQuality: 0.92))),
-        ScanProfile(name: "Duplex searchable PDF", options: ScanOptions(acquisition: AcquisitionSettings(source: .adfDuplex, colorMode: .color, resolutionDPI: 300), processing: ImageProcessingSettings(removeBlankPages: true, autoCrop: true, deskew: true, autoRotate: true, aiOrientation: true, whitenPaper: true), export: ExportSettings(outputFormat: .searchablePDF, sizePreset: .highQuality, outputDPI: 300, jpegQuality: 0.92, ocrLanguages: ["en-US"]))),
-        ScanProfile(name: "Single-sided JPEG", options: ScanOptions(acquisition: AcquisitionSettings(source: .adfFront, colorMode: .color, resolutionDPI: 300), processing: ImageProcessingSettings(whitenPaper: true), export: ExportSettings(outputFormat: .jpeg, sizePreset: .highQuality, outputDPI: 300, jpegQuality: 0.92, exportMode: .separateFiles)))
+        ScanProfile(isIncluded: true, name: String(localized: "Duplex PDF 300 dpi color"), options: ScanOptions(acquisition: AcquisitionSettings(source: .adfDuplex, colorMode: .color, resolutionDPI: 300), processing: ImageProcessingSettings(removeBlankPages: true, autoCrop: true, deskew: true, autoRotate: true, aiOrientation: true, whitenPaper: true), export: ExportSettings(outputFormat: .pdf, sizePreset: .highQuality, outputDPI: 300, jpegQuality: 0.92))),
+        ScanProfile(isIncluded: true, name: String(localized: "Duplex searchable PDF"), options: ScanOptions(acquisition: AcquisitionSettings(source: .adfDuplex, colorMode: .color, resolutionDPI: 300), processing: ImageProcessingSettings(removeBlankPages: true, autoCrop: true, deskew: true, autoRotate: true, aiOrientation: true, whitenPaper: true), export: ExportSettings(outputFormat: .searchablePDF, sizePreset: .highQuality, outputDPI: 300, jpegQuality: 0.92, ocrLanguages: ["en-US"]))),
+        ScanProfile(isIncluded: true, name: String(localized: "Single-sided JPEG"), options: ScanOptions(acquisition: AcquisitionSettings(source: .adfFront, colorMode: .color, resolutionDPI: 300), processing: ImageProcessingSettings(whitenPaper: true), export: ExportSettings(outputFormat: .jpeg, sizePreset: .highQuality, outputDPI: 300, jpegQuality: 0.92, exportMode: .separateFiles)))
     ]
 }
 
@@ -294,15 +308,15 @@ nonisolated enum ScannerError: LocalizedError, Equatable {
 nonisolated struct ScanProfileStore {
     private let defaults: UserDefaults; private let key = "scan.profiles.v2"; private let selectedKey = "scan.selectedProfile"
     init(defaults: UserDefaults) { self.defaults = defaults }
-    func load() -> [ScanProfile] { guard let data = defaults.data(forKey: key), let profiles = try? JSONDecoder().decode([ScanProfile].self, from: data), !profiles.isEmpty else { return ScanProfile.defaults }; return migratingFilenameTemplates(addingDocumentsProfile(profiles)) }
+    func load() -> [ScanProfile] { guard let data = defaults.data(forKey: key), let profiles = try? JSONDecoder().decode([ScanProfile].self, from: data), !profiles.isEmpty else { return ScanProfile.defaults }; return markingIncludedProfiles(migratingFilenameTemplates(addingDocumentsProfile(profiles))) }
     /// Once per installation, saved profiles get the Documents profile at the
     /// top. The profile in use stays selected, even when it was only the first.
     private func addingDocumentsProfile(_ profiles: [ScanProfile]) -> [ScanProfile] {
         guard !defaults.bool(forKey: Self.documentsProfileAddedKey) else { return profiles }
         defaults.set(true, forKey: Self.documentsProfileAddedKey)
-        guard !profiles.contains(where: { $0.name == ScanProfile.documents.name }) else { return profiles }
+        guard !profiles.contains(where: { [ScanProfile.documents.name, ScanProfile.shippedNames[0]].contains($0.name) }) else { return profiles }
         if defaults.string(forKey: selectedKey) == nil, let first = profiles.first { defaults.set(first.id.uuidString, forKey: selectedKey) }
-        let added = [ScanProfile(name: ScanProfile.documents.name, options: ScanProfile.documents.options)] + profiles
+        let added = [ScanProfile(isIncluded: true, name: ScanProfile.documents.name, options: ScanProfile.documents.options)] + profiles
         save(added)
         return added
     }
@@ -314,6 +328,19 @@ nonisolated struct ScanProfileStore {
         let migrated = profiles.map { profile in var profile = profile; if profile.options.export.filenameTemplate == ExportSettings.previousDefaultFilenameTemplate { profile.options.export.filenameTemplate = ExportSettings.defaultFilenameTemplate }; return profile }
         save(migrated); defaults.set(true, forKey: migratedKey)
         return migrated
+    }
+    /// Once per installation: a profile saved before `isIncluded` existed is
+    /// marked as shipped when it still has a shipped name and the shipped
+    /// settings, and gets the translated name. One the user changed stays theirs.
+    private func markingIncludedProfiles(_ profiles: [ScanProfile]) -> [ScanProfile] {
+        let markedKey = "scan.profiles.includedProfilesMarked"
+        guard !defaults.bool(forKey: markedKey) else { return profiles }
+        let marked = profiles.map { profile in
+            guard !profile.isIncluded, let index = ScanProfile.shippedNames.firstIndex(of: profile.name), profile.options == ScanProfile.defaults[index].options else { return profile }
+            return ScanProfile(id: profile.id, isIncluded: true, name: ScanProfile.defaults[index].name, options: profile.options)
+        }
+        save(marked); defaults.set(true, forKey: markedKey)
+        return marked
     }
     /// Profiles saved by this version already offer the Documents profile; one the user deleted stays deleted.
     func save(_ profiles: [ScanProfile]) { if let data = try? JSONEncoder().encode(profiles) { defaults.set(data, forKey: key); defaults.set(true, forKey: Self.documentsProfileAddedKey) } }
