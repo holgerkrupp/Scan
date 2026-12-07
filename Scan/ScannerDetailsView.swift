@@ -35,7 +35,7 @@ struct ScannerDetailsView: View {
         VStack(spacing: 0) {
             NavigationSplitView {
                 List(Topic.allCases, selection: $selectedTopic) { topic in
-                    Label(topic.rawValue, systemImage: topic.icon)
+                    Label(topic.localizedName, systemImage: topic.icon)
                         .tag(topic)
                 }
                 .listStyle(.sidebar)
@@ -79,7 +79,7 @@ struct ScannerDetailsView: View {
                 Image(systemName: "scanner").font(.largeTitle).foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(details.identity.name).font(.title2.weight(.semibold))
-                    Text("\(details.identity.manufacturer) · \(details.identity.connectionKind.rawValue)").foregroundStyle(.secondary)
+                    Text("\(details.identity.manufacturer) · \(details.identity.connectionKind.localizedName)").foregroundStyle(.secondary)
                 }
                 Spacer()
             }

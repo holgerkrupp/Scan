@@ -12,6 +12,11 @@ nonisolated struct USBDeviceID: Hashable, Sendable, Codable {
     var displayString: String { String(format: "0x%04x/0x%04x", vendorID, productID) }
 }
 
+extension RawRepresentable where RawValue == String {
+    /// The raw value is the English label; translations live in Localizable.xcstrings.
+    nonisolated var localizedName: String { String(localized: String.LocalizationValue(rawValue)) }
+}
+
 nonisolated enum ScannerConnectionKind: String, Sendable, Codable { case usb = "USB"; case imageCapture = "Image Capture"; case wifi = "Wi-Fi" }
 
 nonisolated struct ScannerIdentity: Identifiable, Hashable, Sendable, Codable {
@@ -31,7 +36,7 @@ nonisolated struct ScannerIdentity: Identifiable, Hashable, Sendable, Codable {
         self.name = name; self.manufacturer = manufacturer; self.model = model; self.serialNumber = serialNumber; self.connectionKind = connectionKind; self.usbDeviceID = usbDeviceID; self.locationID = locationID; self.persistentID = persistentID
     }
     var subtitle: String {
-        let idText = usbDeviceID?.displayString ?? connectionKind.rawValue
+        let idText = usbDeviceID?.displayString ?? connectionKind.localizedName
         if let serialNumber, !serialNumber.isEmpty { return "\(idText) - \(serialNumber)" }
         return idText
     }
@@ -278,12 +283,12 @@ nonisolated struct StoredPage: Identifiable, Sendable { let id: UUID; let pageIn
 
 nonisolated enum ScannerStatus: Equatable, Sendable {
     case disconnected, idle, scanning(progress: Double?, pagesScanned: Int), error(String)
-    var displayText: String { switch self { case .disconnected: "No scanner connected"; case .idle: "Ready"; case let .scanning(progress, pages): if let progress { "Scanning \(pages) page\(pages == 1 ? "" : "s") - \(Int(progress * 100))%" } else { "Scanning \(pages) page\(pages == 1 ? "" : "s")" }; case let .error(message): message } }
+    var displayText: String { switch self { case .disconnected: String(localized: "No scanner connected"); case .idle: String(localized: "Ready"); case let .scanning(progress, pages): if let progress { "\(String(localized: "Scanning \(pages) pages")) - \(progress.formatted(.percent.precision(.fractionLength(0))))" } else { String(localized: "Scanning \(pages) pages") }; case let .error(message): message } }
 }
 nonisolated struct ScanJobResult: Sendable { let outputURLs: [URL]; let pagesScanned: Int; let outputByteCount: Int64 }
 nonisolated enum ScannerError: LocalizedError, Equatable {
     case deviceNotFound, feederEmpty, unsupportedDevice(String), unsupportedOption(String), transportUnavailable(String), protocolNotImplemented(String), scanCancelled, outputFailed(String)
-    var errorDescription: String? { switch self { case .deviceNotFound: "No compatible scanner was found."; case .feederEmpty: "The document feeder is empty."; case let .unsupportedDevice(message), let .unsupportedOption(message), let .transportUnavailable(message), let .protocolNotImplemented(message), let .outputFailed(message): message; case .scanCancelled: "The scan was cancelled." } }
+    var errorDescription: String? { switch self { case .deviceNotFound: String(localized: "No compatible scanner was found."); case .feederEmpty: String(localized: "The document feeder is empty."); case let .unsupportedDevice(message), let .unsupportedOption(message), let .transportUnavailable(message), let .protocolNotImplemented(message), let .outputFailed(message): message; case .scanCancelled: String(localized: "The scan was cancelled.") } }
 }
 
 nonisolated struct ScanProfileStore {

@@ -75,12 +75,12 @@ struct ScannerStatisticsView: View {
                 LabeledContent("Cancelled scans", value: "\(stats.cancelledScans)")
                 LabeledContent("Blank pages removed", value: "\(stats.blankPagesRemoved)")
                 LabeledContent("Average pages per scan", value: stats.averagePagesPerScan.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "–")
-                LabeledContent("Largest scan", value: stats.largestScanPages > 0 ? "\(stats.largestScanPages) pages" : "–")
+                LabeledContent("Largest scan", value: stats.largestScanPages > 0 ? String(localized: "\(stats.largestScanPages) pages") : "–")
                 LabeledContent("Average scan time", value: stats.averageScanDuration.map { Duration.seconds($0).formatted(.units(allowed: [.minutes, .seconds], width: .abbreviated)) } ?? "–")
-                LabeledContent("Scanning speed", value: stats.pagesPerMinute.map { "\($0.formatted(.number.precision(.fractionLength(1)))) pages/min" } ?? "–")
+                LabeledContent("Scanning speed", value: stats.pagesPerMinute.map { String(localized: "\($0.formatted(.number.precision(.fractionLength(1)))) pages/min") } ?? "–")
                 LabeledContent("Data written", value: ByteCountFormatter.string(fromByteCount: stats.bytesWritten, countStyle: .file))
                 LabeledContent("Average file size", value: stats.averageFileSize.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? "–")
-                LabeledContent("Busiest day", value: stats.busiestDay.map { "\($0.date.formatted(date: .abbreviated, time: .omitted)) · \($0.pages) pages" } ?? "–")
+                LabeledContent("Busiest day", value: stats.busiestDay.map { "\($0.date.formatted(date: .abbreviated, time: .omitted)) · \(String(localized: "\($0.pages) pages"))" } ?? "–")
                 LabeledContent("Last scan", value: stats.lastScan?.formatted(date: .abbreviated, time: .shortened) ?? "–")
             } header: {
                 Label("Details", systemImage: "list.bullet.rectangle")
@@ -102,7 +102,7 @@ struct ScannerStatisticsView: View {
         .onChange(of: isRecording) { _, newValue in store.isRecording = newValue }
     }
 
-    private func periodRow(_ title: String, _ period: ScanStatistics.Period, emphasized: Bool = false) -> some View {
+    private func periodRow(_ title: LocalizedStringKey, _ period: ScanStatistics.Period, emphasized: Bool = false) -> some View {
         GridRow {
             Text(title).fontWeight(emphasized ? .semibold : .regular)
             Text("\(period.scans)").monospacedDigit()

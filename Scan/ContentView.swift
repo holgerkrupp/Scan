@@ -121,7 +121,7 @@ struct ContentView: View {
                             if capabilities == nil { Image(systemName: "questionmark.circle").foregroundStyle(.orange) }
                             else if capabilities?.unsupportedReason != nil { Image(systemName: "exclamationmark.triangle").foregroundStyle(.yellow) }
                         }
-                        Text(capabilities?.unsupportedReason ?? (capabilities == nil ? "Discovered, unsupported" : identity.subtitle))
+                        Text(capabilities?.unsupportedReason ?? (capabilities == nil ? String(localized: "Discovered, unsupported") : identity.subtitle))
                             .font(.caption)
                             .foregroundStyle(capabilities == nil ? .orange : .secondary)
                     }.tag(identity)
@@ -283,8 +283,8 @@ struct ContentView: View {
         Form {
             Section("Profile") { Picker("Profile", selection: Binding(get: { viewModel.selectedProfile.id }, set: { id in viewModel.selectProfile(id: id) })) { ForEach(viewModel.profiles) { Text($0.name).tag($0.id) } }; TextField("Profile name", text: profileString(\.name)); Button("Duplicate profile") { viewModel.duplicateSelectedProfile() } }
             Section("Source") {
-                Picker("Source", selection: profile(\.options.acquisition.source)) { ForEach(ScanSource.allCases) { Text($0.rawValue).tag($0).disabled(!viewModel.isSupported($0)) } }.pickerStyle(.menu)
-                Picker("Color mode", selection: profile(\.options.acquisition.colorMode)) { ForEach(ScanColorMode.allCases) { Text($0.rawValue).tag($0).disabled(!viewModel.isSupported($0)) } }
+                Picker("Source", selection: profile(\.options.acquisition.source)) { ForEach(ScanSource.allCases) { Text($0.localizedName).tag($0).disabled(!viewModel.isSupported($0)) } }.pickerStyle(.menu)
+                Picker("Color mode", selection: profile(\.options.acquisition.colorMode)) { ForEach(ScanColorMode.allCases) { Text($0.localizedName).tag($0).disabled(!viewModel.isSupported($0)) } }
                 Picker("DPI", selection: profile(\.options.acquisition.resolutionDPI)) { ForEach([75, 100, 150, 200, 300, 400, 600], id: \.self) { Text("\($0) dpi").tag($0).disabled(!viewModel.isSupported($0)) } }
                 if let capabilities = viewModel.capabilities { Text("Supported: \(capabilities.resolutions(for: viewModel.selectedProfile.options.source).map(String.init).joined(separator: ", ")) dpi").font(.caption).foregroundStyle(.secondary) }
                 else if viewModel.selectedIdentity?.connectionKind == .imageCapture { Text("Device capabilities are read when the Image Capture session opens.").font(.caption).foregroundStyle(.secondary) }
@@ -325,17 +325,17 @@ struct ContentView: View {
                 }
                 Toggle("Run OCR (ocrmypdf) after scanning", isOn: $viewModel.ocrSettings.runOCRmyPDF)
                 if viewModel.ocrSettings.runOCRmyPDF {
-                    Picker("OCR engine", selection: $viewModel.ocrSettings.engine) { ForEach(OCRmyPDFEngine.allCases) { Text($0.rawValue).tag($0) } }
+                    Picker("OCR engine", selection: $viewModel.ocrSettings.engine) { ForEach(OCRmyPDFEngine.allCases) { Text($0.localizedName).tag($0) } }
                 }
                 if viewModel.isRunningOCR { HStack { ProgressView().controlSize(.small); Text("Running ocrmypdf…").font(.caption).foregroundStyle(.secondary) } }
                 else if viewModel.ocrSettings.runOCRmyPDF && OCRmyPDFRunner.locate(customPath: viewModel.ocrSettings.ocrmypdfPath) == nil { Text("ocrmypdf was not found. Install it with \"brew install ocrmypdf\".").font(.caption).foregroundStyle(.orange) }
                 else { Text("Same setting as Settings ▸ Language. Applies to every exported PDF.").font(.caption).foregroundStyle(.secondary) }
             }
             Section("Image") {
-                Picker("Output", selection: profile(\.options.export.outputFormat)) { ForEach(ScanOutputFormat.allCases) { Text($0.rawValue).tag($0).disabled(!viewModel.isSupported($0)) } }
-                Picker("File size", selection: profile(\.options.export.sizePreset)) { ForEach(ScanFileSizePreset.allCases) { Text($0.rawValue).tag($0) } }.onChange(of: viewModel.selectedProfile.options.export.sizePreset) { _, preset in var p = viewModel.selectedProfile; p.options.applyPreset(preset); viewModel.updateProfile(p) }
+                Picker("Output", selection: profile(\.options.export.outputFormat)) { ForEach(ScanOutputFormat.allCases) { Text($0.localizedName).tag($0).disabled(!viewModel.isSupported($0)) } }
+                Picker("File size", selection: profile(\.options.export.sizePreset)) { ForEach(ScanFileSizePreset.allCases) { Text($0.localizedName).tag($0) } }.onChange(of: viewModel.selectedProfile.options.export.sizePreset) { _, preset in var p = viewModel.selectedProfile; p.options.applyPreset(preset); viewModel.updateProfile(p) }
                 if viewModel.selectedProfile.options.export.sizePreset == .custom { Slider(value: profile(\.options.export.jpegQuality), in: 0.4...1.0) { Text("JPEG quality") }; Stepper("Output DPI \(viewModel.selectedProfile.options.export.outputDPI)", value: profile(\.options.export.outputDPI), in: 75...1200, step: 25) }
-                Picker("Export", selection: profile(\.options.export.exportMode)) { ForEach(ScanExportMode.allCases) { Text($0.rawValue).tag($0) } }.disabled(viewModel.selectedProfile.options.export.outputFormat != .pdf && viewModel.selectedProfile.options.export.outputFormat != .searchablePDF)
+                Picker("Export", selection: profile(\.options.export.exportMode)) { ForEach(ScanExportMode.allCases) { Text($0.localizedName).tag($0) } }.disabled(viewModel.selectedProfile.options.export.outputFormat != .pdf && viewModel.selectedProfile.options.export.outputFormat != .searchablePDF)
                 if viewModel.selectedProfile.options.export.outputFormat == .searchablePDF {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("OCR languages")
@@ -401,7 +401,7 @@ struct ContentView: View {
 
     private func profile<T>(_ keyPath: WritableKeyPath<ScanProfile, T>) -> Binding<T> { Binding(get: { viewModel.selectedProfile[keyPath: keyPath] }, set: { var p = viewModel.selectedProfile; p[keyPath: keyPath] = $0; viewModel.updateProfile(p) }) }
     private func profileString(_ keyPath: WritableKeyPath<ScanProfile, String>) -> Binding<String> { profile(keyPath) }
-    private func capabilityToggle(_ title: String, value: Binding<Bool>, supported: Bool, reason: String) -> some View { Toggle(title, isOn: value).disabled(!supported).help(supported ? "" : reason) }
+    private func capabilityToggle(_ title: LocalizedStringKey, value: Binding<Bool>, supported: Bool, reason: LocalizedStringKey) -> some View { Toggle(title, isOn: value).disabled(!supported).help(supported ? "" : reason) }
     private var paperCleanupLabel: String {
         let amount = viewModel.selectedProfile.options.processing.paperCleanup
         return amount == 0 ? "Off" : "\(Int((amount * 100).rounded()))%"
@@ -426,7 +426,7 @@ private struct PageThumbnail: View {
                 Image(systemName: "photo").frame(maxWidth: .infinity, minHeight: size * 1.25)
             }
             HStack(spacing: 5) {
-                Text("Page \(page.pageIndex) · \(page.side.rawValue)").font(.caption).foregroundStyle(.secondary)
+                Text("Page \(page.pageIndex) · \(page.side.localizedName)").font(.caption).foregroundStyle(.secondary)
                 switch progress {
                 case .readingText:
                     ProgressView().controlSize(.mini).help("Reading text…").accessibilityLabel("Reading text…")

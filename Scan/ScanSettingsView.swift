@@ -40,7 +40,7 @@ struct ScanSettingsView: View {
                 Toggle("Run OCR (ocrmypdf) after scanning", isOn: $viewModel.ocrSettings.runOCRmyPDF)
                 if viewModel.ocrSettings.runOCRmyPDF {
                     Picker("OCR engine", selection: $viewModel.ocrSettings.engine) {
-                        ForEach(OCRmyPDFEngine.allCases) { Text($0.rawValue).tag($0) }
+                        ForEach(OCRmyPDFEngine.allCases) { Text($0.localizedName).tag($0) }
                     }
                     TextField("ocrmypdf path", text: $viewModel.ocrSettings.ocrmypdfPath, prompt: Text("Found automatically"))
                 }
