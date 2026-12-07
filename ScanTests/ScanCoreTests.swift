@@ -191,7 +191,7 @@ final class ScanCoreTests: XCTestCase {
     }
 
     func testHardwareButtonMonitoringRestartsAfterAScan() async throws {
-        let scanner = ScannerIdentity(name: "Button Scanner", manufacturer: "Fujitsu", model: "iX500", serialNumber: nil, connectionKind: .imageCapture, usbDeviceID: nil, locationID: nil, persistentID: "button-scanner")
+        let scanner = ScannerIdentity(name: "Button Scanner", manufacturer: "Fujitsu", model: "iX500", serialNumber: nil, connectionKind: .imageCapture, usbDeviceID: USBDeviceID(vendorID: 0x04c5, productID: 0x132b), locationID: 1, persistentID: "button-scanner")
         let driver = ButtonMonitoringDriver()
         let viewModel = try makeViewModel(discovery: StaticDiscovery([scanner]), registry: ScannerDriverRegistry(drivers: [driver]))
         // Set directly so the test neither persists the setting nor changes the app's activation policy.
@@ -200,6 +200,28 @@ final class ScanCoreTests: XCTestCase {
         await viewModel.startScan()
         XCTAssertFalse(viewModel.isScanning)
         try await waitUntil { driver.observationStartCount == 1 }
+    }
+
+    func testHardwareButtonMonitoringSkipsNetworkImageCaptureScanners() async throws {
+        let networkScanner = ScannerIdentity(name: "Network MFP", manufacturer: "ICTransportTypeTCPIP", model: "AltaLink", serialNumber: nil, connectionKind: .imageCapture, usbDeviceID: nil, locationID: nil, persistentID: "network-mfp")
+        let driver = ButtonMonitoringDriver()
+        let viewModel = try makeViewModel(discovery: StaticDiscovery([networkScanner]), registry: ScannerDriverRegistry(drivers: [driver]))
+        viewModel.hardwareButtonSettings.enabled = true
+        await viewModel.refreshDevices()
+        XCTAssertEqual(viewModel.selectedIdentity, networkScanner)
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(driver.observedIdentityIDs, [], "A network scanner may not be opened in the background.")
+    }
+
+    func testHardwareButtonMonitoringFallsBackToALocalScanner() async throws {
+        let networkScanner = ScannerIdentity(name: "Network MFP", manufacturer: "ICTransportTypeTCPIP", model: "AltaLink", serialNumber: nil, connectionKind: .imageCapture, usbDeviceID: nil, locationID: nil, persistentID: "network-mfp")
+        let usbScanner = ScannerIdentity(name: "USB Scanner", manufacturer: "ICTransportTypeUSB", model: "Perfection 3170", serialNumber: nil, connectionKind: .imageCapture, usbDeviceID: USBDeviceID(vendorID: 0x04b8, productID: 0x0116), locationID: 2, persistentID: "usb-scanner")
+        let driver = ButtonMonitoringDriver()
+        let viewModel = try makeViewModel(discovery: StaticDiscovery([networkScanner, usbScanner]), registry: ScannerDriverRegistry(drivers: [driver]))
+        viewModel.hardwareButtonSettings.enabled = true
+        await viewModel.refreshDevices()
+        XCTAssertEqual(viewModel.selectedIdentity, networkScanner, "Scanning from the network scanner stays possible.")
+        try await waitUntil { driver.observedIdentityIDs == [usbScanner.id] }
     }
 
     func testBlankPageDetectionAndJPEGDownsampling() throws {
@@ -610,10 +632,11 @@ private final class ObservableDiscovery: ScannerDiscovery {
 private final class ButtonMonitoringDriver: ScannerDriver {
     let name = "Button monitoring test driver"
     let supportedUSBDeviceIDs: Set<USBDeviceID> = []
-    private(set) var observationStartCount = 0
+    private(set) var observedIdentityIDs: [String] = []
+    var observationStartCount: Int { observedIdentityIDs.count }
     func canDrive(_ identity: ScannerIdentity) -> Bool { true }
     func makeDevice(identity: ScannerIdentity, transport: USBDeviceTransport?) -> ScannerDevice { ButtonMonitoringDevice(identity: identity, driver: self) }
-    func recordObservationStart() { observationStartCount += 1 }
+    func recordObservationStart(of identity: ScannerIdentity) { observedIdentityIDs.append(identity.id) }
 }
 
 private final class ButtonMonitoringDevice: ScannerDevice, ScannerHardwareEventSource {
@@ -628,7 +651,7 @@ private final class ButtonMonitoringDevice: ScannerDevice, ScannerHardwareEventS
     func cancel() async {}
     func startScan(options: ScanOptions) async throws -> AsyncThrowingStream<PageFrame, Error> { AsyncThrowingStream { $0.finish() } }
     func startHardwareEventObservation() async throws -> AsyncStream<ScannerHardwareEvent> {
-        driver.recordObservationStart()
+        driver.recordObservationStart(of: identity)
         return AsyncStream { _ in }
     }
     func stopHardwareEventObservation() async {}
