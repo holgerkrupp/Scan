@@ -34,6 +34,14 @@ final class HardwareScanCoordinator {
         identity.usbDeviceID.flatMap(EpjitsuScanSnapModelProfile.profile(for:)) == .s1300i
     }
 
+    /// Image Capture scanners without a USB ID are network or shared devices.
+    /// Opening a session on one launches its vendor's driver app, which then
+    /// takes the focus, and a failing open is retried every two seconds. Only
+    /// locally attached scanners are therefore watched in the background.
+    static func canMonitorInBackground(_ identity: ScannerIdentity) -> Bool {
+        identity.connectionKind != .imageCapture || identity.usbDeviceID != nil
+    }
+
     func start(identity: ScannerIdentity) {
         stopWaitsForMonitor = Self.requiresExclusiveSession(identity)
         if stopWaitsForMonitor {
@@ -537,7 +545,8 @@ final class ScannerWorkspaceViewModel {
     private func restartHardwareMonitoring() async {
         await hardwareCoordinator?.stop()
         guard hardwareButtonSettings.enabled, !isScanning else { return }
-        guard let identity = selectedIdentity ?? discoveredIdentities.first else {
+        let candidates = [selectedIdentity].compactMap { $0 } + discoveredIdentities
+        guard let identity = candidates.first(where: HardwareScanCoordinator.canMonitorInBackground) else {
             hardwareButtonStatusMessage = "One-touch scanning is enabled, but no scanner is connected."
             return
         }
