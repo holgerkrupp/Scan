@@ -342,6 +342,23 @@ final class ScanCoreTests: XCTestCase {
         XCTAssertEqual(viewModel.selectedIdentity, scanner); XCTAssertEqual(viewModel.status, .idle); XCTAssertEqual(discovery.discoverCount, 1)
     }
 
+    func testDiscoveryKeepsLookingQuietlyUntilAScannerIsFound() async throws {
+        let scanner = ScannerIdentity(name: "Attached S1500", manufacturer: "Fujitsu", model: "S1500", serialNumber: "A1", connectionKind: .usb, usbDeviceID: USBDeviceID(vendorID: 0x04c5, productID: 0x11a2), locationID: 4)
+        let discovery = ObservableDiscovery()
+        let viewModel = try makeViewModel(discovery: discovery, discoveryRetryDelay: .milliseconds(20))
+        await viewModel.refreshDevices()
+        try await waitUntil { discovery.discoverCount >= 3 }
+        XCTAssertEqual(viewModel.activityLog.filter { $0.contains("Discovered") }.count, 1, "searching again adds nothing to the log while nothing changes")
+
+        discovery.identities = [scanner]
+        try await waitUntil { viewModel.discoveredIdentities == [scanner] && !viewModel.isRefreshing }
+        XCTAssertEqual(viewModel.selectedIdentity, scanner)
+        XCTAssertEqual(viewModel.status, .idle)
+        let count = discovery.discoverCount
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(discovery.discoverCount, count, "the search stops once a scanner is known")
+    }
+
     func testAutomaticRefreshWaitsForRunningScanAndKeepsUnreadError() async throws {
         let scanner = ScannerIdentity(name: "Attached S1500", manufacturer: "Fujitsu", model: "S1500", serialNumber: "A1", connectionKind: .usb, usbDeviceID: USBDeviceID(vendorID: 0x04c5, productID: 0x11a2), locationID: 4)
         let discovery = ObservableDiscovery(identities: [scanner])
@@ -585,11 +602,11 @@ final class ScanCoreTests: XCTestCase {
         XCTAssertEqual(transport.capturedWrites(), [Data([0x1b, 0x33])])
     }
 
-    private func makeViewModel(discovery: ScannerDiscovery, registry: ScannerDriverRegistry = .live) throws -> ScannerWorkspaceViewModel {
+    private func makeViewModel(discovery: ScannerDiscovery, registry: ScannerDriverRegistry = .live, discoveryRetryDelay: Duration = .seconds(5)) throws -> ScannerWorkspaceViewModel {
         let suiteName = "ScanCoreTests-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         addTeardownBlock { UserDefaults().removePersistentDomain(forName: suiteName) }
-        return ScannerWorkspaceViewModel(discovery: discovery, registry: registry, outputWriter: ScanOutputWriter(), profileStore: ScanProfileStore(defaults: defaults), automaticRefreshDelay: .milliseconds(20))
+        return ScannerWorkspaceViewModel(discovery: discovery, registry: registry, outputWriter: ScanOutputWriter(), profileStore: ScanProfileStore(defaults: defaults), automaticRefreshDelay: .milliseconds(20), discoveryRetryDelay: discoveryRetryDelay)
     }
 
     private func usbIdentity(_ productID: UInt16) -> ScannerIdentity {
