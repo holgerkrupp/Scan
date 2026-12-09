@@ -33,7 +33,8 @@ stays selected, and a deleted Documents profile is not added again.
 
 **OCR with ocrmypdf.** Settings ▸ Language and the inspector's
 **Language / OCR** section choose the OCR language (German, English, French,
-Spanish, Italian, Dutch, Polish or Portuguese) and switch on **Run OCR
+Spanish, Italian, Dutch, Polish or Portuguese; the Mac's language until
+another is picked) and switch on **Run OCR
 (ocrmypdf) after scanning**. Every exported PDF is then passed to the
 [`ocrmypdf`](https://ocrmypdf.readthedocs.io) command-line tool
 (`brew install ocrmypdf`), which adds a text layer. The result is
