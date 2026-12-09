@@ -71,7 +71,7 @@ final class ScanOutputWriter {
                 }
                 context.closePDF()
             } catch { context.closePDF(); try? FileManager.default.removeItem(at: url); throw error }
-            guard count > 0 else { try? FileManager.default.removeItem(at: url); throw ScannerError.outputFailed("There are no pages to export.") }
+            guard count > 0 else { try? FileManager.default.removeItem(at: url); throw ScannerError.outputFailed(String(localized: "There are no pages to export.")) }
             return ScanJobResult(outputURLs: [url], pagesScanned: count, outputByteCount: fileSize(url))
         }
         if options.export.outputFormat == .pdf || options.export.outputFormat == .searchablePDF, options.export.exportMode == .separateSheets {

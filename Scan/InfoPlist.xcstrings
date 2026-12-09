@@ -1,0 +1,77 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSLocalNetworkUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتواصل Scan مع ماسح ScanSnap الضوئي عبر الشبكة المحلية."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan kommuniziert über das lokale Netzwerk mit Ihrem ScanSnap-Scanner."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan communicates with your ScanSnap scanner over the local network."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan se comunica con tu escáner ScanSnap a través de la red local."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan communique avec votre scanner ScanSnap sur le réseau local."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan comunica con il tuo scanner ScanSnap tramite la rete locale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ScanはローカルネットワークでScanSnapスキャナと通信します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan은 로컬 네트워크를 통해 ScanSnap 스캐너와 통신합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan communiceert via het lokale netwerk met je ScanSnap-scanner."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Scan se comunica com seu scanner ScanSnap pela rede local."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan, ScanSnap tarayıcınızla yerel ağ üzerinden iletişim kurar."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

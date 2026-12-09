@@ -96,7 +96,7 @@ final class PagePreviewItem: NSObject, QLPreviewItem {
     let page: StoredPage
     init(page: StoredPage) { self.page = page }
     var previewItemURL: URL! { page.fileURL }
-    var previewItemTitle: String! { "Page \(page.pageIndex)\(page.side == .unknown ? "" : " · \(page.side.rawValue)")" }
+    var previewItemTitle: String! { page.side == .unknown ? String(localized: "Page \(page.pageIndex)") : String(localized: "Page \(page.pageIndex) · \(page.side.localizedName)") }
 }
 
 /// Hands the shared Quick Look panel its data source and delegate. The panel

@@ -821,7 +821,7 @@ final class ScannerWorkspaceViewModel {
     @discardableResult
     func saveExport(destinationOverride: URL? = nil) async -> Task<ScanJobResult, Never>? {
         await waitForProcessing()
-        guard !pages.isEmpty else { status = .error(rawPages.isEmpty ? "There are no pages to export." : "Every page was found blank; turn off blank-page removal to export them."); return nil }
+        guard !pages.isEmpty else { status = .error(rawPages.isEmpty ? String(localized: "There are no pages to export.") : String(localized: "Every page was found blank; turn off blank-page removal to export them.")); return nil }
         let session = pageSession, options = selectedProfile.options, folder = destinationOverride ?? destinationFolder
         let scannerID = lastScanScannerID ?? selectedIdentity?.id ?? "unknown"
         let date = Date()

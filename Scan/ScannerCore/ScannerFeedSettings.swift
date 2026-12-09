@@ -19,21 +19,21 @@ enum MultifeedDetection: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var label: String {
         switch self {
-        case .scannerDefault: "Scanner default"
-        case .off: "Off"
-        case .ultrasonic: "Ultrasonic (overlap)"
-        case .length: "Paper length"
-        case .ultrasonicAndLength: "Ultrasonic and paper length"
+        case .scannerDefault: String(localized: "Scanner default")
+        case .off: String(localized: "Off")
+        case .ultrasonic: String(localized: "Ultrasonic (overlap)")
+        case .length: String(localized: "Paper length")
+        case .ultrasonicAndLength: String(localized: "Ultrasonic and paper length")
         }
     }
 
     var explanation: String {
         switch self {
-        case .scannerDefault: "Scan does not change the scanner's own setting."
-        case .off: "Sheets that are fed together are scanned as one page."
-        case .ultrasonic: "Stops when sheets overlap, for example pages that are still stapled."
-        case .length: "Stops when a sheet is longer or shorter than the previous one. Mixed batches such as receipts with A4 trigger it too."
-        case .ultrasonicAndLength: "Strictest check. Mixed paper sizes stop the scan as well."
+        case .scannerDefault: String(localized: "Scan does not change the scanner's own setting.")
+        case .off: String(localized: "Sheets that are fed together are scanned as one page.")
+        case .ultrasonic: String(localized: "Stops when sheets overlap, for example pages that are still stapled.")
+        case .length: String(localized: "Stops when a sheet is longer or shorter than the previous one. Mixed batches such as receipts with A4 trigger it too.")
+        case .ultrasonicAndLength: String(localized: "Strictest check. Mixed paper sizes stop the scan as well.")
         }
     }
 

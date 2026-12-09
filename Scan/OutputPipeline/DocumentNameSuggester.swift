@@ -31,10 +31,10 @@ struct FoundationModelNameSuggester: DocumentNameSuggesting {
     static var unavailableReason: String? {
         switch SystemLanguageModel.default.availability {
         case .available: nil
-        case .unavailable(.deviceNotEligible): "This Mac does not support Apple Intelligence."
-        case .unavailable(.appleIntelligenceNotEnabled): "Apple Intelligence is turned off in System Settings."
-        case .unavailable(.modelNotReady): "The Apple Intelligence model is still downloading."
-        case .unavailable: "The Apple Intelligence model is not available."
+        case .unavailable(.deviceNotEligible): String(localized: "This Mac does not support Apple Intelligence.")
+        case .unavailable(.appleIntelligenceNotEnabled): String(localized: "Apple Intelligence is turned off in System Settings.")
+        case .unavailable(.modelNotReady): String(localized: "The Apple Intelligence model is still downloading.")
+        case .unavailable: String(localized: "The Apple Intelligence model is not available.")
         }
     }
 

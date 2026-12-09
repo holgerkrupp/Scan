@@ -7,18 +7,8 @@ nonisolated enum OCRLanguage: String, CaseIterable, Identifiable, Codable, Senda
 
     var id: String { rawValue }
 
-    var displayName: String {
-        switch self {
-        case .german: "German (Deutsch)"
-        case .english: "English"
-        case .french: "French (Français)"
-        case .spanish: "Spanish (Español)"
-        case .italian: "Italian (Italiano)"
-        case .dutch: "Dutch (Nederlands)"
-        case .polish: "Polish (Polski)"
-        case .portuguese: "Portuguese (Português)"
-        }
-    }
+    /// The language's name in the Mac's own language, for example "Allemand" on a French Mac.
+    var displayName: String { Locale.current.localizedString(forIdentifier: String(visionCode.prefix(2)))?.localizedCapitalized ?? rawValue }
 
     var visionCode: String {
         switch self {

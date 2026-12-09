@@ -91,7 +91,8 @@ import XCTest
         XCTAssertEqual(controller.numberOfPreviewItems(in: nil), 1)
         let item = try XCTUnwrap(controller.previewPanel(nil, previewItemAt: 0) as? PagePreviewItem)
         XCTAssertEqual(item.previewItemURL, page.fileURL)
-        XCTAssertEqual(item.previewItemTitle, "Page 2 · back")
+        // The title follows the Mac's language, for example "Page 2 · verso" in French.
+        XCTAssertEqual(item.previewItemTitle, String(localized: "Page \(2) · \(PageSide.back.localizedName)"))
     }
 
     private struct StubDiscovery: ScannerDiscovery {
