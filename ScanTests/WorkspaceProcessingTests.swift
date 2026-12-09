@@ -133,6 +133,43 @@ final class WorkspaceProcessingTests: XCTestCase {
         XCTAssertTrue(workspace.effectiveProcessingSettings(for: workspace.pages[0].id).deskew)
     }
 
+    func testRotatingTurnsTheShownPageAsAFullRenderWould() async throws {
+        let workspace = makeWorkspace()
+        // A dark block in the top-left corner shows which way the page turned.
+        let context = CGContext(data: nil, width: 600, height: 800, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+        context.setFillColor(CGColor(gray: 1, alpha: 1)); context.fill(CGRect(x: 0, y: 0, width: 600, height: 800))
+        context.setFillColor(CGColor(gray: 0, alpha: 1)); context.fill(CGRect(x: 40, y: 560, width: 200, height: 200))
+        try await workspace.ingest(PageFrame(pageIndex: 1, side: .front, pixelFormat: .jpeg, width: 600, height: 800, resolutionDPI: 300, data: ScanImageProcessor.encodeJPEG(context.makeImage()!, quality: 0.95)))
+        for index in 2...6 { try await workspace.ingest(frame(index: index, paper: 1, textLines: 4)) }
+        await workspace.waitForProcessing()
+        XCTAssertEqual(workspace.pages.count, 6, "waiting covers the pages of every lane")
+
+        workspace.selectedPageID = workspace.pages[0].id
+        await workspace.rotateSelectedPage()
+        await workspace.waitForProcessing()
+        let turned = try darkCorner(of: workspace.pages[0])
+
+        var profile = workspace.selectedProfile
+        profile.options.processing.paperCleanup = 0.5
+        workspace.updateProfile(profile)
+        await settle(workspace)
+        XCTAssertEqual(workspace.pages[0].width, 800)
+        XCTAssertEqual(try darkCorner(of: workspace.pages[0]), turned, "the quick turn and a full render agree")
+    }
+
+    /// The quarter of the page holding the most ink: 0 and 1 are the top row.
+    private func darkCorner(of page: StoredPage) throws -> Int {
+        let image = try XCTUnwrap(NSImage(contentsOf: page.fileURL)?.cgImage(forProposedRect: nil, context: nil, hints: nil))
+        let size = 40
+        let context = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: size, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)!
+        context.interpolationQuality = .high
+        context.draw(image, in: CGRect(x: 0, y: 0, width: size, height: size))
+        let pixels = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
+        var ink = [0, 0, 0, 0]
+        for row in 0..<size { for column in 0..<size { ink[(row < size / 2 ? 0 : 2) + (column < size / 2 ? 0 : 1)] += 255 - Int(pixels[row * size + column]) } }
+        return ink.indices.max { ink[$0] < ink[$1] }!
+    }
+
     func testDeleteAndClearDropRawPagesToo() async throws {
         let workspace = makeWorkspace()
         try await workspace.ingest(frame(index: 1, paper: 1, textLines: 4))

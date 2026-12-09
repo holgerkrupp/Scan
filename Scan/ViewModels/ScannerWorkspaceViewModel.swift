@@ -395,7 +395,11 @@ final class ScannerWorkspaceViewModel {
     private let hardwareSettingsStore: HardwareButtonSettingsStore
     private var hardwareDiagnosticKeys: Set<String> = []
     private var processingGeneration = 0
-    private var processingChain: Task<Void, Never>?
+    /// Pages are rendered side by side so a long batch keeps up with the
+    /// scanner. Each page always stays in the same lane, which keeps the edits
+    /// of one page in order.
+    private static let processingLaneCount = max(2, ProcessInfo.processInfo.activeProcessorCount - 2)
+    private var processingLanes: [Int: Task<Void, Never>] = [:]
     private var reprocessDebounce: Task<Void, Never>?
 
     @ObservationIgnored private var hardwareCoordinator: HardwareScanCoordinator? = nil
@@ -1025,7 +1029,41 @@ final class ScannerWorkspaceViewModel {
         guard let id = selectedPageID, let raw = rawPages.first(where: { $0.id == id }) else { return }
         pageEdits[id, default: PageEdits()].quarterTurns += 1
         log("Rotated page \(raw.pageIndex) by 90 degrees.")
-        processPage(raw)
+        if processedPages[id] != nil, let store = pageStore { rotateProcessedPage(raw, store: store) } else { processPage(raw) }
+    }
+
+    /// Turns the already processed page instead of running the whole
+    /// pipeline again. The turn is recorded in `pageEdits`, so a later
+    /// re-render comes out the same way.
+    private func rotateProcessedPage(_ raw: RawPage, store: ScanPageStore) {
+        let generation = processingGeneration
+        pendingProcessingCount += 1
+        let lane = raw.pageIndex % Self.processingLaneCount
+        let previous = processingLanes[lane]
+        processingLanes[lane] = Task { [weak self] in
+            await previous?.value
+            guard let self else { return }
+            defer { self.pendingProcessingCount = max(0, self.pendingProcessingCount - 1) }
+            guard generation == self.processingGeneration, let stored = self.processedPages[raw.id] else { return }
+            let outcome = await Task.detached(priority: .userInitiated) { Result { try Self.rotatedQuarterTurn(stored) } }.value
+            guard generation == self.processingGeneration, self.rawPages.contains(where: { $0.id == raw.id }) else { return }
+            switch outcome {
+            case let .success(frame):
+                do { self.processedPages[raw.id] = try await store.writeProcessed(frame) }
+                catch { self.log("Could not store page \(raw.pageIndex): \(error.localizedDescription)") }
+            case let .failure(error):
+                self.log("Could not rotate page \(raw.pageIndex): \(error.localizedDescription)")
+            }
+        }
+    }
+
+    nonisolated private static func rotatedQuarterTurn(_ stored: StoredPage) throws -> PageFrame {
+        guard let source = CGImageSourceCreateWithURL(stored.fileURL as CFURL, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
+              let rotated = ScanImageProcessor.rotate(image, degrees: 90) else {
+            throw ScannerError.outputFailed("Could not rotate page \(stored.pageIndex).")
+        }
+        return PageFrame(id: stored.id, pageIndex: stored.pageIndex, side: stored.side, pixelFormat: .jpeg, width: rotated.width, height: rotated.height, resolutionDPI: stored.resolutionDPI, data: try ScanImageProcessor.encodeJPEG(rotated, quality: 1.0))
     }
 
     /// Edit > Auto-Align Page: straightens the selected page and crops its
@@ -1063,9 +1101,10 @@ final class ScannerWorkspaceViewModel {
 
     /// Suspends until every queued page has been processed.
     func waitForProcessing() async {
-        while let chain = processingChain, pendingProcessingCount > 0 {
-            await chain.value
-            if processingChain == chain { break }
+        while pendingProcessingCount > 0 {
+            let lanes = processingLanes
+            for lane in lanes.values { await lane.value }
+            if processingLanes == lanes { break }
         }
     }
 
@@ -1087,7 +1126,7 @@ final class ScannerWorkspaceViewModel {
     }
 
     /// Renders one raw page with the current settings on a background
-    /// thread, one page after another, and publishes the result unless the
+    /// thread, in its page's lane, and publishes the result unless the
     /// settings changed again or the page was removed in the meantime.
     private func processPage(_ raw: RawPage) {
         guard let store = pageStore else { return }
@@ -1095,8 +1134,9 @@ final class ScannerWorkspaceViewModel {
         let automaticColor = selectedProfile.options.acquisition.colorMode == .automatic
         let generation = processingGeneration
         pendingProcessingCount += 1
-        let previous = processingChain
-        processingChain = Task { [weak self] in
+        let lane = raw.pageIndex % Self.processingLaneCount
+        let previous = processingLanes[lane]
+        processingLanes[lane] = Task { [weak self] in
             await previous?.value
             let outcome = await Task.detached(priority: .utility) { () -> Result<PageFrame?, Error> in
                 Result { try Self.render(raw, settings: settings, automaticColor: automaticColor) }
