@@ -41,6 +41,33 @@ final class WorkspaceProcessingTests: XCTestCase {
         await workspace.waitForProcessing()
     }
 
+    func testChangingAShippedProfileLeavesItAsItIsAndSelectsACopy() throws {
+        let workspace = makeWorkspace()
+        let shipped = try XCTUnwrap(workspace.profiles.last { $0.isIncluded })
+        workspace.selectProfile(id: shipped.id)
+        let count = workspace.profiles.count
+
+        var changed = workspace.selectedProfile
+        changed.options.acquisition.resolutionDPI = 600
+        workspace.updateProfile(changed)
+        XCTAssertEqual(workspace.profiles.first { $0.id == shipped.id }, shipped)
+        XCTAssertFalse(workspace.selectedProfile.isIncluded)
+        XCTAssertEqual(workspace.selectedProfile.name, String(localized: "\(shipped.name) copy"))
+        XCTAssertEqual(workspace.selectedProfile.options.acquisition.resolutionDPI, 600)
+        XCTAssertEqual(workspace.profiles.count, count + 1)
+
+        changed = workspace.selectedProfile
+        changed.options.acquisition.resolutionDPI = 300
+        workspace.updateProfile(changed)
+        XCTAssertEqual(workspace.profiles.count, count + 1, "later changes edit the copy")
+
+        workspace.deleteSelectedProfile()
+        XCTAssertEqual(workspace.profiles.count, count, "the copy can be deleted")
+        workspace.selectProfile(id: shipped.id)
+        workspace.deleteSelectedProfile()
+        XCTAssertEqual(workspace.profiles.first { $0.id == shipped.id }, shipped, "a shipped profile cannot be deleted")
+    }
+
     func testPagesAreProcessedOnArrivalAndBlankOnesHidden() async throws {
         let workspace = makeWorkspace()
         try await workspace.ingest(frame(index: 1, paper: 0.94, textLines: 4))

@@ -9,7 +9,7 @@ struct ScanProfileEntity: AppEntity {
 
     init(profile: ScanProfile) {
         id = profile.id.uuidString
-        name = profile.name
+        name = profile.displayName
     }
 
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Scan Profile")

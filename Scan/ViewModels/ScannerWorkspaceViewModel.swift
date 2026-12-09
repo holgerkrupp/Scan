@@ -1137,7 +1137,18 @@ final class ScannerWorkspaceViewModel {
     }
 
     func copyActivityLog() { let pasteboard = NSPasteboard.general; pasteboard.clearContents(); pasteboard.setString(activityLog.reversed().joined(separator: "\n"), forType: .string); log("Activity log copied.") }
+    /// A change to a shipped profile goes to a copy, which is selected and
+    /// which the scanner's button follows; the shipped profile stays as it is.
     func updateProfile(_ profile: ScanProfile) {
+        guard profile.isIncluded, profile != selectedProfile else { storeProfile(profile); return }
+        let includedID = selectedProfile.id
+        let copy = ScanProfile(name: nameForCopy(of: selectedProfile.displayName), options: selectedProfile.options)
+        profiles.append(copy)
+        selectedProfile = copy
+        replaceButtonProfile(includedID, with: copy.id)
+        storeProfile(ScanProfile(id: copy.id, name: copy.name, options: profile.options))
+    }
+    private func storeProfile(_ profile: ScanProfile) {
         guard let index = profiles.firstIndex(where: { $0.id == profile.id }) else { return }
         let processingChanged = profile.options.processing != selectedProfile.options.processing || profile.id != selectedProfile.id
         profiles[index] = profile; selectedProfile = profile; profileStore.selectedProfileID = profile.id; persistProfiles()
@@ -1149,7 +1160,31 @@ final class ScannerWorkspaceViewModel {
         selectedProfile = profile; profileStore.selectedProfileID = profile.id; persistProfiles()
         if processingChanged, !rawPages.isEmpty { scheduleReprocessAll() }
     }
-    func duplicateSelectedProfile() { var copy = selectedProfile; copy.name += " Copy"; copy = ScanProfile(name: copy.name, options: copy.options); profiles.append(copy); selectedProfile = copy; profileStore.selectedProfileID = copy.id; persistProfiles() }
+    func duplicateSelectedProfile() { let copy = ScanProfile(name: nameForCopy(of: selectedProfile.displayName), options: selectedProfile.options); profiles.append(copy); selectedProfile = copy; profileStore.selectedProfileID = copy.id; persistProfiles() }
+    /// "Documents copy", then "Documents copy 2" when that name is taken.
+    private func nameForCopy(of name: String) -> String {
+        let base = String(localized: "\(name) copy")
+        var candidate = base, number = 2
+        while profiles.contains(where: { $0.name == candidate }) { candidate = "\(base) \(number)"; number += 1 }
+        return candidate
+    }
+    /// Shipped profiles and the last profile stay.
+    func deleteSelectedProfile() {
+        guard profiles.count > 1, !selectedProfile.isIncluded else { return }
+        let id = selectedProfile.id
+        profiles.removeAll { $0.id == id }
+        replaceButtonProfile(id, with: nil)
+        selectProfile(id: profiles[0].id)
+    }
+    /// The scanner's button follows a profile into its copy, and goes back to
+    /// the default profile when its own is deleted.
+    private func replaceButtonProfile(_ id: UUID, with replacement: UUID?) {
+        var settings = hardwareButtonSettings
+        if settings.defaultProfileID == id { settings.defaultProfileID = replacement }
+        settings.perScannerProfileIDs = settings.perScannerProfileIDs.compactMapValues { $0 == id ? replacement : $0 }
+        guard settings != hardwareButtonSettings else { return }
+        hardwareButtonSettings = settings; persistHardwareSettings()
+    }
     func profileBinding() -> Binding<ScanProfile> { Binding(get: { self.selectedProfile }, set: { self.updateProfile($0) }) }
     func isSupported(_ source: ScanSource) -> Bool {
         if let capabilities { return capabilities.sources.contains(source) }

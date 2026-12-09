@@ -74,7 +74,8 @@ final class ScanCoreTests: XCTestCase {
     func testNewInstallationsStartWithTheDocumentsProfile() {
         let defaults = UserDefaults(suiteName: "DocumentsProfile-\(UUID().uuidString)")!
         let profiles = ScanProfileStore(defaults: defaults).load()
-        XCTAssertEqual(profiles.first?.name, "Documents (best quality)")
+        XCTAssertEqual(profiles.first?.name, String(localized: "Documents (best quality)"))
+        XCTAssertEqual(profiles.first?.isIncluded, true)
         XCTAssertEqual(profiles.first?.options.acquisition.colorMode, .automatic)
         XCTAssertEqual(profiles.first?.options.export.outputFormat, .searchablePDF)
         XCTAssertEqual(Set(profiles.first?.options.export.ocrLanguages ?? []), ["en-US", "de-DE", "fr-FR", "es-ES"], "the text of letters is not read as English only")
@@ -91,7 +92,8 @@ final class ScanCoreTests: XCTestCase {
         let store = ScanProfileStore(defaults: defaults)
 
         let first = store.load()
-        XCTAssertEqual(first.map(\.name), ["Documents (best quality)", "Mine"])
+        XCTAssertEqual(first.map(\.name), [ScanProfile.documents.name, "Mine"])
+        XCTAssertEqual(first.map(\.isIncluded), [true, false])
         XCTAssertEqual(first[1].id, mine.id)
         XCTAssertEqual(store.selectedProfileID, mine.id, "the first profile was in use and stays selected")
 
@@ -132,6 +134,25 @@ final class ScanCoreTests: XCTestCase {
         XCTAssertEqual(ImageCaptureScannerDevice.functionalUnitTypes(available: [], selected: .flatbed), [.flatbed])
         let reported = [NSNumber(value: ICScannerFunctionalUnitType.flatbed.rawValue), NSNumber(value: ICScannerFunctionalUnitType.documentFeeder.rawValue)]
         XCTAssertEqual(ImageCaptureScannerDevice.functionalUnitTypes(available: reported, selected: .flatbed), [.flatbed, .documentFeeder])
+    }
+
+    func testProfilesSavedEarlierAreMarkedShippedOnlyWhenUnchanged() throws {
+        let defaults = UserDefaults(suiteName: "ShippedProfiles-\(UUID().uuidString)")!
+        let untouched = ScanProfile(name: "Duplex searchable PDF", options: ScanProfile.defaults[2].options)
+        var tuned = ScanProfile(name: "Single-sided JPEG", options: ScanProfile.defaults[3].options)
+        tuned.options.acquisition.resolutionDPI = 600
+        let mine = ScanProfile(name: "Mine", options: ScanOptions())
+        var saved = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode([untouched, tuned, mine])) as? [[String: Any]])
+        for index in saved.indices { saved[index].removeValue(forKey: "isIncluded") }
+        defaults.set(try JSONSerialization.data(withJSONObject: saved), forKey: "scan.profiles.v2")
+
+        let loaded = ScanProfileStore(defaults: defaults).load()
+        let marked = try XCTUnwrap(loaded.first { $0.id == untouched.id })
+        XCTAssertTrue(marked.isIncluded)
+        XCTAssertEqual(marked.name, ScanProfile.defaults[2].name, "the shipped name follows the Mac's language")
+        XCTAssertEqual(loaded.first { $0.id == tuned.id }?.isIncluded, false, "a shipped profile the user changed stays theirs")
+        XCTAssertEqual(loaded.first { $0.id == tuned.id }?.name, "Single-sided JPEG")
+        XCTAssertEqual(loaded.first { $0.id == mine.id }?.isIncluded, false)
     }
 
     func testProfilePersistenceRoundTrip() {

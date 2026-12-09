@@ -73,7 +73,7 @@ struct ScanSettingsView: View {
                     set: { viewModel.hardwareDefaultProfileID = $0 }
                 )) {
                     ForEach(viewModel.profiles) { profile in
-                        Text(profile.name).tag(profile.id)
+                        Text(profile.displayName).tag(profile.id)
                     }
                 }
                 .disabled(!viewModel.hardwareButtonEnabled)
@@ -84,7 +84,7 @@ struct ScanSettingsView: View {
                         set: { viewModel.setHardwareProfileOverride($0, for: identity) }
                     )) {
                         ForEach(viewModel.profiles) { profile in
-                            Text(profile.name).tag(profile.id)
+                            Text(profile.displayName).tag(profile.id)
                         }
                     }
                     .disabled(!viewModel.hardwareButtonEnabled)
