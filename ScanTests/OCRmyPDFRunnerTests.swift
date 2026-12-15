@@ -25,7 +25,7 @@ final class OCRmyPDFRunnerTests: XCTestCase {
         let diagnostic = "OCR engine does not have language data for the following requested languages: deu\nInstall the missing language data.\nSimplified Chinese is 'chi_sim' and Traditional Chinese is 'chi_tra'."
         let failure = OCRmyPDFRunner.failure(errorOutput: diagnostic, status: 2, fileName: "scan.pdf", language: .german) as? OCRmyPDFRunner.Failure
 
-        XCTAssertTrue(failure?.localizedDescription.contains("German (Deutsch) (deu)") == true)
+        XCTAssertTrue(failure?.localizedDescription.contains("\(OCRLanguage.german.displayName) (deu)") == true)
         XCTAssertFalse(failure?.localizedDescription.contains("Chinese") == true)
         XCTAssertEqual(failure?.diagnostic, diagnostic)
     }
