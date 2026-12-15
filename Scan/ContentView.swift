@@ -106,46 +106,61 @@ struct ContentView: View {
     }
 
     private var sidebar: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        List(selection: Binding(get: { viewModel.selectedIdentity }, set: { viewModel.selectedIdentity = $0 })) {
+            Section("Scanners") {
+                ForEach(viewModel.discoveredIdentities) { identity in
+                    let capabilities = viewModel.capabilities(for: identity)
+                    HStack(spacing: 8) {
+                        Image("ScannerSheetFed").resizable().scaledToFit().frame(width: 24, height: 24)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(identity.name).lineLimit(1)
+                            Text(capabilities?.unsupportedReason ?? (capabilities == nil ? String(localized: "Discovered, unsupported") : identity.subtitle))
+                                .font(.caption)
+                                .foregroundStyle(capabilities == nil ? .orange : .secondary)
+                        }
+                        Spacer()
+                        if capabilities == nil { Image(systemName: "questionmark.circle").foregroundStyle(.orange) }
+                        else if capabilities?.unsupportedReason != nil { Image(systemName: "exclamationmark.triangle").foregroundStyle(.yellow) }
+                    }
+                    .tag(identity)
+                }
+            }
+        }
+        .listStyle(.sidebar)
+        .overlay {
+            if viewModel.discoveredIdentities.isEmpty {
+                ContentUnavailableView {
+                    Label { Text("No Scanner") } icon: { Image("ScannerSheetFed").resizable().scaledToFit().frame(width: 44, height: 44) }
+                } description: {
+                    Text("Legacy ScanSnap and fi-series USB (S300 experimental) plus Image Capture")
+                }
+            }
+        }
+        // A double-click (the list's primary action) opens the scanner's details.
+        .contextMenu(forSelectionType: ScannerIdentity.self) { identities in
+            if let identity = identities.first {
+                Button("Show Details…") { scannerDetails = viewModel.details(for: identity) }
+            }
+        } primaryAction: { identities in
+            if let identity = identities.first { scannerDetails = viewModel.details(for: identity) }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             HStack {
-                Label { Text("Scanners") } icon: { Image("ScannerSheetFed").resizable().scaledToFit().frame(width: 18, height: 18) }.font(.headline)
                 Spacer()
                 Button { showingDocumentation = true } label: { Image(systemName: "questionmark.circle") }
-                    .buttonStyle(.plain)
                     .help("Scan Help")
-                Button { Task { await viewModel.refreshDevices() } } label: { Image(systemName: "arrow.clockwise") }
+                    .accessibilityLabel("Scan Help")
+            }
+            .buttonStyle(.borderless)
+            .padding(10)
+        }
+        .toolbar {
+            ToolbarItem {
+                Button { Task { await viewModel.refreshDevices() } } label: { Label("Refresh scanners", systemImage: "arrow.clockwise") }
                     .disabled(viewModel.isRefreshing)
                     .help("Refresh scanners")
             }
-            Text("Legacy ScanSnap and fi-series USB (S300 experimental) plus Image Capture").font(.caption).foregroundStyle(.secondary)
-            List(selection: Binding(get: { viewModel.selectedIdentity }, set: { viewModel.selectedIdentity = $0 })) {
-                ForEach(viewModel.discoveredIdentities) { identity in
-                    let capabilities = viewModel.capabilities(for: identity)
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack {
-                            Text(identity.name).font(.subheadline.weight(.medium))
-                            Spacer()
-                            if capabilities == nil { Image(systemName: "questionmark.circle").foregroundStyle(.orange) }
-                            else if capabilities?.unsupportedReason != nil { Image(systemName: "exclamationmark.triangle").foregroundStyle(.yellow) }
-                        }
-                        Text(capabilities?.unsupportedReason ?? (capabilities == nil ? String(localized: "Discovered, unsupported") : identity.subtitle))
-                            .font(.caption)
-                            .foregroundStyle(capabilities == nil ? .orange : .secondary)
-                    }.tag(identity)
-                }
-            }
-            .listStyle(.sidebar)
-            // A double-click (the list's primary action) opens the scanner's details.
-            .contextMenu(forSelectionType: ScannerIdentity.self) { identities in
-                if let identity = identities.first {
-                    Button("Show Details…") { scannerDetails = viewModel.details(for: identity) }
-                }
-            } primaryAction: { identities in
-                if let identity = identities.first { scannerDetails = viewModel.details(for: identity) }
-            }
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
         .navigationSplitViewColumnWidth(min: 240, ideal: 300, max: 380)
     }
 
@@ -269,6 +284,8 @@ struct ContentView: View {
             .contentShape(Rectangle())
             .onTapGesture { viewModel.selectedPageID = nil; focusPages() }
             .focusable()
+            // The page selection shows where the keyboard is; a ring around the whole grid only adds noise.
+            .focusEffectDisabled()
             .focused($pagesFocused)
             // Arrow keys are taken with onKeyPress rather than onMoveCommand:
             // the scroll view would otherwise consume them for scrolling.
