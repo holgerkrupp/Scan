@@ -15,16 +15,17 @@ protocol DocumentNameSuggesting: Sendable {
 struct FoundationModelNameSuggester: DocumentNameSuggesting {
     static let instructions = """
         You create file names for scanned letters and documents. A good name has three parts in this order: \
-        1. the short name of the sender (company or authority, without legal form such as GmbH or AG), \
-        2. the kind of document (for example Rechnung, Mahnung, Vertrag, Versicherungsschein, Bescheid), \
+        1. the short name of the sender (company or authority, without a legal form such as Inc, Ltd or GmbH), \
+        2. the kind of document, \
         3. the subject in a few words. \
-        Use the language of the document. Reply with the name only: 3 to 7 words separated by spaces, no date, \
-        no numbers such as customer or invoice numbers, no file extension, no quotation marks.
+        Write every word in the language of the document; never translate. Reply with the name only: \
+        3 to 7 words separated by spaces, no date, no numbers such as customer or invoice numbers, \
+        no file extension, no quotation marks.
 
-        Examples:
-        ERGO Versicherungsschein Wohngebäudeversicherung
-        Finanzamt Mahnung Umsatzsteuer Säumniszuschlag
-        Stadtwerke Jahresabrechnung Strom und Gas
+        Examples, each for a document in that language:
+        English: Riverside Insurance Policy Home Insurance
+        French: Impôts Avis Taxe Foncière
+        German: Stadtwerke Jahresabrechnung Strom und Gas
         """
 
     /// Why `{name}` cannot be filled on this Mac, or nil when the model is ready.
