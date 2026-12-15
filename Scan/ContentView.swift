@@ -331,6 +331,8 @@ struct ContentView: View {
                     } maximumValueLabel: {
                         Text("Strong")
                     }
+                    // The row above already names the slider.
+                    .labelsHidden()
                     Text("Increase to suppress faint shadows from creases and paper texture; reduce it to retain light pencil marks and subtle details.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
