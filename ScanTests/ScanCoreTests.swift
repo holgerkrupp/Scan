@@ -426,7 +426,7 @@ final class ScanCoreTests: XCTestCase {
             locationID: 1
         )
         let device = driver.makeDevice(identity: identity, transport: nil)
-        XCTAssertEqual(device.capabilities.colorModes, [.color])
+        XCTAssertEqual(device.capabilities.colorModes, [.color, .gray, .lineart])
         XCTAssertEqual(device.capabilities.resolutionsDPI, [150, 200, 300, 600])
         XCTAssertTrue(device.capabilities.supportsDuplex)
         XCTAssertNotNil(device.capabilities.unsupportedReason)
@@ -518,6 +518,30 @@ final class ScanCoreTests: XCTestCase {
             XCTAssertEqual(events.scanButton, support, profile.name)
             XCTAssertEqual(events.supportsOneTouchScanning, oneTouch, profile.name)
         }
+    }
+
+    func testEpjitsuPagesFollowTheSelectedColorMode() throws {
+        // Left half light red, right half dark blue, with one surplus row.
+        let light: [UInt8] = [250, 150, 140], dark: [UInt8] = [10, 20, 120]
+        var rgb: [UInt8] = []
+        for _ in 0..<17 { for x in 0..<32 { rgb += x < 16 ? light : dark } }
+        func page(_ mode: ScanColorMode) throws -> NSBitmapImageRep {
+            let page = try EpjitsuAcquiredPage(side: .front, width: 32, height: 16, resolutionDPI: 300, rgb: rgb, colorMode: mode)
+            return try XCTUnwrap(NSBitmapImageRep(data: page.data))
+        }
+        for profile in EpjitsuScanSnapModelProfile.all {
+            for mode in ScanColorMode.allCases { XCTAssertTrue(profile.capabilities.supports(mode), profile.name) }
+        }
+        XCTAssertEqual(try page(.color).samplesPerPixel, 3)
+        let gray = try page(.gray), lineart = try page(.lineart)
+        XCTAssertEqual(gray.samplesPerPixel, 1)
+        XCTAssertEqual(gray.pixelsHigh, 16)
+        var sample = [0]
+        gray.getPixel(&sample, atX: 4, y: 8); XCTAssertEqual(Double(sample[0]), 180, accuracy: 4)
+        gray.getPixel(&sample, atX: 28, y: 8); XCTAssertEqual(Double(sample[0]), 50, accuracy: 4)
+        XCTAssertEqual(lineart.samplesPerPixel, 1)
+        lineart.getPixel(&sample, atX: 4, y: 8); XCTAssertGreaterThan(sample[0], 250)
+        lineart.getPixel(&sample, atX: 28, y: 8); XCTAssertLessThan(sample[0], 5)
     }
 
     func testOnlyTheS1300iUsesTheS1300iAcquisitionFlow() {

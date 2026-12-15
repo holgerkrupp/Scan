@@ -196,9 +196,9 @@ The native Fujitsu USB backends recognize the following models:
 
 | Scanner | USB product ID | Status |
 | --- | --- | --- |
-| ScanSnap S300 / S300M (epjitsu, experimental) | `0x1156` / `0x117f` | Color ADF acquisition implemented; hardware validation and button support remain experimental |
-| ScanSnap S1300 (epjitsu, preliminary) | `0x11ed` | Color ADF acquisition implemented; button support remains unvalidated |
-| ScanSnap S1300i (epjitsu) | `0x128d` | Validated on hardware (AC power): duplex color at 300 dpi, multi-sheet batches with automatic page length, firmware upload after power-on, Scan button and one-touch scanning |
+| ScanSnap S300 / S300M (epjitsu, experimental) | `0x1156` / `0x117f` | ADF acquisition implemented (gray and line art converted from color); hardware validation and button support remain experimental |
+| ScanSnap S1300 (epjitsu, preliminary) | `0x11ed` | ADF acquisition implemented (gray and line art converted from color); button support remains unvalidated |
+| ScanSnap S1300i (epjitsu) | `0x128d` | Validated on hardware (AC power): duplex color at 300 dpi, multi-sheet batches with automatic page length, firmware upload after power-on, Scan button and one-touch scanning. Gray and line art are converted from color in software, not yet validated on hardware |
 | ScanSnap S500 / S500M | `0x10fe` / `0x1135` | Protocol profile (S1500 command flow), not yet validated on hardware |
 | ScanSnap S510 / S510M | `0x1155` / `0x116f` | Validated on S510M hardware: duplex color at 300 dpi; optional buffer-page rejection and BGR interlace handled |
 | ScanSnap S1500 / S1500M | `0x11a2` | Validated on hardware |

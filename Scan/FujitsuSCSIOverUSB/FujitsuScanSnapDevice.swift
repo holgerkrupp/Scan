@@ -1536,15 +1536,20 @@ nonisolated enum FujitsuScanSnapImageDecoder {
             return Samples(bytes: invert(data: data, count: width * height), samplesPerPixel: 1)
         case .color, .automatic:
             let rgb = deinterlacedInvertedRGB(data: data, width: width, height: height, interlace: interlace)
-            switch outputColorMode {
-            case .color, .automatic:
-                return Samples(bytes: rgb, samplesPerPixel: 3)
-            case .gray:
-                return Samples(bytes: averageToGray(rgb: rgb, pixelCount: width * height), samplesPerPixel: 1)
-            case .lineart:
-                let gray = averageToGray(rgb: rgb, pixelCount: width * height)
-                return Samples(bytes: gray.map { $0 < lineartThreshold ? 0 : 255 }, samplesPerPixel: 1)
-            }
+            return converted(rgb: rgb, pixelCount: width * height, to: outputColorMode)
+        }
+    }
+
+    /// Derives the output mode from color samples, for scanners that only scan in color.
+    static func converted(rgb: [UInt8], pixelCount: Int, to outputColorMode: ScanColorMode) -> Samples {
+        switch outputColorMode {
+        case .color, .automatic:
+            return Samples(bytes: rgb, samplesPerPixel: 3)
+        case .gray:
+            return Samples(bytes: averageToGray(rgb: rgb, pixelCount: pixelCount), samplesPerPixel: 1)
+        case .lineart:
+            let gray = averageToGray(rgb: rgb, pixelCount: pixelCount)
+            return Samples(bytes: gray.map { $0 < lineartThreshold ? 0 : 255 }, samplesPerPixel: 1)
         }
     }
 

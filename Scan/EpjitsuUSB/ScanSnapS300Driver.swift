@@ -100,11 +100,11 @@ nonisolated struct EpjitsuScanSnapModelProfile: Equatable, Sendable {
         self.protocolFamily = protocolFamily
         self.capabilities = ScannerCapabilities(
             sources: [.adfFront, .adfBack, .adfDuplex],
-            colorModes: [.color],
+            colorModes: [.color, .gray, .lineart],
             resolutionsDPI: [150, 200, 300, 600],
             scanArea: .init(width: 8.5, height: 11.5, unit: "inches"),
             supportsDuplex: supportsDuplex,
-            unsupportedReason: "Experimental direct-USB acquisition: color ADF scanning is implemented; grayscale, line-art, and hardware-button one-touch behavior remain unavailable or unvalidated."
+            unsupportedReason: "Experimental direct-USB acquisition: ADF scanning is implemented, with gray and line art converted from color; hardware-button one-touch behavior is not validated on every model."
         )
     }
 }
@@ -452,9 +452,11 @@ private struct EpjitsuPageRasterizer {
     private let ySkip: Int
     private let xStart: Int
     private let sides: [(PageSide, Int)]
+    private let colorMode: ScanColorMode
     private var pagePixels: [[UInt8]]
 
-    init(acquisition: EpjitsuAcquisitionProfile, requestedResolution: Int, source: ScanSource) {
+    init(acquisition: EpjitsuAcquisitionProfile, requestedResolution: Int, source: ScanSource, colorMode: ScanColorMode) {
+        self.colorMode = colorMode
         self.acquisition = acquisition
         self.requestedResolution = requestedResolution
         width = max(1, Int((8.5 * Double(requestedResolution)).rounded()))
@@ -501,30 +503,41 @@ private struct EpjitsuPageRasterizer {
 
     func finish() throws -> [EpjitsuAcquiredPage] {
         try zip(sides, pagePixels).map { side, pixels in
-            guard let bitmap = NSBitmapImageRep(
-                bitmapDataPlanes: nil,
-                pixelsWide: width,
-                pixelsHigh: height,
-                bitsPerSample: 8,
-                samplesPerPixel: 3,
-                hasAlpha: false,
-                isPlanar: false,
-                colorSpaceName: .deviceRGB,
-                bytesPerRow: width * 3,
-                bitsPerPixel: 24
-            ), let destination = bitmap.bitmapData else {
-                throw ScannerError.outputFailed("Could not create an image buffer for epjitsu acquisition.")
-            }
-            pixels.withUnsafeBytes { bytes in
-                if let baseAddress = bytes.baseAddress {
-                    destination.update(from: baseAddress.assumingMemoryBound(to: UInt8.self), count: pixels.count)
-                }
-            }
-            guard let jpeg = bitmap.representation(using: .jpeg, properties: [.compressionFactor: 0.88]) else {
-                throw ScannerError.outputFailed("Could not encode the epjitsu image as JPEG.")
-            }
-            return EpjitsuAcquiredPage(side: side.0, width: width, height: height, resolutionDPI: requestedResolution, data: jpeg)
+            try EpjitsuAcquiredPage(side: side.0, width: width, height: height, resolutionDPI: requestedResolution, rgb: pixels, colorMode: colorMode)
         }
+    }
+}
+
+extension EpjitsuAcquiredPage {
+    /// Encodes a page as JPEG in the requested color mode. The scanner only
+    /// delivers color, so gray and line art are derived here. `rgb` may hold
+    /// more rows than `height`; the rest is cut off.
+    nonisolated init(side: PageSide, width: Int, height: Int, resolutionDPI: Int, rgb: [UInt8], colorMode: ScanColorMode) throws {
+        let samples = FujitsuScanSnapImageDecoder.converted(rgb: rgb, pixelCount: width * height, to: colorMode)
+        let channels = samples.samplesPerPixel
+        guard let bitmap = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: width,
+            pixelsHigh: height,
+            bitsPerSample: 8,
+            samplesPerPixel: channels,
+            hasAlpha: false,
+            isPlanar: false,
+            colorSpaceName: channels == 1 ? .deviceWhite : .deviceRGB,
+            bytesPerRow: width * channels,
+            bitsPerPixel: 8 * channels
+        ), let destination = bitmap.bitmapData else {
+            throw ScannerError.outputFailed("Could not create an image buffer for epjitsu acquisition.")
+        }
+        samples.bytes.withUnsafeBufferPointer { pixels in
+            if let baseAddress = pixels.baseAddress {
+                destination.update(from: baseAddress, count: width * height * channels)
+            }
+        }
+        guard let jpeg = bitmap.representation(using: .jpeg, properties: [.compressionFactor: 0.88]) else {
+            throw ScannerError.outputFailed("Could not encode the epjitsu image as JPEG.")
+        }
+        self.init(side: side, width: width, height: height, resolutionDPI: resolutionDPI, data: jpeg)
     }
 }
 
@@ -567,7 +580,8 @@ final class EpjitsuCommandEngine {
             var rasterizer = EpjitsuPageRasterizer(
                 acquisition: acquisition,
                 requestedResolution: options.acquisition.resolutionDPI,
-                source: options.acquisition.source
+                source: options.acquisition.source,
+                colorMode: options.acquisition.colorMode
             )
             try await readRawScan(acquisition: acquisition, height: rawHeight) { block, startingAt in
                 rasterizer.consume(block, startingAt: startingAt)
