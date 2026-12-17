@@ -28,6 +28,13 @@ struct FilenameBuilderSection: View {
                 Text("No title").tag(Optional(FilenameRecipe.TitlePart.noTitle))
                 if recipe == nil { Text("Custom").tag(nil as FilenameRecipe.TitlePart?) }
             }
+            if !export.combinesPages {
+                Picker("Content analysis", selection: $export.filenameAnalysis) {
+                    Text("Per file").tag(FilenameAnalysis.perFile)
+                    Text("Once per batch").tag(FilenameAnalysis.batch)
+                }
+                .disabled(!export.usesDocumentContent)
+            }
             Picker("Name style", selection: $export.filenameStyle) {
                 Text("As written").tag(FilenameStyle.asWritten)
                 Text(verbatim: "lowercase-with-hyphens").tag(FilenameStyle.lowercaseHyphens)

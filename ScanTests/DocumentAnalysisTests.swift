@@ -155,6 +155,18 @@ import XCTest
         XCTAssertEqual(FilenameRecipe.example(for: export), "26.04.2026-Rechnung Stadtwerke Müllgebühren")
     }
 
+    func testFilenameAnalysisDefaultsAndPersistence() throws {
+        let legacy = try JSONDecoder().decode(ExportSettings.self, from: Data(#"{"filenameTemplate":"{sender}"}"#.utf8))
+        XCTAssertEqual(legacy.filenameAnalysis, .batch)
+        XCTAssertTrue(legacy.usesDocumentContent)
+        XCTAssertEqual(ExportSettings().filenameAnalysis, .perFile)
+        for scope in [FilenameAnalysis.perFile, .batch] {
+            let profile = ScanProfile(name: "Test", options: ScanOptions(export: ExportSettings(filenameAnalysis: scope)))
+            let saved = try JSONEncoder().encode(profile)
+            XCTAssertEqual(try JSONDecoder().decode(ScanProfile.self, from: saved), profile)
+        }
+    }
+
     func testProfilesSavedWithoutDateFormatsStillLoad() throws {
         var saved = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(ExportSettings(filenameTemplate: "Mine-{date}"))) as? [String: Any])
         saved.removeValue(forKey: "dateFormat")
