@@ -177,7 +177,9 @@ nonisolated final class IOKitUSBDeviceTransport: @unchecked Sendable, USBDeviceT
         // thread, and it tore the context down under a concurrent abort
         // (crash 2026-10-20 10:46). One process-wide context avoids both.
         hostTransport.usesSharedLibUSBContext = true
-        if let usbDeviceID = identity.usbDeviceID, EpjitsuScanSnapModelProfile.profile(for: usbDeviceID) == .s1300i {
+        if let usbDeviceID = identity.usbDeviceID,
+           let profile = EpjitsuScanSnapModelProfile.profile(for: usbDeviceID),
+           profile == .s1300 || profile == .s1300i {
             hostTransport.clearsEndpointHalts = false
             hostTransport.configuresUnconfiguredDevice = true
         }
