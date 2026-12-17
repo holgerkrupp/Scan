@@ -520,6 +520,50 @@ final class ScanCoreTests: XCTestCase {
         }
     }
 
+    func testS1300SeriesClosesMonitorBeforeReplacement() async throws {
+        for id: UInt16 in [0x11ed, 0x128d] {
+            let driver = ButtonMonitoringDriver()
+            let coordinator = HardwareScanCoordinator(
+                registry: ScannerDriverRegistry(drivers: [driver]),
+                onEvent: { _, _, _ in }, onDiagnostic: { XCTFail($0) }
+            )
+            coordinator.start(identity: usbIdentity(id))
+            try await waitUntil { driver.observationStartCount == 1 }
+            coordinator.start(identity: usbIdentity(id))
+            try await waitUntil { driver.observationStartCount == 2 }
+            await coordinator.stop()
+            XCTAssertEqual(driver.sessions, ["open", "close", "open", "close"])
+        }
+    }
+
+    func testS1300ManualScanTakesOverThenRestartsMonitoring() async throws {
+        let scanner = usbIdentity(0x11ed)
+        let driver = ButtonMonitoringDriver()
+        let viewModel = try makeViewModel(discovery: StaticDiscovery([scanner]), registry: ScannerDriverRegistry(drivers: [driver]))
+        viewModel.hardwareButtonSettings.enabled = true
+        await viewModel.refreshDevices()
+        try await waitUntil { driver.observationStartCount == 1 }
+        await viewModel.startScan()
+        try await waitUntil { driver.observationStartCount == 2 }
+        XCTAssertEqual(driver.sessions, ["open", "close", "open", "close", "open"])
+        XCTAssertFalse(viewModel.isScanning)
+    }
+
+    func testUnsupportedButtonDoesNotOpenScanner() async throws {
+        let driver = ButtonMonitoringDriver()
+        driver.buttonSupport = .unsupported
+        var diagnostics: [String] = []
+        let coordinator = HardwareScanCoordinator(
+            registry: ScannerDriverRegistry(drivers: [driver]),
+            onEvent: { _, _, _ in }, onDiagnostic: { diagnostics.append($0) }
+        )
+        coordinator.start(identity: usbIdentity(0x11ed))
+        try await waitUntil { !diagnostics.isEmpty }
+        await coordinator.stop()
+        XCTAssertTrue(driver.sessions.isEmpty)
+        XCTAssertEqual(driver.observationStartCount, 0)
+    }
+
     func testEpjitsuAcquisitionFamilies() {
         XCTAssertEqual(EpjitsuScanSnapModelProfile.s1300i.protocolFamily, .s1300i)
         XCTAssertEqual(EpjitsuScanSnapModelProfile.s1300.protocolFamily, .s1300)
@@ -790,6 +834,8 @@ private final class ObservableDiscovery: ScannerDiscovery {
 private final class ButtonMonitoringDriver: ScannerDriver {
     let name = "Button monitoring test driver"
     let supportedUSBDeviceIDs: Set<USBDeviceID> = []
+    var sessions: [String] = []
+    var buttonSupport: ScannerHardwareEventSupportState = .supportedValidated
     private(set) var observedIdentityIDs: [String] = []
     var observationStartCount: Int { observedIdentityIDs.count }
     func canDrive(_ identity: ScannerIdentity) -> Bool { true }
@@ -801,11 +847,13 @@ private final class ButtonMonitoringDevice: ScannerDevice, ScannerHardwareEventS
     let identity: ScannerIdentity
     let capabilities = ScannerCapabilities(sources: ScanSource.allCases, colorModes: ScanColorMode.allCases, resolutionsDPI: [150, 300, 600], supportsDuplex: true)
     let status: ScannerStatus = .idle
-    let hardwareEventCapabilities = ScannerHardwareEventCapabilities(scanButton: .supportedValidated, supportsOneTouchScanning: true, detail: "Test scanner")
+    var hardwareEventCapabilities: ScannerHardwareEventCapabilities {
+        ScannerHardwareEventCapabilities(scanButton: driver.buttonSupport, supportsOneTouchScanning: driver.buttonSupport != .unsupported, detail: "Test scanner")
+    }
     private let driver: ButtonMonitoringDriver
     init(identity: ScannerIdentity, driver: ButtonMonitoringDriver) { self.identity = identity; self.driver = driver }
-    func open() async throws {}
-    func close() async {}
+    func open() async throws { driver.sessions.append("open") }
+    func close() async { driver.sessions.append("close") }
     func cancel() async {}
     func startScan(options: ScanOptions) async throws -> AsyncThrowingStream<PageFrame, Error> { AsyncThrowingStream { $0.finish() } }
     func startHardwareEventObservation() async throws -> AsyncStream<ScannerHardwareEvent> {

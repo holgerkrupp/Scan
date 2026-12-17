@@ -195,7 +195,7 @@ final class EpjitsuScanSnapDevice: ScannerDevice, ScannerHardwareEventSource {
         do {
             try await transport.open()
             let engine = EpjitsuCommandEngine(transport: transport, profile: profile)
-            if profile.protocolFamily == .s1300i {
+            if profile.is1300Series {
                 await engine.discardStaleInput()
             }
             let scannerIdentity = try await engine.prepare(firmwarePayload: try firmwareProvider())
@@ -276,7 +276,7 @@ final class EpjitsuScanSnapDevice: ScannerDevice, ScannerHardwareEventSource {
     }
 
     func stopHardwareEventObservation() async {
-        if profile.protocolFamily == .s1300i {
+        if profile.is1300Series {
             // Let the poller finish its status exchange instead of aborting
             // the pipes: an aborted 1b 33 leaves its reply queued in the
             // scanner, and the next session would read it as the answer to its
@@ -307,8 +307,9 @@ final class EpjitsuScanSnapDevice: ScannerDevice, ScannerHardwareEventSource {
         while !Task.isCancelled {
             do {
                 let bytes = [UInt8](try await commandEngine.readHardwareStatus())
-                if bytes.count < 2, profile.protocolFamily == .s1300i {
-                    // A one-byte NAK: the S1300i is busy, poll again later.
+                guard !Task.isCancelled else { return }
+                if profile.is1300Series, bytes == [0x15] {
+                    // Busy. Keep the last button state until the next status reply.
                 } else {
                     guard bytes.count >= 2 else {
                         continuation.yield(.diagnostic("\(profile.name) returned a short hardware-status response."))
@@ -325,7 +326,7 @@ final class EpjitsuScanSnapDevice: ScannerDevice, ScannerHardwareEventSource {
                 return
             }
             do {
-                try await Task.sleep(nanoseconds: 100_000_000)
+                try await Task.sleep(for: .milliseconds(100))
             } catch {
                 return
             }
