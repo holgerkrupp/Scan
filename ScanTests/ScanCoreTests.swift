@@ -527,6 +527,22 @@ final class ScanCoreTests: XCTestCase {
         }
     }
 
+    func testS1300PowerStatusAndFeedRetry() async throws {
+        for status: UInt8 in [0x10, 0x11] {
+            let ack = Data([6])
+            let transport = ScriptedUSBTransport(reads: [
+                Data([status, 0]), Data(repeating: 0, count: 32), ack, Data([0x15]), ack, ack
+            ])
+            let engine = EpjitsuCommandEngine(transport: transport, profile: .s1300)
+            _ = try await engine.prepare(firmwarePayload: nil)
+            XCTAssertEqual(engine.usbPower, status == 0x11)
+            let fed = try await engine.objectPosition(ingest: true)
+            XCTAssertTrue(fed)
+            XCTAssertEqual(Array(transport.capturedWrites().suffix(4)),
+                           [Data([0x1b, 0xd4]), Data([1]), Data([0x1b, 0xd4]), Data([1])])
+        }
+    }
+
     func testS1300iOnACPowerUsesItsOwnGeometryAndWindows() throws {
         let settings = try EpjitsuResolutionSettings.s1300i(usbPower: false, requestedResolution: 300)
         XCTAssertEqual(settings.lineStride, 8096 * 3)

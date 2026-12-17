@@ -706,16 +706,30 @@ final class EpjitsuCommandEngine {
         try await writeAndExpectAcknowledgement(Data([on ? 1 : 0]), label: "lamp payload")
     }
 
-    private func objectPosition(ingest: Bool) async throws -> Bool {
-        try await commandExpectingAcknowledgement([0x1b, 0xd4], label: "paper position command")
-        try await write([UInt8(ingest ? 5 : 1)])
-        let response = try await readExactly(1, label: "paper position response")
-        switch response.first {
-        case 0x06: return true
-        case 0x00, 0x15: return false
-        default:
-            throw ScannerError.transportUnavailable("\(profile.name) returned an unexpected paper-position status.")
+    func objectPosition(ingest: Bool) async throws -> Bool {
+        let attempts = ingest ? 5 : 1
+        let payload: UInt8 = ingest ? 0x01 : 0x00
+
+        for _ in 0..<attempts {
+            try await commandExpectingAcknowledgement(
+                [0x1b, 0xd4],
+                label: "paper position command"
+            )
+            try await write([payload])
+            let response = try await readExactly(
+                1,
+                label: "paper position response"
+            )
+            switch response.first {
+                case 0x06:
+                    return true
+                case 0x00, 0x15:
+                    continue
+                default:
+                    throw ScannerError.transportUnavailable("\(profile.name) returned an unexpected paper-position status.")
+            }
         }
+        return false
     }
 
     private func readRawScan(
