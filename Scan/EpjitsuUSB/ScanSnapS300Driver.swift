@@ -104,11 +104,13 @@ nonisolated struct EpjitsuScanSnapModelProfile: Equatable, Sendable {
         self.protocolFamily = protocolFamily
         self.capabilities = ScannerCapabilities(
             sources: [.adfFront, .adfBack, .adfDuplex],
-            colorModes: [.color],
+            colorModes: protocolFamily == .s1300 ? [.color, .gray, .lineart] : [.color],
             resolutionsDPI: [150, 200, 300, 600],
             scanArea: .init(width: 8.5, height: 11.5, unit: "inches"),
             supportsDuplex: supportsDuplex,
-            unsupportedReason: "Experimental direct-USB acquisition: color ADF scanning is implemented; grayscale, line-art, and hardware-button one-touch behavior remain unavailable or unvalidated."
+            unsupportedReason: protocolFamily == .s1300
+                ? "Grayscale and black-and-white pages are converted from RGB on the Mac."
+                : "Experimental direct-USB acquisition supports color ADF scanning only."
         )
     }
 }
@@ -231,7 +233,7 @@ final class EpjitsuScanSnapDevice: ScannerDevice, ScannerHardwareEventSource {
                         continuation.yield(PageFrame(
                             pageIndex: pageIndex,
                             side: frame.side,
-                            pixelFormat: .jpeg,
+                            pixelFormat: frame.pixelFormat,
                             width: frame.width,
                             height: frame.height,
                             resolutionDPI: frame.resolutionDPI,
@@ -337,6 +339,7 @@ nonisolated struct EpjitsuProtocolIdentity: Equatable {
 }
 
 nonisolated struct EpjitsuAcquiredPage: Sendable {
+    let pixelFormat: PagePixelFormat
     let side: PageSide
     let width: Int
     let height: Int
@@ -527,7 +530,7 @@ private struct EpjitsuPageRasterizer {
             guard let jpeg = bitmap.representation(using: .jpeg, properties: [.compressionFactor: 0.88]) else {
                 throw ScannerError.outputFailed("Could not encode the epjitsu image as JPEG.")
             }
-            return EpjitsuAcquiredPage(side: side.0, width: width, height: height, resolutionDPI: requestedResolution, data: jpeg)
+            return EpjitsuAcquiredPage(pixelFormat: .jpeg, side: side.0, width: width, height: height, resolutionDPI: requestedResolution, data: jpeg)
         }
     }
 }

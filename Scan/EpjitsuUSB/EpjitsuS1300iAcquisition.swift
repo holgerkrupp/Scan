@@ -69,6 +69,8 @@ nonisolated struct EpjitsuPageAssembler {
     private let settings: EpjitsuResolutionSettings
     private let outputResolution: Int
     private let descrambler: EpjitsuLineDescrambler
+    private let colorMode: ScanColorMode
+    private let channels: Int
     private let pageWidth: Int
     private let xStart: Int
     private let sides: [PageSide]
@@ -76,7 +78,9 @@ nonisolated struct EpjitsuPageAssembler {
     private var lastRow: [PageSide: Int] = [:]
     private var line: [UInt8]
 
-    init(settings: EpjitsuResolutionSettings, outputResolution: Int, source: ScanSource) {
+    init(settings: EpjitsuResolutionSettings, outputResolution: Int, source: ScanSource, colorMode: ScanColorMode) {
+        self.colorMode = colorMode
+        channels = colorMode == .gray || colorMode == .lineart ? 1 : 3
         self.settings = settings
         self.outputResolution = outputResolution
         let blockWidth = settings.maxWidth * outputResolution / settings.xResolution
@@ -102,7 +106,7 @@ nonisolated struct EpjitsuPageAssembler {
         let maxRows = settings.maxHeight * outputResolution / settings.yResolution
         for side in sides {
             var pixels: [UInt8] = []
-            pixels.reserveCapacity(pageWidth * 3 * maxRows)
+            pixels.reserveCapacity(pageWidth * channels * maxRows)
             rows[side] = pixels
             lastRow[side] = -1
         }
@@ -138,9 +142,17 @@ nonisolated struct EpjitsuPageAssembler {
         for x in 0..<pageWidth {
             let source = (xStart + (mirrored ? pageWidth - 1 - x : x)) * 3
             // Raw planes are blue, red, green.
-            pixels.append(line[source + 1])
-            pixels.append(line[source + 2])
-            pixels.append(line[source])
+            let red = line[source + 1], green = line[source + 2], blue = line[source]
+            switch colorMode {
+            case .automatic, .color:
+                pixels.append(red)
+                pixels.append(green)
+                pixels.append(blue)
+            case .gray, .lineart:
+                // Fixed-point BT.601 luma, before any lossy compression.
+                let gray = (77 * Int(red) + 150 * Int(green) + 29 * Int(blue) + 128) >> 8
+                pixels.append(colorMode == .gray ? UInt8(gray) : (gray < 128 ? 0 : 255))
+            }
         }
         rows[side] = pixels
     }
@@ -148,7 +160,7 @@ nonisolated struct EpjitsuPageAssembler {
     /// Both sides are cut to the same height; the back sensor sees the
     /// lead-in that the front image skips.
     func finish(rawLines: Int?) throws -> [EpjitsuAcquiredPage] {
-        let rowBytes = pageWidth * 3
+        let rowBytes = pageWidth * channels
         var height = sides.map { (rows[$0]?.count ?? 0) / rowBytes }.min() ?? 0
         if let rawLines {
             // Exclude the last block's padding and the sensor separation,
@@ -164,12 +176,12 @@ nonisolated struct EpjitsuPageAssembler {
                 pixelsWide: pageWidth,
                 pixelsHigh: height,
                 bitsPerSample: 8,
-                samplesPerPixel: 3,
+                samplesPerPixel: channels,
                 hasAlpha: false,
                 isPlanar: false,
-                colorSpaceName: .deviceRGB,
+                colorSpaceName: channels == 1 ? .deviceWhite : .deviceRGB,
                 bytesPerRow: rowBytes,
-                bitsPerPixel: 24
+                bitsPerPixel: channels * 8
             ), let destination = bitmap.bitmapData else {
                 throw ScannerError.outputFailed("Could not create an image buffer for epjitsu acquisition.")
             }
@@ -178,10 +190,14 @@ nonisolated struct EpjitsuPageAssembler {
                     destination.update(from: baseAddress, count: rowBytes * height)
                 }
             }
-            guard let jpeg = bitmap.representation(using: .jpeg, properties: [.compressionFactor: 0.88]) else {
-                throw ScannerError.outputFailed("Could not encode the epjitsu image as JPEG.")
+            // Preserve the two line-art levels through acquisition.
+            let binary = colorMode == .lineart
+            guard let data = bitmap.representation(using: binary ? .png : .jpeg,
+                                                   properties: binary ? [:] : [.compressionFactor: 0.88]) else {
+                throw ScannerError.outputFailed("Could not encode the epjitsu image.")
             }
-            return EpjitsuAcquiredPage(side: side, width: pageWidth, height: height, resolutionDPI: outputResolution, data: jpeg)
+            return EpjitsuAcquiredPage(pixelFormat: binary ? .png : .jpeg, side: side, width: pageWidth,
+                                      height: height, resolutionDPI: outputResolution, data: data)
         }
     }
 }
@@ -251,7 +267,8 @@ extension EpjitsuCommandEngine {
             let assembler = EpjitsuBackgroundAssembler(EpjitsuPageAssembler(
                 settings: settings,
                 outputResolution: options.acquisition.resolutionDPI,
-                source: options.acquisition.source
+                source: options.acquisition.source,
+                colorMode: options.acquisition.colorMode
             ))
             let rawLines = try await readSheet(settings) { block, firstLine in
                 assembler.consume(block, firstLine: firstLine)

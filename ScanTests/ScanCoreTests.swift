@@ -551,6 +551,36 @@ final class ScanCoreTests: XCTestCase {
         XCTAssertEqual(transport.readLengths, [65536])
     }
 
+    func testS1300GrayscaleAndLineArt() throws {
+        let settings = try EpjitsuResolutionSettings.s1300(usbPower: false, requestedResolution: 300)
+        var row = Data(repeating: 0, count: settings.lineStride)
+        for x in 0..<settings.planeWidth {
+            // Red and green produce different intermediate grays on opposite sides of the threshold.
+            let plane = x < settings.planeWidth / 2 ? 1 : 2
+            row[plane * settings.planeStride + x * 3] = 255
+        }
+        for mode in [ScanColorMode.gray, .lineart] {
+            var options = ScanOptions()
+            options.acquisition.source = .adfFront
+            options.acquisition.colorMode = mode
+            try EpjitsuScanSnapModelProfile.s1300.capabilities.validate(options.forScanner)
+            var assembler = EpjitsuPageAssembler(settings: settings, outputResolution: 300, source: .adfFront, colorMode: mode)
+            assembler.consume(row, firstLine: 150)
+            let page = try XCTUnwrap(assembler.finish(rawLines: 151).first)
+            XCTAssertEqual(page.pixelFormat, mode == .gray ? .jpeg : .png)
+            let image = try XCTUnwrap(NSBitmapImageRep(data: page.data))
+            XCTAssertEqual(image.samplesPerPixel, 1)
+            let pixels = try XCTUnwrap(image.bitmapData)
+            if mode == .gray {
+                XCTAssertEqual(Int(pixels[20]), 77, accuracy: 2)
+                XCTAssertEqual(Int(pixels[2400]), 149, accuracy: 2)
+            } else {
+                XCTAssertEqual(pixels[20], 0)
+                XCTAssertEqual(pixels[2400], 255)
+            }
+        }
+    }
+
     func testS1300PowerProfiles() throws {
         for (dpi, line, plane, block, calibration) in [
             (150, 4256, 1480, 41, 8512), (200, 6144, 2100, 28, 8192),
@@ -604,7 +634,7 @@ final class ScanCoreTests: XCTestCase {
         reads.append(Data([0, 0, 0, 0, 0, 0, 0, 80, 0, 0]))
         let transport = ScriptedUSBTransport(reads: reads + reads)
         let engine = EpjitsuCommandEngine(transport: transport, profile: .s1300)
-        var assembler = EpjitsuPageAssembler(settings: settings, outputResolution: 150, source: .adfDuplex)
+        var assembler = EpjitsuPageAssembler(settings: settings, outputResolution: 150, source: .adfDuplex, colorMode: .color)
         let lines = try await engine.readSheet(settings) { assembler.consume($0, firstLine: $1) }
         XCTAssertEqual(lines, 80)
         XCTAssertEqual(transport.capturedWrites(), [Data([27, 211]), Data([27, 67]), Data([27, 211]), Data([27, 67])])
