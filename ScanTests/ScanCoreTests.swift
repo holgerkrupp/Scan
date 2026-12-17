@@ -508,16 +508,38 @@ final class ScanCoreTests: XCTestCase {
     }
 
     func testEpjitsu1300FamilyButtonSupport() {
-        for (productID, profile, support, oneTouch) in [
-            (UInt16(0x11ed), EpjitsuScanSnapModelProfile.s1300, ScannerHardwareEventSupportState.supportedUnvalidated, false),
-            (0x128d, .s1300i, .supportedValidated, true)
-        ] {
+        for (productID, profile) in [(UInt16(0x11ed), EpjitsuScanSnapModelProfile.s1300), (0x128d, .s1300i)] {
             let identity = usbIdentity(productID)
             let device = EpjitsuScanSnapDriver(firmwareProvider: { nil }).makeDevice(identity: identity, transport: nil)
             let events = (device as! ScannerHardwareEventSource).hardwareEventCapabilities
-            XCTAssertEqual(events.scanButton, support, profile.name)
-            XCTAssertEqual(events.supportsOneTouchScanning, oneTouch, profile.name)
+            XCTAssertEqual(events.scanButton, .supportedValidated, profile.name)
+            XCTAssertTrue(events.supportsOneTouchScanning, profile.name)
         }
+    }
+
+    func testS1300PollsUntilStoppedAndDeliversOnlyNewPresses() async throws {
+        let released = Data([0x40, 0x80, 0, 0])
+        let pressed = Data([0x40, 0x81, 0, 0])
+        let replies = [released, pressed, Data([0x15]), pressed, released, pressed]
+        let transport = ScriptedUSBTransport(reads: [
+            pressed, Data(), // stale reply and end of drain before bootstrap
+            Data([0x10, 0]), Data(repeating: 0, count: 32)
+        ] + replies)
+        let device = EpjitsuScanSnapDriver(firmwareProvider: { nil })
+            .makeDevice(identity: usbIdentity(0x11ed), transport: transport)
+        let source = try XCTUnwrap(device as? ScannerHardwareEventSource)
+        try await device.open()
+        let stream = try await source.startHardwareEventObservation()
+        var events: [ScannerHardwareEvent] = []
+        for await event in stream {
+            events.append(event)
+            if events.count == 2 { break }
+        }
+        await device.close()
+        XCTAssertEqual(events, [.scanButtonPressed, .scanButtonPressed])
+        XCTAssertEqual(transport.abortCount, 0)
+        XCTAssertEqual(transport.capturedWrites(), [Data([0x1b, 3]), Data([0x1b, 0x13])]
+                       + Array(repeating: Data([0x1b, 0x33]), count: replies.count))
     }
 
     func testS1300SeriesClosesMonitorBeforeReplacement() async throws {
@@ -885,7 +907,8 @@ nonisolated private final class ScriptedUSBTransport: USBDeviceTransport, @unche
 
     func open() async throws {}
     func close() async {}
-    func abort() async {}
+    private(set) var abortCount = 0
+    func abort() async { abortCount += 1 }
 
     func controlTransfer(request: USBControlRequest) async throws -> Data {
         throw ScannerError.protocolNotImplemented("No control transfers in scripted transport.")

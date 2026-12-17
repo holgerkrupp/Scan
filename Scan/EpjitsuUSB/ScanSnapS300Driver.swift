@@ -5,14 +5,6 @@ import Foundation
 ///
 /// This is an independent Swift implementation of the observable bootstrap
 /// protocol. Fujitsu firmware is copyrighted and is never bundled here.
-nonisolated enum EpjitsuHardwareButtonInterpretation: Equatable, Sendable {
-    case s300Byte1Bit0
-    case unvalidated
-}
-
-/// Model data belongs here rather than in the protocol engine. That keeps the
-/// common bootstrap/status path ready for additional epjitsu models without
-/// making the engine guess from a display name.
 nonisolated struct EpjitsuScanSnapModelProfile: Equatable, Sendable {
     let name: String
     let usbDeviceIDs: Set<USBDeviceID>
@@ -22,7 +14,6 @@ nonisolated struct EpjitsuScanSnapModelProfile: Equatable, Sendable {
     let supportsDuplex: Bool
     let hardwareButtonSupport: ScannerHardwareEventSupportState
     let supportsOneTouchScanning: Bool
-    let hardwareButtonInterpretation: EpjitsuHardwareButtonInterpretation
     let hardwareStatusResponseLength: Int
     let protocolFamily: EpjitsuProtocolFamily
 
@@ -36,8 +27,7 @@ nonisolated struct EpjitsuScanSnapModelProfile: Equatable, Sendable {
         firmwareBookmarkKey: "scan.epjitsu.s300FirmwareBookmark",
         supportsDuplex: true,
         hardwareButtonSupport: .supportedUnvalidated,
-        supportsOneTouchScanning: false,
-        hardwareButtonInterpretation: .s300Byte1Bit0
+        supportsOneTouchScanning: false
     )
 
     static let s300M = EpjitsuScanSnapModelProfile(
@@ -47,8 +37,7 @@ nonisolated struct EpjitsuScanSnapModelProfile: Equatable, Sendable {
         firmwareBookmarkKey: "scan.epjitsu.s300MFirmwareBookmark",
         supportsDuplex: true,
         hardwareButtonSupport: .supportedUnvalidated,
-        supportsOneTouchScanning: false,
-        hardwareButtonInterpretation: .s300Byte1Bit0
+        supportsOneTouchScanning: false
     )
 
     static let s1300 = EpjitsuScanSnapModelProfile(
@@ -57,9 +46,8 @@ nonisolated struct EpjitsuScanSnapModelProfile: Equatable, Sendable {
         expectedFirmwareFileNames: ["1300_0C26.nal"],
         firmwareBookmarkKey: "scan.epjitsu.s1300FirmwareBookmark",
         supportsDuplex: true,
-        hardwareButtonSupport: .supportedUnvalidated,
-        supportsOneTouchScanning: false,
-        hardwareButtonInterpretation: .unvalidated,
+        hardwareButtonSupport: .supportedValidated,
+        supportsOneTouchScanning: true,
         protocolFamily: .s1300
     )
 
@@ -71,7 +59,6 @@ nonisolated struct EpjitsuScanSnapModelProfile: Equatable, Sendable {
         supportsDuplex: true,
         hardwareButtonSupport: .supportedValidated,
         supportsOneTouchScanning: true,
-        hardwareButtonInterpretation: .s300Byte1Bit0,
         protocolFamily: .s1300i
     )
 
@@ -89,7 +76,6 @@ nonisolated struct EpjitsuScanSnapModelProfile: Equatable, Sendable {
         supportsDuplex: Bool,
         hardwareButtonSupport: ScannerHardwareEventSupportState,
         supportsOneTouchScanning: Bool,
-        hardwareButtonInterpretation: EpjitsuHardwareButtonInterpretation,
         protocolFamily: EpjitsuProtocolFamily = .s300
     ) {
         self.name = name
@@ -99,7 +85,6 @@ nonisolated struct EpjitsuScanSnapModelProfile: Equatable, Sendable {
         self.supportsDuplex = supportsDuplex
         self.hardwareButtonSupport = hardwareButtonSupport
         self.supportsOneTouchScanning = supportsOneTouchScanning
-        self.hardwareButtonInterpretation = hardwareButtonInterpretation
         self.hardwareStatusResponseLength = 4
         self.protocolFamily = protocolFamily
         self.capabilities = ScannerCapabilities(
@@ -160,17 +145,10 @@ final class EpjitsuScanSnapDevice: ScannerDevice, ScannerHardwareEventSource {
     private var hardwareEventTask: Task<Void, Never>?
 
     var hardwareEventCapabilities: ScannerHardwareEventCapabilities {
-        let detail: String
-        switch profile.hardwareButtonInterpretation {
-        case .s300Byte1Bit0:
-            detail = "Epjitsu GET HARDWARE STATUS 0x1b/0x33 reports the Scan button in byte 1 bit 0 for this model. Button detection is experimental."
-        case .unvalidated:
-            detail = "Epjitsu GET HARDWARE STATUS 0x1b/0x33 is exposed for this model, but the response layout and Scan-button bit have not been physically validated. One-touch scanning remains disabled."
-        }
-        return ScannerHardwareEventCapabilities(
+        ScannerHardwareEventCapabilities(
             scanButton: profile.hardwareButtonSupport,
             supportsOneTouchScanning: profile.supportsOneTouchScanning,
-            detail: detail
+            detail: "Epjitsu GET HARDWARE STATUS (1B 33) reports the Scan button in byte 1, bit 0. \(profile.hardwareButtonSupport.label)."
         )
     }
 
@@ -191,7 +169,7 @@ final class EpjitsuScanSnapDevice: ScannerDevice, ScannerHardwareEventSource {
             throw ScannerError.transportUnavailable("No USB transport was provided for \(identity.name).")
         }
 
-        ScanTrace.post("Opening experimental \(profile.name) direct-USB session.")
+        ScanTrace.post("Opening \(profile.name) direct-USB session.")
         do {
             try await transport.open()
             let engine = EpjitsuCommandEngine(transport: transport, profile: profile)
@@ -271,7 +249,7 @@ final class EpjitsuScanSnapDevice: ScannerDevice, ScannerHardwareEventSource {
                 await self?.pollHardwareEvents(commandEngine: commandEngine, continuation: continuation)
             }
         }
-        ScanTrace.post("Listening for the experimental \(profile.name) Scan button event.")
+        ScanTrace.post("Listening for the physical Scan button on \(profile.name).")
         return stream
     }
 
@@ -298,11 +276,6 @@ final class EpjitsuScanSnapDevice: ScannerDevice, ScannerHardwareEventSource {
         continuation: AsyncStream<ScannerHardwareEvent>.Continuation
     ) async {
         defer { continuation.finish() }
-        guard case .s300Byte1Bit0 = profile.hardwareButtonInterpretation else {
-            continuation.yield(.diagnostic("\(profile.name) hardware-status response is available, but its Scan-button layout is not validated yet."))
-            return
-        }
-
         var wasPressed = false
         while !Task.isCancelled {
             do {
@@ -316,7 +289,10 @@ final class EpjitsuScanSnapDevice: ScannerDevice, ScannerHardwareEventSource {
                         return
                     }
                     let isPressed = (bytes[1] & 0x01) != 0
-                    if isPressed, !wasPressed { continuation.yield(.scanButtonPressed) }
+                    if isPressed, !wasPressed {
+                        ScanTrace.post("\(profile.name) Scan button pressed.")
+                        continuation.yield(.scanButtonPressed)
+                    }
                     wasPressed = isPressed
                 }
             } catch is CancellationError {
