@@ -520,9 +520,10 @@ final class ScanCoreTests: XCTestCase {
         }
     }
 
-    func testOnlyTheS1300iUsesTheS1300iAcquisitionFlow() {
+    func testEpjitsuAcquisitionFamilies() {
         XCTAssertEqual(EpjitsuScanSnapModelProfile.s1300i.protocolFamily, .s1300i)
-        for profile in [EpjitsuScanSnapModelProfile.s300, .s300M, .s1300] {
+        XCTAssertEqual(EpjitsuScanSnapModelProfile.s1300.protocolFamily, .s1300)
+        for profile in [EpjitsuScanSnapModelProfile.s300, .s300M] {
             XCTAssertEqual(profile.protocolFamily, .s300, profile.name)
         }
     }
@@ -541,6 +542,79 @@ final class ScanCoreTests: XCTestCase {
             XCTAssertEqual(Array(transport.capturedWrites().suffix(4)),
                            [Data([0x1b, 0xd4]), Data([1]), Data([0x1b, 0xd4]), Data([1])])
         }
+    }
+
+    func testS1300iStillRequestsFullUSBTransfers() async throws {
+        let transport = ScriptedUSBTransport(reads: [Data(repeating: 0, count: 8096 * 3 + 8)])
+        let engine = EpjitsuCommandEngine(transport: transport, profile: .s1300i)
+        _ = try await engine.readPayload(8096 * 3, label: "calibration")
+        XCTAssertEqual(transport.readLengths, [65536])
+    }
+
+    func testS1300PowerProfiles() throws {
+        for (dpi, line, plane, block, calibration) in [
+            (150, 4256, 1480, 41, 8512), (200, 6144, 2100, 28, 8192),
+            (300, 8192, 2800, 21, 8192), (600, 16064, 5440, 10, 16064)
+        ] {
+            let ac = try EpjitsuResolutionSettings.s1300(usbPower: false, requestedResolution: dpi)
+            XCTAssertEqual(ac.lineStride, line * 3)
+            XCTAssertEqual(ac.planeStride, plane * 3)
+            XCTAssertEqual(ac.blockHeight, block)
+            XCTAssertEqual(ac.calibrationLineStride, calibration * 3)
+            XCTAssertFalse(ac.shiftsColorPlanes)
+            let usb = try EpjitsuResolutionSettings.s1300(usbPower: true, requestedResolution: dpi)
+            let other = try EpjitsuResolutionSettings.s1300i(usbPower: true, requestedResolution: dpi)
+            XCTAssertEqual(usb.scanWindow, other.scanWindow)
+            XCTAssertEqual(usb.lineStride, other.lineStride)
+            XCTAssertEqual(usb.gainHeader, ac.gainHeader)
+            XCTAssertEqual(usb.offsetHeader, ac.offsetHeader)
+            XCTAssertNotEqual(usb.gainHeader, other.gainHeader)
+        }
+        let ac = try EpjitsuResolutionSettings.s1300(usbPower: false, requestedResolution: 300)
+        XCTAssertEqual(Array(ac.coarseCalibrationWindow[24...25]), [0x0a, 0xf0])
+        XCTAssertEqual(Array(ac.coarseCalibrationWindow[58...59]), [0x2c, 1])
+        XCTAssertEqual(Array(ac.sendCalibrationWindow[24...29]), [0x20, 0, 0, 0, 0, 16])
+        XCTAssertEqual(ac.scanWindow[52], 21)
+    }
+
+    func testS1300CalibrationReadAndTrailer() async throws {
+        let settings = try EpjitsuResolutionSettings.s1300(usbPower: false, requestedResolution: 300)
+        let bytes = Data(repeating: 42, count: 24576)
+        let transport = ScriptedUSBTransport(reads: [bytes + Data(repeating: 0, count: 8)])
+        let engine = EpjitsuCommandEngine(transport: transport, profile: .s1300)
+        let result = try await engine.readPayload(settings.calibrationLineStride, label: "calibration")
+        XCTAssertEqual(transport.readLengths, [24584])
+        XCTAssertEqual(result, bytes)
+    }
+
+    func testS1300SheetReadsFullBlocksThenCropsAndDecodesBothSensors() async throws {
+        let settings = try EpjitsuResolutionSettings.s1300(usbPower: false, requestedResolution: 150)
+        var block = Data(repeating: 0, count: settings.lineStride * 41 + 8)
+        for row in 0..<41 {
+            for x in 0..<1296 {
+                let start = row * settings.lineStride + x * 3
+                block[start + settings.planeStride] = 255 // front red
+                block[start + 1] = x < 648 ? 255 : 0 // back blue on left before mirroring
+            }
+        }
+        var reads = [Data([6])]
+        for offset in stride(from: 0, to: block.count, by: 65536) {
+            reads.append(block.subdata(in: offset..<min(offset + 65536, block.count)))
+        }
+        reads.append(Data([0, 0, 0, 0, 0, 0, 0, 80, 0, 0]))
+        let transport = ScriptedUSBTransport(reads: reads + reads)
+        let engine = EpjitsuCommandEngine(transport: transport, profile: .s1300)
+        var assembler = EpjitsuPageAssembler(settings: settings, outputResolution: 150, source: .adfDuplex)
+        let lines = try await engine.readSheet(settings) { assembler.consume($0, firstLine: $1) }
+        XCTAssertEqual(lines, 80)
+        XCTAssertEqual(transport.capturedWrites(), [Data([27, 211]), Data([27, 67]), Data([27, 211]), Data([27, 67])])
+        let pages = try assembler.finish(rawLines: lines)
+        XCTAssertEqual(pages.map(\.height), [5, 5])
+        let front = try XCTUnwrap(NSBitmapImageRep(data: pages[0].data))
+        let back = try XCTUnwrap(NSBitmapImageRep(data: pages[1].data))
+        XCTAssertGreaterThan(try XCTUnwrap(front.colorAt(x: 50, y: 1)).redComponent, 0.9)
+        XCTAssertLessThan(try XCTUnwrap(back.colorAt(x: 50, y: 1)).blueComponent, 0.1)
+        XCTAssertGreaterThan(try XCTUnwrap(back.colorAt(x: 1200, y: 1)).blueComponent, 0.9)
     }
 
     func testS1300iOnACPowerUsesItsOwnGeometryAndWindows() throws {
@@ -723,6 +797,7 @@ nonisolated private final class ScriptedUSBTransport: USBDeviceTransport, @unche
     )
     var endpointSummary: String { "scripted bulk endpoints" }
 
+    private(set) var readLengths: [Int] = []
     private var reads: [Data]
     private var writes: [Data] = []
 
@@ -743,6 +818,7 @@ nonisolated private final class ScriptedUSBTransport: USBDeviceTransport, @unche
     }
 
     func bulkRead(endpoint: UInt8, length: Int, timeoutMilliseconds: UInt32) async throws -> Data {
+        readLengths.append(length)
         guard !reads.isEmpty else {
             throw ScannerError.transportUnavailable("Scripted transport has no queued read.")
         }

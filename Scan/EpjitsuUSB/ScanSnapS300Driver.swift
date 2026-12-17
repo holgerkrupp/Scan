@@ -26,6 +26,9 @@ nonisolated struct EpjitsuScanSnapModelProfile: Equatable, Sendable {
     let hardwareStatusResponseLength: Int
     let protocolFamily: EpjitsuProtocolFamily
 
+    /// Both models need an uninterrupted handoff between monitoring and scanning.
+    var is1300Series: Bool { protocolFamily == .s1300 || protocolFamily == .s1300i }
+
     static let s300 = EpjitsuScanSnapModelProfile(
         name: "Fujitsu ScanSnap S300",
         usbDeviceIDs: [USBDeviceID(vendorID: 0x04c5, productID: 0x1156)],
@@ -56,7 +59,8 @@ nonisolated struct EpjitsuScanSnapModelProfile: Equatable, Sendable {
         supportsDuplex: true,
         hardwareButtonSupport: .supportedUnvalidated,
         supportsOneTouchScanning: false,
-        hardwareButtonInterpretation: .unvalidated
+        hardwareButtonInterpretation: .unvalidated,
+        protocolFamily: .s1300
     )
 
     static let s1300i = EpjitsuScanSnapModelProfile(
@@ -536,7 +540,7 @@ final class EpjitsuCommandEngine {
     let commandTimeout: UInt32 = 10_000
     let dataTimeout: UInt32 = 10_000
     /// Bit 0 of the status byte: powered from the USB bus instead of the AC
-    /// adapter. The S1300i uses different protocol tables for each.
+    /// adapter. Both 1300 models use different protocol tables for each.
     private(set) var usbPower = false
 
     init(transport: USBDeviceTransport, profile: EpjitsuScanSnapModelProfile = .s300) {
@@ -548,8 +552,8 @@ final class EpjitsuCommandEngine {
         options: ScanOptions,
         onPage: @escaping (EpjitsuAcquiredPage) async throws -> Void
     ) async throws {
-        if profile.protocolFamily == .s1300i {
-            try await scanS1300i(options: options, onPage: onPage)
+        if profile.is1300Series {
+            try await scan1300Series(options: options, onPage: onPage)
             return
         }
         let acquisition = try EpjitsuAcquisitionProfile.make(model: profile, requestedResolution: options.acquisition.resolutionDPI)
@@ -611,13 +615,11 @@ final class EpjitsuCommandEngine {
         return response[response.startIndex]
     }
 
-    /// Epjitsu GET HARDWARE STATUS. The S300-family response is four bytes;
-    /// models without a validated layout still use the common status command,
-    /// but their button bits are deliberately not interpreted.
+    /// Epjitsu GET HARDWARE STATUS normally returns four bytes.
     func readHardwareStatus() async throws -> Data {
         try await write([0x1b, 0x33])
-        if profile.protocolFamily == .s1300i {
-            return try await readS1300iHardwareStatusReply()
+        if profile.is1300Series {
+            return try await read1300HardwareStatusReply()
         }
         return try await readExactly(profile.hardwareStatusResponseLength, label: "hardware status")
     }
@@ -771,6 +773,9 @@ final class EpjitsuCommandEngine {
     }
 
     private func readTransfer(length: Int, label: String) async throws -> Data {
+        if length >= 1024 {
+            ScanTrace.post("\(profile.name): reading \(length) bytes (\(label))")
+        }
         var result = Data(); result.reserveCapacity(length)
         while result.count < length {
             let remaining = length - result.count

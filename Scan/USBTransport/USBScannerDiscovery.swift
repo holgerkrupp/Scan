@@ -178,8 +178,7 @@ nonisolated final class IOKitUSBDeviceTransport: @unchecked Sendable, USBDeviceT
         // (crash 2026-10-20 10:46). One process-wide context avoids both.
         hostTransport.usesSharedLibUSBContext = true
         if let usbDeviceID = identity.usbDeviceID,
-           let profile = EpjitsuScanSnapModelProfile.profile(for: usbDeviceID),
-           profile == .s1300 || profile == .s1300i {
+           EpjitsuScanSnapModelProfile.profile(for: usbDeviceID)?.is1300Series == true {
             hostTransport.clearsEndpointHalts = false
             hostTransport.configuresUnconfiguredDevice = true
         }

@@ -1,10 +1,10 @@
 import AppKit
 import Foundation
 
-// S1300i acquisition flow, following the command sequence documented by
+// S1300/S1300i acquisition flow, following the command sequence documented by
 // SANE's epjitsu backend: coarse and fine calibration against the scanner's
 // white strip, a linear tone curve, then block-by-block image reads that end
-// at the sheet length the scanner reports. The S300, S300M and S1300 keep the
+// at the sheet length the scanner reports. The S300 and S300M keep the
 // original flow in `ScanSnapS300Driver.swift`.
 
 private enum EpjitsuCalibrationTargets {
@@ -65,7 +65,7 @@ nonisolated private struct EpjitsuLineDescrambler {
 /// Collects the raw blocks of one sheet into front and back pages. Both
 /// sensors are read in every line; the front image starts half an inch into
 /// the scan (the lead-in before the paper edge), the back image is mirrored.
-nonisolated private struct EpjitsuPageAssembler {
+nonisolated struct EpjitsuPageAssembler {
     private let settings: EpjitsuResolutionSettings
     private let outputResolution: Int
     private let descrambler: EpjitsuLineDescrambler
@@ -147,9 +147,14 @@ nonisolated private struct EpjitsuPageAssembler {
 
     /// Both sides are cut to the same height; the back sensor sees the
     /// lead-in that the front image skips.
-    func finish() throws -> [EpjitsuAcquiredPage] {
+    func finish(rawLines: Int?) throws -> [EpjitsuAcquiredPage] {
         let rowBytes = pageWidth * 3
-        let height = sides.map { (rows[$0]?.count ?? 0) / rowBytes }.min() ?? 0
+        var height = sides.map { (rows[$0]?.count ?? 0) / rowBytes }.min() ?? 0
+        if let rawLines {
+            // Exclude the last block's padding and the sensor separation,
+            // including when only the back sensor was requested.
+            height = min(height, (rawLines - frontLeadIn) * outputResolution / settings.yResolution)
+        }
         guard height > 0 else {
             throw ScannerError.outputFailed("The epjitsu scan returned no image lines.")
         }
@@ -198,9 +203,9 @@ nonisolated private final class EpjitsuBackgroundAssembler: @unchecked Sendable 
     }
 
     /// Waits for the queued blocks, then encodes the pages.
-    func finish() async throws -> [EpjitsuAcquiredPage] {
+    func finish(rawLines: Int?) async throws -> [EpjitsuAcquiredPage] {
         try await withCheckedThrowingContinuation { continuation in
-            queue.async { continuation.resume(with: Result { try self.assembler.finish() }) }
+            queue.async { continuation.resume(with: Result { try self.assembler.finish(rawLines: rawLines) }) }
         }
     }
 }
@@ -212,15 +217,15 @@ extension EpjitsuCommandEngine {
     private static let trailerLength = 8
     private static let sensorCount = 2
 
-    /// The S1300i acquisition: calibrate once, then read sheets until the
+    /// The S1300/S1300i acquisition: calibrate once, then read sheets until the
     /// feeder is empty. Each sheet yields both sides from a single pass.
-    func scanS1300i(
+    func scan1300Series(
         options: ScanOptions,
         onPage: @escaping (EpjitsuAcquiredPage) async throws -> Void
     ) async throws {
-        let settings = try EpjitsuResolutionSettings.s1300i(
-            usbPower: usbPower,
-            requestedResolution: options.acquisition.resolutionDPI
+        let select = profile.protocolFamily == .s1300 ? EpjitsuResolutionSettings.s1300 : EpjitsuResolutionSettings.s1300i
+        let settings = try select(
+            usbPower, options.acquisition.resolutionDPI
         )
         ScanTrace.post("\(profile.name) scanning at \(settings.xResolution)x\(settings.yResolution) dpi on \(usbPower ? "USB bus" : "AC") power.")
 
@@ -228,7 +233,9 @@ extension EpjitsuCommandEngine {
         guard try await feedSheet() else {
             throw ScannerError.feederEmpty
         }
+        ScanTrace.post("Coarse calibration: \(settings.calibrationLineStride) bytes per line + 8 trailer bytes.")
         try await coarseCalibrate(settings)
+        ScanTrace.post("Fine calibration: \(EpjitsuCalibrationTargets.fineLines) lines, \(settings.calibrationPlaneWidth) pixels per sensor.")
         try await fineCalibrate(settings)
         try await sendToneCurve()
         try await lamp(on: true)
@@ -236,6 +243,7 @@ extension EpjitsuCommandEngine {
         // the sheet passes (see `readSheet`).
         try await setWindow(settings.scanWindow(height: settings.maxHeight))
 
+        ScanTrace.post("Image blocks: \(settings.blockHeight) lines × \(settings.lineStride) bytes, plane stride \(settings.planeStride).")
         var sheetCount = 0
         while true {
             if Task.isCancelled { throw ScannerError.scanCancelled }
@@ -245,10 +253,10 @@ extension EpjitsuCommandEngine {
                 outputResolution: options.acquisition.resolutionDPI,
                 source: options.acquisition.source
             ))
-            try await readSheet(settings) { block, firstLine in
+            let rawLines = try await readSheet(settings) { block, firstLine in
                 assembler.consume(block, firstLine: firstLine)
             }
-            for page in try await assembler.finish() {
+            for page in try await assembler.finish(rawLines: rawLines) {
                 try await onPage(page)
             }
             sheetCount += 1
@@ -271,7 +279,7 @@ extension EpjitsuCommandEngine {
     /// The GET HARDWARE STATUS reply is read as one transfer: between sheets,
     /// while the scan window is still open, the S1300i answers with a single
     /// NAK (0x15), which callers treat as "no status now".
-    func readS1300iHardwareStatusReply() async throws -> Data {
+    func read1300HardwareStatusReply() async throws -> Data {
         let response = try await transport.bulkRead(
             endpoint: 0,
             length: profile.hardwareStatusResponseLength,
@@ -496,11 +504,12 @@ extension EpjitsuCommandEngine {
     /// Reads one sheet block by block (1b d3). After each block the scanner
     /// reports in 1b 43 how many lines the sheet has, which ends the transfer
     /// at the paper's trailing edge.
-    private func readSheet(
+    func readSheet(
         _ settings: EpjitsuResolutionSettings,
         consume: (Data, Int) -> Void
-    ) async throws {
+    ) async throws -> Int? {
         var totalLines = settings.maxHeight
+        var rawLines = settings.maxHeight
         var line = 0
         while line < totalLines {
             if Task.isCancelled { throw ScannerError.scanCancelled }
@@ -512,24 +521,39 @@ extension EpjitsuCommandEngine {
             consume(block, line)
             line += lines
 
-            var reported = Int(status[6]) << 8 | Int(status[7])
-            if reported % settings.blockHeight != 0 {
-                reported += settings.blockHeight - reported % settings.blockHeight
+            let reported = Int(status[6]) << 8 | Int(status[7])
+            let blockHeight = settings.blockHeight
+            let rounded = (reported + blockHeight - 1) / blockHeight * blockHeight
+            if profile.protocolFamily == .s1300 {
+                if reported > 0, reported < rawLines {
+                    rawLines = reported
+                    ScanTrace.post("S1300 sheet end: \(reported) raw lines, reading through line \(min(rounded, totalLines)).")
+                }
+                totalLines = min(totalLines, rounded)
+            } else if rounded < settings.maxHeight {
+                totalLines = rounded
             }
-            if reported < settings.maxHeight { totalLines = reported }
         }
+        return profile.protocolFamily == .s1300 ? min(line, rawLines) : nil
     }
 
     /// Reads a data transfer of `length` bytes plus its trailer and returns
     /// the data without the trailer. The S1300i expects full-size read
     /// requests even for the final, shorter part of a transfer.
-    private func readPayload(_ length: Int, label: String) async throws -> Data {
+    func readPayload(_ length: Int, label: String) async throws -> Data {
         let expected = length + Self.trailerLength
         var result = Data()
         result.reserveCapacity(expected)
         while result.count < expected {
             let remaining = expected - result.count
-            let chunk = try await transport.bulkRead(endpoint: 0, length: Self.maximumTransfer, timeoutMilliseconds: dataTimeout)
+            let request = profile.protocolFamily == .s1300i ? Self.maximumTransfer : min(remaining, Self.maximumTransfer)
+            let chunk: Data
+            do {
+                chunk = try await transport.bulkRead(endpoint: 0, length: request, timeoutMilliseconds: dataTimeout)
+            } catch {
+                ScanTrace.post("\(profile.name) \(label) failed after \(result.count)/\(expected) bytes, request \(request): \(error.localizedDescription)")
+                throw error
+            }
             guard !chunk.isEmpty else {
                 throw ScannerError.transportUnavailable("\(profile.name) returned no bytes for \(label).")
             }
@@ -542,6 +566,9 @@ extension EpjitsuCommandEngine {
     /// while the scanner reports no paper. Returns false when the feeder stays
     /// empty.
     private func feedSheet() async throws -> Bool {
+        if profile.protocolFamily == .s1300 {
+            return try await objectPosition(ingest: true)
+        }
         for _ in 0..<5 {
             try await write([0x1b, 0xd4])
             guard try await readExactly(1, label: "paper position command").first == 0x06 else { continue }
