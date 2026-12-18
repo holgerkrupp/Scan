@@ -1,5 +1,4 @@
 {
-<<<<<<< Updated upstream
   "sourceLanguage": "en",
   "strings": {
     "": {},
@@ -4332,94 +4331,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "bilinmiyor"
-=======
-  "sourceLanguage" : "en",
-  "strings" : {
-    "" : {
-
-    },
-    "{name} is proposed on this Mac by Apple Intelligence from the text of the first pages." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تم اقتراح {name} على جهاز Mac هذا بواسطة Apple Intelligence من نص الصفحات الأولى."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{name} wird auf diesem Mac von Apple Intelligence aus dem Text der ersten Seiten vorgeschlagen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{name} es propuesto en este Mac por Apple Intelligence a partir del texto de las primeras páginas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{name} est proposé sur ce Mac par Apple Intelligence à partir du texte des premières pages."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{name} viene proposto su questo Mac da Apple Intelligence in base al testo delle prime pagine."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{name} は、最初のページの本文から Apple Intelligence によってこの Mac 上で提案されています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{name}는 Apple Intelligence가 이 Mac에서 처음 몇 페이지의 텍스트를 바탕으로 제안합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{name} wordt op deze Mac voorgesteld door Apple Intelligence uit de tekst op de eerste pagina's."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{name} é proposto neste Mac pela Apple Intelligence a partir do texto das primeiras páginas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{name}, bu Mac'te Apple Intelligence tarafından ilk sayfalardaki metinlerden önerilmiştir."
->>>>>>> Stashed changes
           }
         }
       }
     },
-<<<<<<< Updated upstream
     "{name} is proposed on this Mac by Apple Intelligence from the text of the first pages.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "{name} wird auf diesem Mac von Apple Intelligence aus dem Text der ersten Seiten vorgeschlagen."
-=======
-    "{sender}, {type} and {subject} are read on this Mac by Apple Intelligence, using only words written in the document. {docdate} is the date the document was written, or the scan date. {person} comes from the people list in Settings ▸ Language." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تتم قراءة {sender} و{type} و{subject} على جهاز Mac هذا بواسطة Apple Intelligence، باستخدام الكلمات المكتوبة في المستند فقط. {docdate} هو تاريخ كتابة المستند أو تاريخ المسح الضوئي. يأتي {person} من قائمة الأشخاص في الإعدادات ▸ اللغة."
->>>>>>> Stashed changes
           }
         },
         "de" : {
