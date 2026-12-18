@@ -25,12 +25,15 @@ for S1500, S510M, iX500, and iX1600 profiles, and explicitly
 run confirms their panel wiring. The protocol reference is the public
 [s1500d protocol documentation](https://github.com/mmacpherson/s1500d/blob/main/docs/protocol.md).
 
-The S300 backend polls the SANE epjitsu `0x1b/0x33` status command and reports
-the button at byte 1 bit 0. It deliberately exposes button detection as
-experimental and does not start one-touch acquisition because calibrated S300
-image acquisition is not enabled. This distinction is visible in Settings and
-in the event capability metadata. The command mapping follows the public
+The epjitsu backend polls `1B 33` and detects a press on a rising edge of
+bit 0 in the second response byte. The mapping follows the public
 [SANE epjitsu backend](https://gitlab.com/sane-project/backends/-/tree/master/backend).
+The S300 and S300M expose experimental button events only. One-touch
+scanning has been validated on both the S1300 and S1300i.
+For both 1300 models a busy reply (`15`) preserves the previous button state.
+The coordinator waits for the monitor to finish the current exchange and
+close the device before another session starts. It skips profiles without
+button events before opening a connection.
 
 Image Capture devices use `ICDeviceDelegate`'s button callback when macOS has
 selected Scan as the scanner's button target and an Image Capture session is
@@ -151,15 +154,21 @@ the model-matching `300_0C00.nal`, `300M_0C00.nal`, `1300_0C26.nal`, or
 per model. An old S300 bookmark is migrated only for the S300 profile and is
 still checked against the expected filename.
 
-The common epjitsu path now performs the direct-USB acquisition exchange:
-paper ingest, calibration transfer draining, scan-window setup, line-aligned
-image blocks, front/back plane reconstruction, and JPEG page emission. The
-scanners always deliver color; grayscale and line-art are derived from it in
-software (`FujitsuScanSnapImageDecoder.converted`) before JPEG encoding. S300/S300M retain the
-documented experimental button interpretation; S1300/S1300i expose the
-`0x1b/0x33` status path as `supportedUnvalidated` without assuming its button
-bit. S1100/S1100i are not claimed until their IDs and behavior can be
-represented without false support.
+The common epjitsu path performs the direct-USB acquisition exchange: paper
+ingest, calibration transfer draining, scan-window setup, line-aligned image
+blocks, front/back plane reconstruction, and page emission. The scanners
+always deliver color; grayscale and line-art are derived from it on the Mac.
+
+The S1300 and S1300i share acquisition, calibration, sheet length detection
+and duplex reconstruction. Their profiles select the firmware, power-specific
+windows, calibration headers, image geometry and USB read sizes. Their line
+assembler converts to grayscale or binary pixels before encoding (JPEG, or PNG
+for line-art).
+
+The S300 and S300M retain their preliminary acquisition path, which converts
+with `FujitsuScanSnapImageDecoder.converted` and emits JPEG pages. Their button
+interpretation remains experimental. S1100/S1100i are not claimed until their
+IDs and behavior can be represented without false support.
 
 ## Image Capture backend and discovery
 

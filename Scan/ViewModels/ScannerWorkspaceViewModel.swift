@@ -27,11 +27,10 @@ final class HardwareScanCoordinator {
         self.onDiagnostic = onDiagnostic
     }
 
-    /// The S1300i stops responding when two sessions talk to it at once or a
-    /// session is closed in the middle of a command, so its monitor is
-    /// replaced only after the previous one has released the scanner.
+    /// Finish the status exchange and release the S1300 or S1300i before
+    /// another monitor or a scan can claim the USB interface.
     private static func requiresExclusiveSession(_ identity: ScannerIdentity) -> Bool {
-        identity.usbDeviceID.flatMap(EpjitsuScanSnapModelProfile.profile(for:)) == .s1300i
+        identity.usbDeviceID.flatMap(EpjitsuScanSnapModelProfile.profile(for:))?.is1300Series == true
     }
 
     /// Image Capture scanners without a USB ID are network or shared devices.
@@ -63,10 +62,10 @@ final class HardwareScanCoordinator {
         if stopWaitsForMonitor {
             // The monitor closes its own device on the way out.
             guard let task else { return }
-            self.task = nil
+            // Keep the task visible while closing so concurrent requests also wait.
             task.cancel()
-            await activeSource?.stopHardwareEventObservation()
             await task.value
+            if self.task == task { self.task = nil }
             return
         }
         task?.cancel()
@@ -83,14 +82,17 @@ final class HardwareScanCoordinator {
             guard let driver = registry.driver(for: identity) else { return }
             let transport: USBDeviceTransport? = identity.connectionKind == .usb ? IOKitUSBDeviceTransport(identity: identity) : nil
             let device = driver.makeDevice(identity: identity, transport: transport)
+            // A missing event source or button is permanent for this profile.
+            // Retrying the USB bootstrap cannot make it available.
+            guard let source = device as? ScannerHardwareEventSource,
+                  source.hardwareEventCapabilities.supportsButtonEvents else {
+                onDiagnostic("\(identity.name) does not support hardware-button monitoring.")
+                return
+            }
             activeDevice = device
             do {
                 try await device.open()
-                guard let source = device as? ScannerHardwareEventSource else {
-                    onDiagnostic("\(identity.name) does not expose a hardware-button event source.")
-                    await device.close()
-                    return
-                }
+                try Task.checkCancellation()
                 activeSource = source
                 let capabilities = source.hardwareEventCapabilities
                 let stream = try await source.startHardwareEventObservation()
@@ -108,7 +110,7 @@ final class HardwareScanCoordinator {
             activeSource = nil
             activeDevice = nil
             guard !Task.isCancelled else { break }
-            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            try? await Task.sleep(for: .seconds(2))
         }
     }
 
@@ -458,8 +460,7 @@ final class ScannerWorkspaceViewModel {
         applyBackgroundPolicy()
         guard hardwareButtonSettings.enabled else { return }
         await ScanNotificationService.shared.requestAuthorization()
-        await refreshDevices()
-        await restartHardwareMonitoring()
+        await refreshDevices() // Also starts button monitoring.
     }
 
     func setHardwareButtonEnabled(_ enabled: Bool) {
@@ -609,7 +610,7 @@ final class ScannerWorkspaceViewModel {
         let profileID = hardwareProfileID(for: identity)
         let destination = hardwareDestination(for: identity)
         do {
-            await hardwareCoordinator?.stop()
+            // Both paths hand off the USB session in startScan.
             // While a document is paused, the button adds the next stack to it.
             if scanInterruption != nil { await startScan(destinationOverride: destination, continuing: true); return }
             let result = try await scanAndExport(profileID: profileID, identity: identity, destinationOverride: destination)
@@ -697,12 +698,24 @@ final class ScannerWorkspaceViewModel {
         guard let selectedIdentity else { status = .error("Select a scanner before scanning."); return }
         guard let driver = registry.driver(for: selectedIdentity) else { status = .error("No driver is available for \(selectedIdentity.name). This device is discovered but unsupported."); return }
 
+        // Reserve the scanner before awaiting the monitor's final status
+        // reply. A device refresh must not reopen it during the handoff.
+        guard !isScanning else { return }
+        isScanning = true
+        isCancelRequested = false
+        await hardwareCoordinator?.stop()
+        guard !isCancelRequested else {
+            await restartHardwareMonitoring()
+            return
+        }
+
         let paused = scanInterruption
         let resumes = (continuing || paused != nil) && !rawPages.isEmpty
         let destinationOverride = destinationOverride ?? paused?.destinationOverride
         scanInterruption = nil
-        await hardwareCoordinator?.stop()
-        isScanning = true; isCancelRequested = false; lastOutputs = []; lastOutputByteCount = 0; status = .scanning(progress: nil, pagesScanned: resumes ? rawPages.count : 0)
+        lastOutputs = []
+        lastOutputByteCount = 0
+        status = .scanning(progress: nil, pagesScanned: resumes ? rawPages.count : 0)
         let scanStartedAt = Date(); var scanOutcome = ScanRecord.Outcome.completed; var scanFinishedAt: Date?
         lastScanScannerID = selectedIdentity.id
         if !resumes {
@@ -790,6 +803,7 @@ final class ScannerWorkspaceViewModel {
     /// automation. Unlike the interactive Scan button, this always exports the
     /// captured pages so Shortcuts has files it can pass to its next action.
     func scanAndExport(profileID: UUID? = nil, identity: ScannerIdentity? = nil, destinationOverride: URL? = nil) async throws -> ScanJobResult {
+        guard !isScanning else { throw ScannerError.transportUnavailable("A scan is already in progress.") }
         if let profileID {
             guard profiles.contains(where: { $0.id == profileID }) else {
                 throw ScannerError.outputFailed("The selected scan profile is no longer available.")
@@ -798,7 +812,10 @@ final class ScannerWorkspaceViewModel {
         }
 
         if let identity { selectedIdentity = identity }
-        else { await refreshDevices() }
+        else {
+            await refreshDevices()
+            guard !isScanning else { throw ScannerError.transportUnavailable("A scan is already in progress.") }
+        }
         guard selectedIdentity != nil else { throw ScannerError.deviceNotFound }
 
         await startScan(destinationOverride: destinationOverride, alwaysExport: true)

@@ -1,10 +1,9 @@
 import Foundation
 
-/// Which epjitsu acquisition flow a model uses. The S300, S300M and S1300 keep
-/// the original flow; the S1300i has its own tables and flow (see
-/// `EpjitsuS1300iAcquisition.swift`).
+/// S1300 and S1300i share acquisition but differ in geometry and USB reads.
 nonisolated enum EpjitsuProtocolFamily: Equatable, Sendable {
     case s300
+    case s1300
     case s1300i
 }
 
@@ -335,6 +334,56 @@ nonisolated struct EpjitsuResolutionSettings: Equatable, Sendable {
             throw ScannerError.unsupportedOption("Epjitsu color acquisition does not support \(requestedResolution) dpi.")
         }
         return settings
+    }
+
+    /// The S1300 uses the S300 wire geometry documented in epjitsu-cmd.h.
+    /// USB windows match the S1300i, but the gain and offset headers do not.
+    static func s1300(usbPower: Bool, requestedResolution: Int) throws -> Self {
+        let base = try s1300i(usbPower: usbPower, requestedResolution: requestedResolution)
+        if base.xResolution == 600 {
+            return at600(gainHeader: T.sendCal1HeaderS300600, offsetHeader: T.sendCal2HeaderS300600)
+        }
+
+        let line, plane, block, calLine, calPlane: Int
+        if usbPower {
+            line = base.lineStride / 3
+            plane = base.planeStride / 3
+            block = base.blockHeight
+            calLine = base.calibrationLineStride / 3
+            calPlane = base.calibrationPlaneStride / 3
+        } else {
+            switch base.xResolution {
+            case 150: (line, plane, block, calLine, calPlane) = (4256, 1480, 41, 8512, 2960)
+            case 225: (line, plane, block, calLine, calPlane) = (6144, 2100, 28, 8192, 2800)
+            default:  (line, plane, block, calLine, calPlane) = (8192, 2800, 21, 8192, 2800)
+            }
+        }
+
+        // AC windows retain the template's little-endian calibration DPI.
+        // Width is big-endian and expressed in triplets. The table upload
+        // uses the full line width and the same 16-line window as fine cal.
+        func window(_ template: [UInt8], width: Int, lines: Int) -> [UInt8] {
+            guard !usbPower else { return template }
+            var bytes = template
+            bytes[24] = UInt8(width >> 8)
+            bytes[25] = UInt8(truncatingIfNeeded: width)
+            bytes[29] = UInt8(lines)
+            bytes[52] = UInt8(lines)
+            return bytes
+        }
+        var scan = base.scanWindow
+        if !usbPower {
+            scan[24] = UInt8(plane >> 8)
+            scan[25] = UInt8(truncatingIfNeeded: plane)
+            scan[52] = UInt8(block)
+        }
+        return Self(base.xResolution, base.yResolution, base.maxWidth, base.maxHeight,
+                    line * 3, plane * 3, base.planeWidth, block, calLine * 3, calPlane * 3, base.calibrationPlaneWidth,
+                    window(base.coarseCalibrationWindow, width: calPlane, lines: 1),
+                    window(base.fineCalibrationWindow, width: calPlane, lines: 16),
+                    window(base.sendCalibrationWindow, width: calLine, lines: 16), scan,
+                    [0xe2, 0x0a, 0xe2, 0x0a, 0xe2, 0x0a, 0xe2, 0x0a, 0xe2, 0x0a, 0xe2, 0x0a, 0, 4],
+                    [0x77, 0x26, 0x77, 0x26, 0x77, 0x26, 7])
     }
 
     private typealias T = EpjitsuProtocolTables
