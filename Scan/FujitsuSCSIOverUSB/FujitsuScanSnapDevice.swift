@@ -55,7 +55,25 @@ final class FujitsuScanSnapDevice: ScannerDevice, ScannerHardwareEventSource {
             try await commandEngine.waitUntilReady()
             ScanTrace.post("\(identity.name) responds again after the USB reset.")
         }
-        let inquiry = try await commandEngine.inquiry()
+        let inquiry: FujitsuInquiry
+        do {
+            inquiry = try await commandEngine.inquiry()
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            // An interrupted session can leave one status packet unread. The
+            // scanner then answers one packet behind: TEST UNIT READY passes on
+            // the stale status, and INQUIRY receives a 13-byte status instead of
+            // its 96 bytes. Reset the USB device and start a fresh engine (it
+            // may have marked itself unresponsive), then ask again once.
+            ScanTrace.post("\(identity.name) inquiry failed (\(error.localizedDescription)); resetting the USB device.")
+            try await transport.reset()
+            let fresh = FujitsuSCSIOverUSBCommandEngine(transport: transport, profile: profile)
+            self.commandEngine = fresh
+            try await fresh.waitUntilReady()
+            inquiry = try await fresh.inquiry()
+            ScanTrace.post("\(identity.name) answers its inquiry again after the USB reset.")
+        }
         ScanTrace.post("Inquiry: \(inquiry.vendor) \(inquiry.product) \(inquiry.version).")
         status = .idle
     }
