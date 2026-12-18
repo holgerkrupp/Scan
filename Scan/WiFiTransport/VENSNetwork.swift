@@ -271,26 +271,59 @@ nonisolated final class VENSNotificationListener: @unchecked Sendable {
     private var started = false
     private let delivery = DispatchQueue(label: "vens.notifications")
     private var lastNotice: (ip: [UInt8], notification: VENSNotification, time: Date)?
+    private var blockedPorts: Set<UInt16> = []
+    private var blockedPortsHandlers: [@Sendable (Set<UInt16>) -> Void] = []
+    private let ports: [UInt16]
+    private let retryInterval: TimeInterval
+
+    init(ports: [UInt16] = [UInt16(VENS.notificationPort), VENS.startupNoticePort], retryInterval: TimeInterval = 5) {
+        self.ports = ports
+        self.retryInterval = retryInterval
+    }
 
     @discardableResult
     func subscribe(_ handler: @escaping Handler) -> UUID {
         lock.lock(); defer { lock.unlock() }
         let id = UUID()
         handlers[id] = handler
-        if !started {
-            started = true
-            Thread.detachNewThread { [self] in run() }
-        }
+        startIfNeeded()
         return id
     }
 
-    private func bound(port: UInt16) -> Int32? {
+    /// Reports which notice ports another program holds, now and on every change.
+    /// The scanner's notices do not arrive while one of them is taken.
+    func observeBlockedPorts(_ handler: @escaping @Sendable (Set<UInt16>) -> Void) {
+        lock.lock(); defer { lock.unlock() }
+        blockedPortsHandlers.append(handler)
+        let current = blockedPorts
+        delivery.async { handler(current) }
+        startIfNeeded()
+    }
+
+    /// Call with `lock` held.
+    private func startIfNeeded() {
+        guard !started else { return }
+        started = true
+        Thread.detachNewThread { [self] in run() }
+    }
+
+    private func setBlockedPorts(_ value: Set<UInt16>) {
+        lock.lock(); defer { lock.unlock() }
+        guard value != blockedPorts else { return }
+        blockedPorts = value
+        let current = blockedPortsHandlers
+        delivery.async { current.forEach { $0(value) } }
+    }
+
+    /// `inUse` is set when another program holds the port.
+    private func bound(port: UInt16, inUse: inout Bool) -> Int32? {
         let descriptor = socket(AF_INET, SOCK_DGRAM, 0)
         guard descriptor >= 0 else { return nil }
         var enabled: Int32 = 1
         setsockopt(descriptor, SOL_SOCKET, SO_REUSEADDR, &enabled, socklen_t(MemoryLayout<Int32>.size))
         var local = socketAddress(ip: [0, 0, 0, 0], port: port)
         guard withSocketAddress(&local, { bind(descriptor, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }) == 0 else {
+            inUse = errno == EADDRINUSE
             close(descriptor)
             return nil
         }
@@ -300,12 +333,17 @@ nonisolated final class VENSNotificationListener: @unchecked Sendable {
     private func run() {
         // A port another program still holds is tried again later.
         var sockets: [UInt16: Int32] = [:]
-        let ports = [UInt16(VENS.notificationPort), VENS.startupNoticePort]
         var nextBind = Date.distantPast
         while true {
             if sockets.count < ports.count, Date() >= nextBind {
-                for port in ports where sockets[port] == nil { sockets[port] = bound(port: port) }
-                nextBind = Date().addingTimeInterval(5)
+                var blocked: Set<UInt16> = []
+                for port in ports where sockets[port] == nil {
+                    var inUse = false
+                    sockets[port] = bound(port: port, inUse: &inUse)
+                    if inUse { blocked.insert(port) }
+                }
+                setBlockedPorts(blocked)
+                nextBind = Date().addingTimeInterval(retryInterval)
             }
             var waiters = sockets.values.map { pollfd(fd: $0, events: Int16(POLLIN), revents: 0) }
             guard !waiters.isEmpty, poll(&waiters, nfds_t(waiters.count), 1000) > 0 else {

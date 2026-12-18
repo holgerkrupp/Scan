@@ -25,10 +25,14 @@ struct ScanSettingsView: View {
                         Button("Choose…") {
                             viewModel.chooseDestination()
                         }
+                        Button("Reset") {
+                            viewModel.resetDestination()
+                        }
+                        .disabled(viewModel.destinationFolder.standardizedFileURL == DestinationFolderStore.defaultFolder.standardizedFileURL)
                     }
                 }
 
-                Text("Manual exports, automatic saves, and scans run from Shortcuts are saved to this folder.")
+                Text("Manual exports, automatic saves, and scans run from Shortcuts are saved to this folder, unless the profile has its own.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

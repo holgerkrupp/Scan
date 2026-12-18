@@ -92,9 +92,14 @@ unrelated single-sheet documents scanned in duplex. A side whose other side
 was blank and removed makes a file of its own, and `{page}` is the sheet
 number.
 
-**Destination.** The inspector's **Destination** section shows the folder
-scans are saved to, with **Choose…**, **Show** and **Reset**. The choice is
-kept across launches as a security-scoped bookmark.
+**Destination.** The default saving location is set in **Settings ▸ Saving**.
+In the inspector's **Destination** section a profile can have its own folder
+instead (**Choose…**, or **Use Default** to go back). Folders are kept across
+launches as security-scoped bookmarks.
+
+**Email.** With **Attach to a new email** on, every save of that profile opens
+a message in the default mail app with the files attached. Scan does not send
+it.
 
 **Scanner details.** Double-click a scanner in the sidebar (or use **Show
 Details…** in its context menu) for its identity, driver and model profile,
@@ -110,8 +115,9 @@ Homebrew using the Terminal command `brew install libusb`.
 Scan publishes three App Intents to Shortcuts and Siri: **Scan Document**,
 **Refresh Scanners**, and **Open Scan**. The scan action lets a shortcut choose
 from the profiles saved in Scan, always exports the captured pages, and returns
-the resulting files to the next shortcut action. Its destination is the folder
-selected in Scan, so select that folder once in the app before automating scans.
+the resulting files to the next shortcut action. It saves to the profile's
+folder, or the default saving location, so select the folder once in the app
+before automating scans.
 
 The same actions are also available from the app's **Scan** menu: Scan Document
 (Command-Return), Quick Look Selected Page (Command-Y), Export Pages
@@ -276,6 +282,9 @@ double-feed sensor (Feeding & Sensors in the scanner details) are supported.
 - The scanner must already be set up on the network and list this Mac among
   its registered computers, as ScanSnap's Wi-Fi setup leaves it. Scan cannot
   register a new computer yet.
+- ScanSnap Home's background process (`SshResident`) holds network ports the
+  scanner reports its Scan button on. Scan then shows a warning next to the
+  scanner; quit that process in Activity Monitor.
 - While Scan holds the scanner, it no longer answers discovery from other
   computers. After quitting and reopening Scan, the scanner takes up to a
   minute to forget the previous session and show up again.

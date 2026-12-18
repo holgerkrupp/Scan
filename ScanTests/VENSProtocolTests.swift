@@ -5,7 +5,30 @@ import XCTest
     private let mac: [UInt8] = [0x02, 0x11, 0x22, 0x33, 0x44, 0x55]
     private let hostIP: [UInt8] = [192, 0, 2, 10]
 
+    /// Only touched on the listener's delivery queue.
+    private final class Seen: @unchecked Sendable { var blocked = false }
+
     private final class Replies: @unchecked Sendable { var value: [VENSScannerInfo] = [] }
+
+    func testListenerReportsAPortAnotherProgramHoldsUntilItIsFree() async throws {
+        let holder = socket(AF_INET, SOCK_DGRAM, 0)
+        var local = socketAddress(ip: [0, 0, 0, 0], port: 0)
+        XCTAssertEqual(withSocketAddress(&local) { Darwin.bind(holder, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }, 0)
+        var length = socklen_t(MemoryLayout<sockaddr_in>.size)
+        _ = withSocketAddress(&local) { getsockname(holder, $0, &length) }
+        let port = UInt16(bigEndian: local.sin_port)
+
+        let blocked = expectation(description: "blocked"), free = expectation(description: "free")
+        let listener = VENSNotificationListener(ports: [port], retryInterval: 0.2)
+        let seen = Seen()
+        listener.observeBlockedPorts { ports in
+            if ports == [port] { seen.blocked = true; blocked.fulfill() }
+            if ports.isEmpty, seen.blocked { free.fulfill() }
+        }
+        await fulfillment(of: [blocked], timeout: 5)
+        close(holder)
+        await fulfillment(of: [free], timeout: 5)
+    }
 
     func testScannerStaysListedWhileSilentUntilItsLidCloses() async throws {
         let address: [UInt8] = [192, 0, 2, 20]

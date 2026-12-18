@@ -330,6 +330,10 @@ final class ScannerWorkspaceViewModel {
     /// True while ocrmypdf runs on the last export.
     var isRunningOCR = false
     private(set) var lastOCRWarning: String?
+    /// A problem with the last save that did not stop it, shown in the status line.
+    private(set) var saveWarning: String?
+    /// Profile folders whose security scope is open.
+    @ObservationIgnored private var accessedFolders: Set<URL> = []
     /// Set while an export runs its OCR and AI steps; nil otherwise.
     private(set) var postScanActivity: PostScanActivity?
     /// How far each page has got in the last export, shown on its thumbnail.
@@ -385,6 +389,8 @@ final class ScannerWorkspaceViewModel {
     var hardwareButtonSettings: HardwareButtonSettings
     var hardwareButtonCapabilities: ScannerHardwareEventCapabilities?
     var hardwareButtonStatusMessage: String?
+    /// Another program holds a port the Wi-Fi scanner reports its Scan button on.
+    private(set) var isScanButtonBlocked = false
 
     private let discovery: ScannerDiscovery
     private let registry: ScannerDriverRegistry
@@ -435,6 +441,7 @@ final class ScannerWorkspaceViewModel {
             onDiagnostic: { [weak self] message in self?.logHardwareDiagnostic(message) }
         )
         discovery.observeChanges { [weak self] in self?.scheduleAutomaticRefresh() }
+        discovery.observeScanButtonBlocked { [weak self] in self?.scanButtonBlockedChanged($0) }
     }
 
     var hardwareButtonEnabled: Bool {
@@ -493,7 +500,9 @@ final class ScannerWorkspaceViewModel {
     }
 
     func hardwareDestination(for identity: ScannerIdentity) -> URL {
-        hardwareSettingsStore.destination(for: identity, settings: hardwareButtonSettings) ?? destinationFolder
+        hardwareSettingsStore.destination(for: identity, settings: hardwareButtonSettings)
+            ?? profiles.first { $0.id == hardwareProfileID(for: identity) }.flatMap(profileFolder)
+            ?? destinationFolder
     }
 
     func chooseHardwareDestination() {
@@ -562,6 +571,14 @@ final class ScannerWorkspaceViewModel {
             guard !Task.isCancelled, let self, !self.isScanning else { return }
             await self.refreshDevices(isAutomatic: true)
         }
+    }
+
+    private func scanButtonBlockedChanged(_ blocked: Bool) {
+        guard blocked != isScanButtonBlocked else { return }
+        isScanButtonBlocked = blocked
+        log(blocked ? "Wi-Fi: another program is using the scanner's Scan button port." : "Wi-Fi: the Scan button port is free again.")
+        // A lid notice may have been missed meanwhile, so register again if needed.
+        if !blocked, hardwareButtonSettings.enabled, !isScanning { Task { await restartHardwareMonitoring() } }
     }
 
     private func restartHardwareMonitoring() async {
@@ -669,6 +686,40 @@ final class ScannerWorkspaceViewModel {
             destinationFolder = url
             log("Destination set to \(url.path).")
         }
+    }
+
+    /// The profile's own folder with its security scope started; nil when it
+    /// has none or the folder cannot be reached.
+    func profileFolder(_ profile: ScanProfile) -> URL? {
+        guard let data = profile.options.export.destinationBookmark else { return nil }
+        var stale = false
+        guard let url = try? URL(resolvingBookmarkData: data, options: [.withSecurityScope], relativeTo: nil, bookmarkDataIsStale: &stale) else { return nil }
+        if !accessedFolders.contains(url), url.startAccessingSecurityScopedResource() { accessedFolders.insert(url) }
+        return url
+    }
+
+    func chooseProfileDestination() {
+        let panel = NSOpenPanel(); panel.canChooseFiles = false; panel.canChooseDirectories = true; panel.canCreateDirectories = true; panel.allowsMultipleSelection = false
+        panel.prompt = String(localized: "Use Folder")
+        panel.title = String(localized: "Choose a Folder for This Profile")
+        panel.message = String(localized: "Scans made with “\(selectedProfile.displayName)” will be saved to this folder.")
+        panel.directoryURL = profileFolder(selectedProfile) ?? destinationFolder
+        if panel.runModal() == .OK, let url = panel.url { setProfileDestination(url) }
+    }
+
+    /// nil goes back to the default saving location.
+    func setProfileDestination(_ url: URL?) {
+        var profile = selectedProfile
+        do {
+            profile.options.export.destinationBookmark = try url?.bookmarkData(options: [.withSecurityScope], includingResourceValuesForKeys: nil, relativeTo: nil)
+        } catch {
+            status = .error(error.localizedDescription)
+            log("Could not remember the folder for this profile: \(error.localizedDescription)")
+            return
+        }
+        profile.options.export.destinationPath = url?.path
+        updateProfile(profile)
+        log(url.map { "The profile saves to \($0.path)." } ?? "The profile saves to the default location.")
     }
 
     func chooseEpjitsuFirmware() {
@@ -860,7 +911,13 @@ final class ScannerWorkspaceViewModel {
     func saveExport(destinationOverride: URL? = nil) async -> Task<ScanJobResult, Never>? {
         await waitForProcessing()
         guard !pages.isEmpty else { status = .error(rawPages.isEmpty ? String(localized: "There are no pages to export.") : String(localized: "Every page was found blank; turn off blank-page removal to export them.")); return nil }
-        let session = pageSession, options = selectedProfile.options, folder = destinationOverride ?? destinationFolder
+        let session = pageSession, options = selectedProfile.options
+        let ownFolder = destinationOverride == nil ? profileFolder(selectedProfile) : nil
+        let folder = destinationOverride ?? ownFolder ?? destinationFolder
+        saveWarning = nil
+        if destinationOverride == nil, ownFolder == nil, options.export.destinationBookmark != nil {
+            warnAboutSave(String(localized: "The profile's folder is not available. Saved to \(folder.path) instead."))
+        }
         let scannerID = lastScanScannerID ?? selectedIdentity?.id ?? "unknown"
         let date = Date()
         // Only these two need the document's text, which takes a while.
@@ -937,6 +994,7 @@ final class ScannerWorkspaceViewModel {
         if session == pageSession { lastOutputs = outputs }
         await runOCRmyPDFIfEnabled(on: outputs, startedAt: startedAt)
         openInChosenApp(outputs)
+        if options.export.attachToEmail { composeEmail(with: outputs) }
         for page in exported { pageProgress[page.id] = .fileFinished }
         let bytes = outputs.reduce(Int64(0)) { $0 + ((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0) }
         if session == pageSession { lastOutputByteCount = bytes }
@@ -1020,12 +1078,30 @@ final class ScannerWorkspaceViewModel {
         }
     }
 
-    func clearPages() async { resetPages(); scanInterruption = nil; lastOutputs = []; lastOutputByteCount = 0; await pageStore?.clear(); pageStore = nil; log("Cleared pages and output links.") }
+    /// Opens a new message in the default mail app with the saved files
+    /// attached. Sending it is left to the user.
+    private func composeEmail(with outputs: [URL]) {
+        guard !outputs.isEmpty else { return }
+        guard let service = NSSharingService(named: .composeEmail), service.canPerform(withItems: outputs) else {
+            warnAboutSave(String(localized: "The files were saved, but no email could be created. Check the default mail app."))
+            return
+        }
+        service.subject = outputs[0].deletingPathExtension().lastPathComponent
+        // A one-touch scan runs while another app is in front.
+        NSApp.activate()
+        service.perform(withItems: outputs)
+        log("Attached \(outputs.map(\.lastPathComponent).joined(separator: ", ")) to a new email.")
+    }
+
+    private func warnAboutSave(_ message: String) { saveWarning = message; log(message) }
+
+    func clearPages() async { saveWarning = nil; resetPages(); scanInterruption = nil; lastOutputs = []; lastOutputByteCount = 0; await pageStore?.clear(); pageStore = nil; log("Cleared pages and output links.") }
     func revealInFinder() { guard let url = lastOutputs.first ?? (pages.first.map { $0.fileURL }) else { return }; NSWorkspace.shared.activateFileViewerSelecting([url]) }
-    func openDestinationFolder() {
+    func openDestinationFolder(_ folder: URL? = nil) {
+        let folder = folder ?? destinationFolder
         do {
-            try FileManager.default.createDirectory(at: destinationFolder, withIntermediateDirectories: true)
-            NSWorkspace.shared.open(destinationFolder)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            NSWorkspace.shared.open(folder)
         } catch {
             status = .error("Could not open the saving location: \(error.localizedDescription)")
             log("Could not open destination: \(error.localizedDescription)")

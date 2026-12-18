@@ -117,6 +117,7 @@ final class CompositeScannerDiscovery: ScannerDiscovery {
         imageCapture.observeChanges(onChange)
         wifi?.observeChanges(onChange)
     }
+    func observeScanButtonBlocked(_ onChange: @escaping @MainActor (Bool) -> Void) { wifi?.observeScanButtonBlocked(onChange) }
     func discover() async -> [ScannerIdentity] {
         let wifiDevices = Task { await wifi?.discover() ?? [] }
         let (nativeDevices, imageCaptureDevices) = await (native.discover(), imageCapture.discover())

@@ -60,6 +60,12 @@ final class VENSScannerDiscovery: ScannerDiscovery {
         if lidOpen { closedLids.remove(location) } else { closedLids.insert(location) }
     }
 
+    func observeScanButtonBlocked(_ onChange: @escaping @MainActor (Bool) -> Void) {
+        VENSNotificationListener.shared.observeBlockedPorts { ports in
+            Task { @MainActor in onChange(!ports.isEmpty) }
+        }
+    }
+
     /// Opening or closing the lid is announced by the scanner.
     func observeChanges(_ onChange: @escaping @MainActor () -> Void) {
         // UserDefaults is thread-safe; the notices arrive on the listener's queue.

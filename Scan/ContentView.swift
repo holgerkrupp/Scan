@@ -119,6 +119,7 @@ struct ContentView: View {
                                 .foregroundStyle(capabilities == nil ? .orange : .secondary)
                         }
                         Spacer()
+                        if identity.connectionKind == .wifi, viewModel.hardwareButtonEnabled, viewModel.isScanButtonBlocked { ScanButtonBlockedWarning() }
                         if capabilities == nil { Image(systemName: "questionmark.circle").foregroundStyle(.orange) }
                         else if capabilities?.unsupportedReason != nil { Image(systemName: "exclamationmark.triangle").foregroundStyle(.yellow) }
                     }
@@ -221,6 +222,9 @@ struct ContentView: View {
         }
         if case let .error(message) = viewModel.status {
             return .init(symbol: .system("exclamationmark.octagon.fill"), tint: .red, title: Text(message))
+        }
+        if let warning = viewModel.saveWarning {
+            return .init(symbol: .system("exclamationmark.triangle.fill"), tint: .orange, title: Text(warning))
         }
         if let first = viewModel.lastOutputs.first, !viewModel.isSavingShownPages {
             let files = viewModel.lastOutputs.count == 1 ? Text(first.lastPathComponent) : Text("Files: \(viewModel.lastOutputs.count)")
@@ -399,18 +403,24 @@ struct ContentView: View {
                 else { Text("Same setting as Settings ▸ Language. Applies to every exported PDF.").font(.caption).foregroundStyle(.secondary) }
             }
             Section("Destination") {
+                let ownPath = viewModel.selectedProfile.options.export.destinationPath
+                let path = ownPath ?? viewModel.destinationFolder.path
                 LabeledContent("Save to") {
-                    Text(viewModel.destinationFolder.lastPathComponent).lineLimit(1).truncationMode(.middle)
+                    Text(URL(filePath: path).lastPathComponent).lineLimit(1).truncationMode(.middle)
                 }
-                .help(viewModel.destinationFolder.path)
-                Text(viewModel.destinationFolder.path).font(.caption).foregroundStyle(.secondary).lineLimit(2).truncationMode(.middle).textSelection(.enabled)
+                .help(path)
+                Text(path).font(.caption).foregroundStyle(.secondary).lineLimit(2).truncationMode(.middle).textSelection(.enabled)
                 HStack {
-                    Button { viewModel.chooseDestination() } label: { Label("Choose…", systemImage: "folder.badge.gearshape") }
-                    Button { viewModel.openDestinationFolder() } label: { Label("Show", systemImage: "folder") }
+                    Button { viewModel.chooseProfileDestination() } label: { Label("Choose…", systemImage: "folder.badge.gearshape") }
+                    Button { viewModel.openDestinationFolder(viewModel.profileFolder(viewModel.selectedProfile)) } label: { Label("Show", systemImage: "folder") }
                     Spacer()
-                    Button("Reset") { viewModel.resetDestination() }
-                        .disabled(viewModel.destinationFolder.standardizedFileURL == DestinationFolderStore.defaultFolder.standardizedFileURL)
-                        .help("Use the default folder \(DestinationFolderStore.defaultFolder.path)")
+                    Button("Use Default") { viewModel.setProfileDestination(nil) }
+                        .disabled(ownPath == nil)
+                        .help("Use the default folder \(viewModel.destinationFolder.path)")
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Toggle("Attach to a new email", isOn: profile(\.options.export.attachToEmail))
+                    Text("Folder and email are saved with the profile. The email is opened for you to address and send.").font(.caption).foregroundStyle(.secondary)
                 }
                 LabeledContent("Open with") {
                     if let app = viewModel.openWithAppURL { Text(app.deletingPathExtension().lastPathComponent).lineLimit(1).truncationMode(.middle) }
@@ -445,6 +455,36 @@ struct ContentView: View {
     private var paperCleanupLabel: String {
         let amount = viewModel.selectedProfile.options.processing.paperCleanup
         return amount == 0 ? "Off" : "\(Int((amount * 100).rounded()))%"
+    }
+}
+
+/// Warning on a Wi-Fi scanner's row; clicking it explains how to free the port.
+private struct ScanButtonBlockedWarning: View {
+    @State private var showingHelp = false
+
+    var body: some View {
+        Button { showingHelp = true } label: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow) }
+            .buttonStyle(.borderless)
+            .help("The Scan button may not work")
+            .accessibilityLabel("The Scan button may not work")
+            .popover(isPresented: $showingHelp, arrowEdge: .trailing) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("The Scan button may not work").font(.headline)
+                    Text("Another program is using a network port the scanner needs to report its Scan button. This is usually ScanSnap Home, which keeps running in the background. Scanning from this app still works.")
+                    Text("1. Quit ScanSnap Home.")
+                    Text("2. In Activity Monitor, search for “SshResident” and quit it.")
+                    Text("3. If it returns after a restart, turn off ScanSnap in System Settings > General > Login Items & Extensions.")
+                    Text("This warning disappears a few seconds after the port is free. If the button still does not respond, close and reopen the scanner’s lid.")
+                        .foregroundStyle(.secondary)
+                    Button("Open Activity Monitor") {
+                        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.ActivityMonitor") else { return }
+                        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: 320, alignment: .leading)
+                .padding()
+            }
     }
 }
 

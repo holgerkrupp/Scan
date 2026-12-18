@@ -38,6 +38,23 @@ final class PartialScanSaveTests: XCTestCase {
         XCTAssertFalse(workspace.lastOutputs.isEmpty)
     }
 
+    func testTheProfilesFolderIsUsedAndStaysWithThatProfile() async throws {
+        let workspace = try makeWorkspace(driver: JammingDriver(pagesBeforeJam: 1))
+        let destination = try makeDestination()
+        workspace.setProfileDestination(destination)
+        let profile = workspace.selectedProfile
+        XCTAssertFalse(profile.isIncluded, "a shipped profile is copied before it gets a folder")
+        XCTAssertNil(workspace.profiles.first { $0.isIncluded }?.options.export.destinationBookmark)
+        let decoded = try JSONDecoder().decode(ScanProfile.self, from: JSONEncoder().encode(profile))
+        XCTAssertEqual(decoded, profile)
+
+        workspace.selectedIdentity = JamDiscovery.scanner
+        await workspace.startScan()
+        await workspace.waitForExports()
+        let saved = try XCTUnwrap(workspace.lastOutputs.first)
+        XCTAssertEqual(saved.deletingLastPathComponent().resolvingSymlinksInPath().path, destination.resolvingSymlinksInPath().path)
+    }
+
     func testInteractiveScanWithoutAutosaveOnlyKeepsPages() async throws {
         let workspace = try makeWorkspace(driver: JammingDriver(pagesBeforeJam: 1))
         var profile = workspace.selectedProfile

@@ -163,14 +163,15 @@ struct ScanDocumentationView: View {
     private var appSettings: some View {
         DocumentationTopic(title: "App settings", icon: "gearshape", intro: "Open Scan > Settings to configure behavior shared by the app. Profile-specific controls remain in the inspector beside the page grid.") {
             DocumentationSection(title: "Saving", icon: "folder") {
-                DefinitionRow(term: "Default location", definition: "The folder used by manual exports, automatic saves, and scans started from Shortcuts. Use Choose… to select a folder and Show in Finder to open it.")
+                DefinitionRow(term: "Default location", definition: "The folder used by manual exports, automatic saves, and scans started from Shortcuts, unless the profile has its own. Use Choose… to select a folder and Show in Finder to open it.")
+                DefinitionRow(term: "Profile folder and email", definition: "The inspector’s Destination section sets a folder for the selected profile, and can attach every saved file to a new email. The email is opened for you to address and send.")
             }
             DocumentationSection(title: "Hardware Button / One-Touch Scan", icon: "button.programmable") {
                 DefinitionRow(term: "Use physical Scan button", definition: "Listens for the scanner’s physical Scan button while a supported scanner session is open. A button press starts a scan using the configured profile and destination.")
                 DefinitionRow(term: "Launch Scan at login", definition: "Starts Scan when you log in so one-touch scanning is ready without opening the app manually.")
                 DefinitionRow(term: "Default profile", definition: "The profile used by hardware-button scans unless a scanner-specific profile is selected.")
                 DefinitionRow(term: "Profile for [scanner]", definition: "Overrides the global profile for the selected scanner. Use Use global default to remove the override.")
-                DefinitionRow(term: "Choose destination…", definition: "Sets a destination just for hardware-button scans from the selected scanner. If none is set, the default saving location is used.")
+                DefinitionRow(term: "Choose destination…", definition: "Sets a destination just for hardware-button scans from the selected scanner. If none is set, the profile’s folder or the default saving location is used.")
             }
             NoteCard(title: "Permissions", icon: "lock.shield", text: "macOS may ask for permission to access a chosen folder or to deliver notifications. Keep the scanner connected while enabling one-touch scanning so Scan can open its session and listen for button events.")
         }

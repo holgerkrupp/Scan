@@ -177,6 +177,12 @@ nonisolated struct ExportSettings: Hashable, Sendable, Codable {
     }
     static let defaultTimeFormat = "HH-mm-ss"
     var filenameStyle: FilenameStyle = .asWritten
+    /// The folder this profile saves to, as a security-scoped bookmark; nil uses the default saving location.
+    var destinationBookmark: Data? = nil
+    /// The path of that folder, for display.
+    var destinationPath: String? = nil
+    /// Opens a new email with the saved files attached.
+    var attachToEmail = false
 }
 
 /// How the rendered file name is spelled.
@@ -206,6 +212,9 @@ nonisolated extension ExportSettings {
         dateFormat = try container.decodeIfPresent(String.self, forKey: .dateFormat) ?? dateFormat
         timeFormat = try container.decodeIfPresent(String.self, forKey: .timeFormat) ?? timeFormat
         filenameStyle = try container.decodeIfPresent(FilenameStyle.self, forKey: .filenameStyle) ?? filenameStyle
+        destinationBookmark = try container.decodeIfPresent(Data.self, forKey: .destinationBookmark)
+        destinationPath = try container.decodeIfPresent(String.self, forKey: .destinationPath)
+        attachToEmail = try container.decodeIfPresent(Bool.self, forKey: .attachToEmail) ?? attachToEmail
     }
 }
 

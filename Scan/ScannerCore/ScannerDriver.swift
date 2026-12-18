@@ -67,11 +67,14 @@ protocol ScannerDiscovery {
     /// Calls `onChange` whenever a scanner may have been connected or
     /// disconnected, so callers can refresh without polling.
     func observeChanges(_ onChange: @escaping @MainActor () -> Void)
+    /// Reports whether another program keeps a scanner's Scan button from reaching this app.
+    func observeScanButtonBlocked(_ onChange: @escaping @MainActor (Bool) -> Void)
 }
 
 extension ScannerDiscovery {
     /// Discoveries without live notifications only support explicit refreshes.
     func observeChanges(_ onChange: @escaping @MainActor () -> Void) {}
+    func observeScanButtonBlocked(_ onChange: @escaping @MainActor (Bool) -> Void) {}
 }
 
 nonisolated protocol USBDeviceTransport: Sendable {
