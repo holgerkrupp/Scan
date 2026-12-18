@@ -154,9 +154,8 @@ still checked against the expected filename.
 The common epjitsu path now performs the direct-USB acquisition exchange:
 paper ingest, calibration transfer draining, scan-window setup, line-aligned
 image blocks, front/back plane reconstruction, and JPEG page emission. The
-implemented capability is intentionally limited to experimental color ADF
-scanning; grayscale, line-art, and one-touch scanning remain unavailable or
-unvalidated until they are exercised on hardware. S300/S300M retain the
+scanners always deliver color; grayscale and line-art are derived from it in
+software (`FujitsuScanSnapImageDecoder.converted`) before JPEG encoding. S300/S300M retain the
 documented experimental button interpretation; S1300/S1300i expose the
 `0x1b/0x33` status path as `supportedUnvalidated` without assuming its button
 bit. S1100/S1100i are not claimed until their IDs and behavior can be

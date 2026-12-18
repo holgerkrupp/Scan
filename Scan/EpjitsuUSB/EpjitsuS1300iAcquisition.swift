@@ -72,11 +72,13 @@ nonisolated private struct EpjitsuPageAssembler {
     private let pageWidth: Int
     private let xStart: Int
     private let sides: [PageSide]
+    private let colorMode: ScanColorMode
     private var rows: [PageSide: [UInt8]] = [:]
     private var lastRow: [PageSide: Int] = [:]
     private var line: [UInt8]
 
-    init(settings: EpjitsuResolutionSettings, outputResolution: Int, source: ScanSource) {
+    init(settings: EpjitsuResolutionSettings, outputResolution: Int, source: ScanSource, colorMode: ScanColorMode) {
+        self.colorMode = colorMode
         self.settings = settings
         self.outputResolution = outputResolution
         let blockWidth = settings.maxWidth * outputResolution / settings.xResolution
@@ -154,29 +156,7 @@ nonisolated private struct EpjitsuPageAssembler {
             throw ScannerError.outputFailed("The epjitsu scan returned no image lines.")
         }
         return try sides.map { side in
-            guard let bitmap = NSBitmapImageRep(
-                bitmapDataPlanes: nil,
-                pixelsWide: pageWidth,
-                pixelsHigh: height,
-                bitsPerSample: 8,
-                samplesPerPixel: 3,
-                hasAlpha: false,
-                isPlanar: false,
-                colorSpaceName: .deviceRGB,
-                bytesPerRow: rowBytes,
-                bitsPerPixel: 24
-            ), let destination = bitmap.bitmapData else {
-                throw ScannerError.outputFailed("Could not create an image buffer for epjitsu acquisition.")
-            }
-            rows[side, default: []].withUnsafeBufferPointer { pixels in
-                if let baseAddress = pixels.baseAddress {
-                    destination.update(from: baseAddress, count: rowBytes * height)
-                }
-            }
-            guard let jpeg = bitmap.representation(using: .jpeg, properties: [.compressionFactor: 0.88]) else {
-                throw ScannerError.outputFailed("Could not encode the epjitsu image as JPEG.")
-            }
-            return EpjitsuAcquiredPage(side: side, width: pageWidth, height: height, resolutionDPI: outputResolution, data: jpeg)
+            try EpjitsuAcquiredPage(side: side, width: pageWidth, height: height, resolutionDPI: outputResolution, rgb: rows[side, default: []], colorMode: colorMode)
         }
     }
 }
@@ -243,7 +223,8 @@ extension EpjitsuCommandEngine {
             let assembler = EpjitsuBackgroundAssembler(EpjitsuPageAssembler(
                 settings: settings,
                 outputResolution: options.acquisition.resolutionDPI,
-                source: options.acquisition.source
+                source: options.acquisition.source,
+                colorMode: options.acquisition.colorMode
             ))
             try await readSheet(settings) { block, firstLine in
                 assembler.consume(block, firstLine: firstLine)
