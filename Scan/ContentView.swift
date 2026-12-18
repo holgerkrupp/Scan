@@ -302,16 +302,84 @@ struct ContentView: View {
             } footer: {
                 if viewModel.selectedProfile.isIncluded { Text("This profile comes with the app and cannot be renamed or deleted. Changing a setting creates a copy.") }
             }
-            Section("Source") {
+            Section("Scan") {
                 Picker("Source", selection: profile(\.options.acquisition.source)) { ForEach(ScanSource.allCases) { Text($0.localizedName).tag($0).disabled(!viewModel.isSupported($0)) } }.pickerStyle(.menu)
                 Picker("Color mode", selection: profile(\.options.acquisition.colorMode)) { ForEach(ScanColorMode.allCases) { Text($0.localizedName).tag($0).disabled(!viewModel.isSupported($0)) } }
-                Picker("DPI", selection: profile(\.options.acquisition.resolutionDPI)) { ForEach([75, 100, 150, 200, 300, 400, 600], id: \.self) { Text("\($0) dpi").tag($0).disabled(!viewModel.isSupported($0)) } }
+                Picker("Resolution", selection: profile(\.options.acquisition.resolutionDPI)) { ForEach([75, 100, 150, 200, 300, 400, 600], id: \.self) { Text("\($0) dpi").tag($0).disabled(!viewModel.isSupported($0)) } }
                 if let capabilities = viewModel.capabilities { Text("Supported: \(capabilities.resolutions(for: viewModel.selectedProfile.options.source).map(String.init).joined(separator: ", ")) dpi").font(.caption).foregroundStyle(.secondary) }
                 else if viewModel.selectedIdentity?.connectionKind == .imageCapture { Text("Device capabilities are read when the Image Capture session opens.").font(.caption).foregroundStyle(.secondary) }
                 Toggle("Ask for more pages when the feeder is empty", isOn: profile(\.options.acquisition.asksToContinueWhenFeederEmpties))
                 if viewModel.selectedProfile.options.acquisition.asksToContinueWhenFeederEmpties { Text("Keeps the document open, also after a paper jam: load another stack and press the scanner's button, until you choose Finish and Save.").font(.caption).foregroundStyle(.secondary) }
                 capabilityToggle("Scanner buffering", value: profile(\.options.acquisition.scannerBuffering), supported: viewModel.capabilities?.supportsScannerBuffering ?? false, reason: "This scanner does not expose ADF read-ahead buffering.")
                 capabilityToggle("Hardware JPEG compression", value: profile(\.options.acquisition.hardwareCompression), supported: viewModel.capabilities?.supportsHardwareCompression ?? false, reason: "This scanner cannot compress pages itself.")
+            }
+            Section("Page Cleanup") {
+                VStack(alignment: .leading, spacing: 4) {
+                    Toggle("Whiten paper", isOn: profile(\.options.processing.whitenPaper))
+                    Text("Measures each page's paper tone and stretches it to white, as ScanSnap Home does; black stays black.").font(.caption).foregroundStyle(.secondary)
+                }
+                VStack(alignment: .leading, spacing: 5) {
+                    LabeledContent("Paper cleanup") {
+                        Text(paperCleanupLabel)
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                    }
+                    Slider(value: profile(\.options.processing.paperCleanup), in: 0...1, step: 0.05) {
+                        Text("Paper cleanup")
+                    } minimumValueLabel: {
+                        Text("Off")
+                    } maximumValueLabel: {
+                        Text("Strong")
+                    }
+                    // The row above already names the slider.
+                    .labelsHidden()
+                    Text("Increase to suppress faint shadows from creases and paper texture; reduce it to retain light pencil marks and subtle details.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Toggle("Remove blank pages", isOn: profile(\.options.processing.removeBlankPages))
+                VStack(alignment: .leading, spacing: 4) {
+                    Toggle("Deskew and crop to page", isOn: profile(\.options.processing.deskew))
+                    Text("Straightens skewed sheets and crops away the paper edges, like ScanSnap Home. Also available as Edit > Auto-Align Page.").font(.caption).foregroundStyle(.secondary)
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Toggle("Crop to content", isOn: profile(\.options.processing.autoCrop))
+                    Text("Trims the paper margins down to the printed content, for receipts and clippings.").font(.caption).foregroundStyle(.secondary)
+                }
+                Toggle("Automatic orientation", isOn: profile(\.options.processing.autoRotate))
+                VStack(alignment: .leading, spacing: 4) {
+                    Toggle("AI page orientation", isOn: profile(\.options.processing.aiOrientation))
+                    Text("Apple's on-device text recognition reads each page and turns it so the text is upright, including pages fed upside down. Pages without text keep the automatic orientation above.").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Section("File") {
+                Picker("Format", selection: profile(\.options.export.outputFormat)) { ForEach(ScanOutputFormat.allCases) { Text($0.localizedName).tag($0).disabled(!viewModel.isSupported($0)) } }
+                // Applied when a preset is picked, not when another profile is selected.
+                Picker("File size", selection: Binding(get: { viewModel.selectedProfile.options.export.sizePreset }, set: { preset in var p = viewModel.selectedProfile; p.options.applyPreset(preset); viewModel.updateProfile(p) })) { ForEach(ScanFileSizePreset.allCases) { Text($0.localizedName).tag($0) } }
+                if viewModel.selectedProfile.options.export.sizePreset == .custom { Slider(value: profile(\.options.export.jpegQuality), in: 0.4...1.0) { Text("JPEG quality") }; Stepper("Output resolution: \(viewModel.selectedProfile.options.export.outputDPI) dpi", value: profile(\.options.export.outputDPI), in: 75...1200, step: 25) }
+                Picker("Export", selection: profile(\.options.export.exportMode)) { ForEach(ScanExportMode.allCases) { Text($0.localizedName).tag($0) } }.disabled(viewModel.selectedProfile.options.export.outputFormat != .pdf && viewModel.selectedProfile.options.export.outputFormat != .searchablePDF)
+                if viewModel.selectedProfile.options.export.outputFormat == .searchablePDF {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("OCR languages")
+                        ForEach(["en-US", "de-DE", "fr-FR", "es-ES"], id: \.self) { language in
+                            Toggle(language, isOn: Binding(get: { viewModel.selectedProfile.options.export.ocrLanguages.contains(language) }, set: { enabled in var p = viewModel.selectedProfile; if enabled { if !p.options.export.ocrLanguages.contains(language) { p.options.export.ocrLanguages.append(language) } } else { p.options.export.ocrLanguages.removeAll { $0 == language } }; viewModel.updateProfile(p) }))
+                        }
+                    }
+                }
+                Toggle("Automatically save after scanning", isOn: profile(\.options.export.automaticallySaveAfterScanning))
+            }
+            FilenameBuilderSection(export: profile(\.options.export))
+            Section("Text Recognition") {
+                Picker("OCR language", selection: $viewModel.ocrSettings.language) {
+                    ForEach(OCRLanguage.allCases) { Text($0.displayName).tag($0) }
+                }
+                Toggle("Run OCR (ocrmypdf) after scanning", isOn: $viewModel.ocrSettings.runOCRmyPDF)
+                if viewModel.ocrSettings.runOCRmyPDF {
+                    Picker("OCR engine", selection: $viewModel.ocrSettings.engine) { ForEach(OCRmyPDFEngine.allCases) { Text($0.localizedName).tag($0) } }
+                }
+                if viewModel.isRunningOCR { HStack { ProgressView().controlSize(.small); Text("Running ocrmypdf…").font(.caption).foregroundStyle(.secondary) } }
+                else if viewModel.ocrSettings.runOCRmyPDF && OCRmyPDFRunner.locate(customPath: viewModel.ocrSettings.ocrmypdfPath) == nil { Text("ocrmypdf was not found. Install it with \"brew install ocrmypdf\".").font(.caption).foregroundStyle(.orange) }
+                else { Text("Same setting as Settings ▸ Language. Applies to every exported PDF.").font(.caption).foregroundStyle(.secondary) }
             }
             Section("Destination") {
                 LabeledContent("Save to") {
@@ -338,71 +406,6 @@ struct ContentView: View {
                     Button("Don't Open") { viewModel.openWithBundleID = nil }.disabled(viewModel.openWithBundleID == nil)
                 }
                 Text("Each saved file opens in this app, after OCR if it runs, for example to import it into a document manager.").font(.caption).foregroundStyle(.secondary)
-            }
-            Section("Language / OCR") {
-                Picker("OCR language", selection: $viewModel.ocrSettings.language) {
-                    ForEach(OCRLanguage.allCases) { Text($0.displayName).tag($0) }
-                }
-                Toggle("Run OCR (ocrmypdf) after scanning", isOn: $viewModel.ocrSettings.runOCRmyPDF)
-                if viewModel.ocrSettings.runOCRmyPDF {
-                    Picker("OCR engine", selection: $viewModel.ocrSettings.engine) { ForEach(OCRmyPDFEngine.allCases) { Text($0.localizedName).tag($0) } }
-                }
-                if viewModel.isRunningOCR { HStack { ProgressView().controlSize(.small); Text("Running ocrmypdf…").font(.caption).foregroundStyle(.secondary) } }
-                else if viewModel.ocrSettings.runOCRmyPDF && OCRmyPDFRunner.locate(customPath: viewModel.ocrSettings.ocrmypdfPath) == nil { Text("ocrmypdf was not found. Install it with \"brew install ocrmypdf\".").font(.caption).foregroundStyle(.orange) }
-                else { Text("Same setting as Settings ▸ Language. Applies to every exported PDF.").font(.caption).foregroundStyle(.secondary) }
-            }
-            Section("Image") {
-                Picker("Output", selection: profile(\.options.export.outputFormat)) { ForEach(ScanOutputFormat.allCases) { Text($0.localizedName).tag($0).disabled(!viewModel.isSupported($0)) } }
-                Picker("File size", selection: profile(\.options.export.sizePreset)) { ForEach(ScanFileSizePreset.allCases) { Text($0.localizedName).tag($0) } }.onChange(of: viewModel.selectedProfile.options.export.sizePreset) { _, preset in var p = viewModel.selectedProfile; p.options.applyPreset(preset); viewModel.updateProfile(p) }
-                if viewModel.selectedProfile.options.export.sizePreset == .custom { Slider(value: profile(\.options.export.jpegQuality), in: 0.4...1.0) { Text("JPEG quality") }; Stepper("Output DPI \(viewModel.selectedProfile.options.export.outputDPI)", value: profile(\.options.export.outputDPI), in: 75...1200, step: 25) }
-                Picker("Export", selection: profile(\.options.export.exportMode)) { ForEach(ScanExportMode.allCases) { Text($0.localizedName).tag($0) } }.disabled(viewModel.selectedProfile.options.export.outputFormat != .pdf && viewModel.selectedProfile.options.export.outputFormat != .searchablePDF)
-                if viewModel.selectedProfile.options.export.outputFormat == .searchablePDF {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("OCR languages")
-                        ForEach(["en-US", "de-DE", "fr-FR", "es-ES"], id: \.self) { language in
-                            Toggle(language, isOn: Binding(get: { viewModel.selectedProfile.options.export.ocrLanguages.contains(language) }, set: { enabled in var p = viewModel.selectedProfile; if enabled { if !p.options.export.ocrLanguages.contains(language) { p.options.export.ocrLanguages.append(language) } } else { p.options.export.ocrLanguages.removeAll { $0 == language } }; viewModel.updateProfile(p) }))
-                        }
-                    }
-                }
-                Toggle("Automatically save after scanning", isOn: profile(\.options.export.automaticallySaveAfterScanning))
-            }
-            FilenameBuilderSection(export: profile(\.options.export))
-            Section("Processing") {
-                VStack(alignment: .leading, spacing: 4) {
-                    Toggle("Whiten paper", isOn: profile(\.options.processing.whitenPaper))
-                    Text("Measures each page's paper tone and stretches it to white, as ScanSnap Home does; black stays black.").font(.caption).foregroundStyle(.secondary)
-                }
-                VStack(alignment: .leading, spacing: 5) {
-                    LabeledContent("Paper cleanup") {
-                        Text(paperCleanupLabel)
-                            .foregroundStyle(.secondary)
-                            .monospacedDigit()
-                    }
-                    Slider(value: profile(\.options.processing.paperCleanup), in: 0...1, step: 0.05) {
-                        Text("Paper cleanup")
-                    } minimumValueLabel: {
-                        Text("Off")
-                    } maximumValueLabel: {
-                        Text("Strong")
-                    }
-                    Text("Increase to suppress faint shadows from creases and paper texture; reduce it to retain light pencil marks and subtle details.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                Toggle("Remove blank pages", isOn: profile(\.options.processing.removeBlankPages))
-                VStack(alignment: .leading, spacing: 4) {
-                    Toggle("Deskew and crop to page", isOn: profile(\.options.processing.deskew))
-                    Text("Straightens skewed sheets and crops away the paper edges, like ScanSnap Home. Also available as Edit > Auto-Align Page.").font(.caption).foregroundStyle(.secondary)
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    Toggle("Crop to content", isOn: profile(\.options.processing.autoCrop))
-                    Text("Trims the paper margins down to the printed content, for receipts and clippings.").font(.caption).foregroundStyle(.secondary)
-                }
-                Toggle("Automatic orientation", isOn: profile(\.options.processing.autoRotate))
-                VStack(alignment: .leading, spacing: 4) {
-                    Toggle("AI page orientation", isOn: profile(\.options.processing.aiOrientation))
-                    Text("Apple's on-device text recognition reads each page and turns it so the text is upright, including pages fed upside down. Pages without text keep the automatic orientation above.").font(.caption).foregroundStyle(.secondary)
-                }
             }
             Section("Diagnostics") {
                 if viewModel.selectedScannerUsesEpjitsuProtocol, let profile = viewModel.selectedEpjitsuProfile {
