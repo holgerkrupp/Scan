@@ -98,7 +98,7 @@ nonisolated final class PagePreviewItem: NSObject, QLPreviewItem {
     @MainActor
     init(page: StoredPage) {
         url = page.fileURL
-        title = page.side == .unknown ? String(localized: "Page \(page.pageIndex)") : String(localized: "Page \(page.pageIndex) · \(pag>
+        title = page.side == .unknown ? String(localized: "Page \(page.pageIndex)") : String(localized: "Page \(page.pageIndex) · \(page.side.localizedName)")
     }
     var previewItemURL: URL! { url }
     var previewItemTitle: String! { title }
