@@ -92,11 +92,16 @@ final class PageQuickLookController: NSObject, QLPreviewPanelDataSource, QLPrevi
 }
 
 /// The selected page as a Quick Look item with a readable title.
-final class PagePreviewItem: NSObject, QLPreviewItem {
-    let page: StoredPage
-    init(page: StoredPage) { self.page = page }
-    var previewItemURL: URL! { page.fileURL }
-    var previewItemTitle: String! { page.side == .unknown ? String(localized: "Page \(page.pageIndex)") : String(localized: "Page \(page.pageIndex) · \(page.side.localizedName)") }
+nonisolated final class PagePreviewItem: NSObject, QLPreviewItem {
+    let url: URL
+    let title: String
+    @MainActor
+    init(page: StoredPage) {
+        url = page.fileURL
+        title = page.side == .unknown ? String(localized: "Page \(page.pageIndex)") : String(localized: "Page \(page.pageIndex) · \(pag>
+    }
+    var previewItemURL: URL! { url }
+    var previewItemTitle: String! { title }
 }
 
 /// Hands the shared Quick Look panel its data source and delegate. The panel
