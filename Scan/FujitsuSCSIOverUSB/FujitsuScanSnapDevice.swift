@@ -967,6 +967,7 @@ private final class FujitsuSCSIOverUSBCommandEngine {
         imageData.reserveCapacity(remaining)
         ScanTrace.post("Reading \(side.rawValue) image data, up to \(remaining) bytes.")
         var didReadImageCount = false
+        var rawWaits = 0
 
         while remaining > 0 {
             if isCancelled() {
@@ -997,7 +998,14 @@ private final class FujitsuSCSIOverUSBCommandEngine {
                 ScanTrace.post("Command: read \(side.rawValue) image CDB \(Self.hex(command)).")
             }
 
-            let chunk = try await sendSCSICommand(command, expectedReadLength: length, allowShortRead: true)
+            let chunk: Data
+            do {
+                chunk = try await sendSCSICommand(command, expectedReadLength: length, allowShortRead: true)
+            } catch let error as FujitsuSCSIStatusError where error.isTemporaryNoData || error.isBusy {
+                try await waitForMoreImageData(&rawWaits, side: side)
+                continue
+            }
+            rawWaits = 0
             if chunk.isEmpty {
                 break
             }
@@ -1104,12 +1112,15 @@ private final class FujitsuSCSIOverUSBCommandEngine {
         // whether the scanner interlaces both sides into this stream.
         try await readImageCount(transferChunkSize, side: requestedSide)
         front.didCheckImageCount = true
+        var headerWaits = 0
         while !front.isFinished && front.splitter.frameWidth == 0 {
             if isCancelled() {
                 try await cancel()
                 throw ScannerError.scanCancelled
             }
-            _ = try await readJPEGChunk(into: front)
+            if try await readJPEGChunk(into: front) { headerWaits = 0 } else if !front.isFinished {
+                try await waitForMoreImageData(&headerWaits, side: requestedSide)
+            }
         }
 
         guard plan.isDuplex, !front.splitter.isInterlaced else {
@@ -1162,13 +1173,29 @@ private final class FujitsuSCSIOverUSBCommandEngine {
     }
 
     private func readJPEGStream(_ state: FujitsuJPEGReadState, isCancelled: @escaping () -> Bool) async throws {
+        var waits = 0
         while !state.isFinished {
             if isCancelled() {
                 try await cancel()
                 throw ScannerError.scanCancelled
             }
-            _ = try await readJPEGChunk(into: state)
+            if try await readJPEGChunk(into: state) { waits = 0 } else if !state.isFinished {
+                try await waitForMoreImageData(&waits, side: state.side)
+            }
         }
+    }
+
+    /// One poll interval of waiting for a scanner that reported "no data yet"
+    /// in the middle of a page; gives up after the usual number of polls.
+    private func waitForMoreImageData(_ waits: inout Int, side: PageSide) async throws {
+        waits += 1
+        if waits >= Self.imageDataPollAttempts {
+            throw ScannerError.transportUnavailable("Timed out waiting for scanner image data.")
+        }
+        if waits == 1 || waits % 50 == 0 {
+            ScanTrace.post("Scanner has no \(side.rawValue) image data yet mid-page; waiting (\(waits)).")
+        }
+        try await Task.sleep(nanoseconds: Self.imageDataPollInterval)
     }
 
     /// One READ for a JPEG side. Returns whether any bytes arrived; marks the
@@ -1180,7 +1207,14 @@ private final class FujitsuSCSIOverUSBCommandEngine {
         command[2] = 0x00
         command[5] = state.side == .back ? 0x80 : 0x00
         Self.put(&command, offset: 6, value: length, byteCount: 3)
-        let chunk = try await sendSCSICommand(command, expectedReadLength: length, allowShortRead: true)
+        let chunk: Data
+        do {
+            chunk = try await sendSCSICommand(command, expectedReadLength: length, allowShortRead: true)
+        } catch let error as FujitsuSCSIStatusError where error.isTemporaryNoData || error.isBusy {
+            // The scanner's buffer ran dry mid-page (it is still feeding).
+            // Leave the side unfinished; the caller waits and reads again.
+            return false
+        }
         if !chunk.isEmpty {
             state.splitter.feed(chunk)
             state.totalBytes += chunk.count
