@@ -80,7 +80,8 @@ final class ScanOutputWriter {
             sharedNaming = await documentNaming(for: settings, language: ocrLanguage, people: people, pages: pages)
         }
         if settings.combinesPages, let documentName = sharedNaming {
-            let url = uniqueURL(folder: destinationFolder, name: Self.renderName(options.export, date: date, naming: documentName, page: nil, side: nil), ext: "pdf")
+            let name = Self.renderName(settings, date: date, naming: documentName, page: nil, side: nil)
+            let url = try uniqueURL(folder: destinationFolder, name: name, ext: settings.outputFormat.fileExtension)
             let count = try await writePDF(pages: pages, to: url, settings: settings, offset: 0, total: pages.count, progress: onProgress)
             return ScanJobResult(outputURLs: [url], pagesScanned: count, outputByteCount: fileSize(url))
         }
@@ -88,13 +89,6 @@ final class ScanOutputWriter {
         let isPDF = settings.outputFormat == .pdf || settings.outputFormat == .searchablePDF
         let bySheet = isPDF && settings.exportMode == .separateSheets
         let groups = bySheet ? Self.sheets(pages, side: \.side) : pages.map { [$0] }
-        let ext: String
-        switch settings.outputFormat {
-        case .pdf, .searchablePDF: ext = "pdf"
-        case .jpeg: ext = "jpg"
-        case .png: ext = "png"
-        case .tiff: ext = "tiff"
-        }
         var urls: [URL] = []
         var count = 0
         var bytes: Int64 = 0
@@ -110,7 +104,7 @@ final class ScanOutputWriter {
                                                     pages: filePages, offset: count, total: pages.count)
             }
             let name = Self.renderName(settings, date: date, naming: documentName, page: urls.count + 1, side: Self.sheetSide(frames))
-            let url = uniqueURL(folder: destinationFolder, name: name, ext: ext)
+            let url = try uniqueURL(folder: destinationFolder, name: name, ext: settings.outputFormat.fileExtension)
             if !isPDF {
                 onProgress?(.writingPage(page: count + 1, of: pages.count, recognizingText: false))
             }
@@ -145,26 +139,34 @@ final class ScanOutputWriter {
         return (copies, folder)
     }
 
-    /// Puts each finished file in place of the quickly saved one, in the same
-    /// order, under the finished name; a file keeps its place when the name
-    /// did not change. Returns where the files are now.
-    func replace(_ saved: [URL], with finished: [URL]) throws -> [URL] {
-        let finishedNames = Set(finished.map(\.lastPathComponent))
-        return try zip(saved, finished).map { saved, finished in
-            let folder = saved.deletingLastPathComponent(), ext = finished.pathExtension
-            var name = finished.deletingPathExtension().lastPathComponent
-            // "Letter-2" is this document's second "Letter": it is numbered after the files already there.
-            if let match = name.wholeMatch(of: /(.+)-\d+/), finishedNames.contains("\(match.1).\(ext)") { name = String(match.1) }
-            var target = folder.appendingPathComponent("\(name).\(ext)"); var counter = 2
-            // The saved file does not count as taken: it is the one being replaced.
-            while target != saved, FileManager.default.fileExists(atPath: target.path) { target = folder.appendingPathComponent("\(name)-\(counter).\(ext)"); counter += 1 }
-            if target == saved {
-                _ = try FileManager.default.replaceItemAt(saved, withItemAt: finished)
-            } else {
-                try FileManager.default.moveItem(at: finished, to: target)
-                try? FileManager.default.removeItem(at: saved)
+    /// Keep each successful move visible to the caller even if a later file fails.
+    func replace(_ outputs: inout [URL], with finished: [URL], staging: URL, destination: URL) throws {
+        guard finished.count == outputs.count else {
+            throw ScannerError.outputFailed("The finished export has \(finished.count) files instead of \(outputs.count).")
+        }
+        let stagedFiles = Set(finished)
+        for (index, file) in finished.enumerated() {
+            let saved = outputs[index]
+            guard try itemType(at: saved) == .typeRegular else {
+                throw ScannerError.outputFailed(String(localized: "The saved scan is no longer available at \(saved.path)."))
             }
-            return target
+            let folder = file.deletingLastPathComponent()
+            let components = folder.pathComponents.dropFirst(staging.pathComponents.count)
+            var name = file.deletingPathExtension().lastPathComponent
+            // Only undo staging's numbering when the original is in the same folder.
+            if let match = name.wholeMatch(of: /(.+)-\d+/),
+               stagedFiles.contains(folder.appending(component: "\(match.1).\(file.pathExtension)")) {
+                name = String(match.1)
+            }
+            let relativeName = (components + [name]).joined(separator: "/")
+            let target = try uniqueURL(folder: destination, name: relativeName, ext: file.pathExtension, replacing: saved)
+            if target == saved {
+                _ = try FileManager.default.replaceItemAt(saved, withItemAt: file)
+            } else {
+                try FileManager.default.moveItem(at: file, to: target)
+                outputs[index] = target
+                try FileManager.default.removeItem(at: saved)
+            }
         }
     }
 
@@ -296,15 +298,28 @@ final class ScanOutputWriter {
         // times and the template's own separators keep their characters.
         let hyphens = export.filenameStyle == .lowercaseHyphens
         let words: (String) -> String = { hyphens ? lowercaseHyphenated($0) : $0 }
-        var value = export.filenameTemplate
-        for (token, text) in [("{date}", day), ("{time}", time), ("{name}", words(naming.name ?? DocumentName.fallback)), ("{docdate}", documentDate), ("{sender}", words(metadata.sender)), ("{type}", words(metadata.type)), ("{subject}", words(metadata.subject)), ("{person}", words(metadata.person)), ("{page}", page.map { String(format: "%03d", $0) } ?? "batch"), ("{side}", side ?? "all")] {
-            value = value.replacingOccurrences(of: token, with: text)
+        let tokens = [("{date}", day), ("{time}", time), ("{name}", words(naming.name ?? DocumentName.fallback)), ("{docdate}", documentDate), ("{sender}", words(metadata.sender)), ("{type}", words(metadata.type)), ("{subject}", words(metadata.subject)), ("{person}", words(metadata.person)), ("{page}", page.map { String(format: "%03d", $0) } ?? "batch"), ("{side}", side ?? "all")]
+
+        // Only literal slashes in the template separate folders. A missing final
+        // token still occupies the filename slot, even if every folder is empty.
+        func render(_ component: String) -> String {
+            var value = component
+            for (token, text) in tokens {
+                value = value.replacing(token, with: text)
+            }
+            value = value.replacing(/\ {2,}/, with: " ").replacing(/-{2,}/, with: "-").replacing(/_{2,}/, with: "_")
+            // Fold first: a full-width slash or dot can become its ASCII equivalent.
+            if hyphens { value = spelledOut(value) }
+            let forbidden = CharacterSet(charactersIn: "/:\\?%*|\"<>\n\r\0")
+            var safe = value.components(separatedBy: forbidden).joined(separator: "-")
+                .trimmingCharacters(in: CharacterSet(charactersIn: " -_.").union(.whitespacesAndNewlines))
+            if hyphens { safe = safe.replacing(/\s+/, with: "-").replacing(/-{2,}/, with: "-") }
+            return safe
         }
-        // A token that stayed empty must not leave doubled separators behind.
-        value = value.replacing(/\ {2,}/, with: " ").replacing(/-{2,}/, with: "-").replacing(/_{2,}/, with: "_")
-        var safe = value.components(separatedBy: CharacterSet(charactersIn: "/:\\?%*|\"<>\n\r")).joined(separator: "-").trimmingCharacters(in: CharacterSet(charactersIn: " -_.").union(.whitespacesAndNewlines))
-        if hyphens { safe = spelledOut(safe).replacing(/\s+/, with: "-").replacing(/-{2,}/, with: "-") }
-        return safe.isEmpty ? "Scan" : safe
+        let parts = export.filenameComponents
+        let folders = parts.dropLast().map(render).filter { !$0.isEmpty }
+        let filename = render(parts.last ?? "")
+        return (folders + [filename.isEmpty ? "Scan" : filename]).joined(separator: "/")
     }
 
     /// `Rechnung Stadtwerke Müllgebühren` → `rechnung-stadtwerke-muellgebuehren`:
@@ -335,7 +350,43 @@ final class ScanOutputWriter {
         guard parts.count == 3 else { return nil }
         return Calendar(identifier: .gregorian).date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
     }
-    private func uniqueURL(folder: URL, name: String, ext: String) -> URL { var url = folder.appendingPathComponent("\(name).\(ext)"); var counter = 2; while FileManager.default.fileExists(atPath: url.path) { url = folder.appendingPathComponent("\(name)-\(counter).\(ext)"); counter += 1 }; return url }
+
+    private func uniqueURL(folder: URL, name: String, ext: String, replacing saved: URL? = nil) throws -> URL {
+        let parts = name.components(separatedBy: "/")
+        var parent = folder
+        for part in parts.dropLast() {
+            guard !part.isEmpty, part != ".", part != ".." else { throw CocoaError(.fileWriteInvalidFileName) }
+            parent = parent.appending(component: part, directoryHint: .isDirectory)
+            // Check each level before descending so a symlink cannot redirect a scan.
+            if let type = try itemType(at: parent) {
+                guard type == .typeDirectory else {
+                    throw ScannerError.outputFailed(String(localized: "A file or symbolic link blocks the scan folder at \(parent.path)."))
+                }
+            } else {
+                try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: false)
+            }
+        }
+        let filename = parts.last ?? "Scan"
+        var counter = 1
+        while true {
+            let suffix = counter == 1 ? "" : "-\(counter)"
+            let url = parent.appending(component: "\(filename)\(suffix).\(ext)", directoryHint: .notDirectory)
+            let type = try itemType(at: url)
+            if type == nil || (url == saved && type == .typeRegular) { return url }
+            counter += 1
+        }
+    }
+
+    /// Unlike fileExists, this also detects dangling symbolic links.
+    private func itemType(at url: URL) throws -> FileAttributeType? {
+        do {
+            let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+            return attributes[.type] as? FileAttributeType
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        }
+    }
+
     private func fileSize(_ url: URL) -> Int64 { (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0 }
 }
 

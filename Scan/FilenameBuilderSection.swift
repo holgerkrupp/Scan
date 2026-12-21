@@ -40,7 +40,9 @@ struct FilenameBuilderSection: View {
                 Text(verbatim: "lowercase-with-hyphens").tag(FilenameStyle.lowercaseHyphens)
             }
             LabeledContent("Example") {
-                Text(verbatim: FilenameRecipe.example(for: export) + ".pdf").textSelection(.enabled)
+                Text(verbatim: FilenameRecipe.example(for: export) + "." + export.outputFormat.fileExtension)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
             }
             if let reason = FoundationModelNameSuggester.unavailableReason, recipe?.title != .noTitle {
                 Text("\(reason) The title stays empty or becomes \"\(DocumentName.fallback)\"; the date of the document still works.").font(.caption).foregroundStyle(.orange)
@@ -49,6 +51,7 @@ struct FilenameBuilderSection: View {
             }
             DisclosureGroup("Template") {
                 TextField("Filename template", text: $export.filenameTemplate)
+                Text("Use / to create subfolders. For example, {sender}/{name} saves each scan in the sender’s folder.").font(.caption).foregroundStyle(.secondary)
                 Text("Tokens: {date}, {time}, {name}, {docdate}, {sender}, {type}, {subject}, {person}, {page}, {side}").font(.caption).foregroundStyle(.secondary)
                 TextField("Date format", text: $export.dateFormat, prompt: Text(verbatim: ExportSettings.defaultDateFormat))
                 TextField("Time format", text: $export.timeFormat, prompt: Text(verbatim: ExportSettings.defaultTimeFormat))

@@ -113,6 +113,19 @@ In the inspector's **Destination** section a profile can have its own folder
 instead (**Choose…**, or **Use Default** to go back). Folders are kept across
 launches as security-scoped bookmarks.
 
+**Subfolders.** Use `/` in a profile’s filename template to create folders
+under the selected destination. For example, `Archive/{sender}/{subject}`
+can produce `Archive/Stadtwerke/Water-Gas.pdf`. Choose **Per file** to sort
+a stack by sender. Scan saves a first copy in the destination while it
+reads the document to determine the folder.
+
+Leading, trailing and repeated slashes are ignored. Slashes in token values
+or date formats become hyphens. Scan skips empty folder names and uses
+`Scan` for an empty filename. If the sender is missing in the example,
+the file goes directly into `Archive`. Duplicate names are numbered within
+each folder. Existing templates with slashes follow these rules on the next
+export. Previously saved files stay where they are.
+
 **Email.** With **Attach to a new email** on, every save of that profile opens
 a message in the default mail app with the files attached. Scan does not send
 it.

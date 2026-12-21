@@ -313,6 +313,30 @@ final class WorkspaceProcessingTests: XCTestCase {
         }
     }
 
+    func testBackgroundExportFilesIntoDocumentFolders() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let workspace = makeWorkspace(writer: ScanOutputWriter(nameSuggester: TestNamer()))
+        try await workspace.ingest(textFrame(index: 1, text: "ALPHA"))
+        try await workspace.ingest(textFrame(index: 2, text: "BRAVO"))
+        await workspace.waitForProcessing()
+        for scope in [FilenameAnalysis.perFile, .batch] {
+            let destination = folder.appending(path: scope.rawValue)
+            var profile = workspace.selectedProfile
+            profile.options.export = ExportSettings(exportMode: .separateSheets, filenameAnalysis: scope, filenameTemplate: "Archive/{name}/Letter")
+            workspace.updateProfile(profile)
+            let queued = await workspace.saveExport(destinationOverride: destination)
+            let task = try XCTUnwrap(queued)
+            XCTAssertEqual(workspace.lastOutputs, ["Letter.pdf", "Letter-2.pdf"].map { destination.appending(path: $0) })
+            let result = await task.value
+            let expected = scope == .perFile ? ["ALPHA/Letter.pdf", "BRAVO/Letter.pdf"] : ["ALPHA-BRAVO/Letter.pdf", "ALPHA-BRAVO/Letter-2.pdf"]
+            XCTAssertEqual(result.outputURLs, expected.map { destination.appending(path: "Archive/" + $0) })
+            XCTAssertEqual(workspace.lastOutputs, result.outputURLs)
+            XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination.path), ["Archive"])
+            for url in result.outputURLs { XCTAssertEqual(PDFDocument(url: url)?.pageCount, 1) }
+        }
+    }
+
     private func textFrame(index: Int, text: String, side: PageSide = .front) throws -> PageFrame {
         let width = 1240, height = 1754
         let context = try XCTUnwrap(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))

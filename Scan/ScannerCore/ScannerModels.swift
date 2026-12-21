@@ -45,7 +45,19 @@ nonisolated struct ScannerIdentity: Identifiable, Hashable, Sendable, Codable {
 nonisolated enum ScanSource: String, CaseIterable, Identifiable, Sendable, Codable { case adfFront = "ADF Front"; case adfBack = "ADF Back"; case adfDuplex = "ADF Duplex"; case flatbed = "Flatbed"; var id: String { rawValue } }
 /// `automatic` scans in color and keeps color only on the pages that have some.
 nonisolated enum ScanColorMode: String, CaseIterable, Identifiable, Sendable, Codable { case automatic = "Automatic"; case color = "Color"; case gray = "Gray"; case lineart = "Lineart"; var id: String { rawValue } }
-nonisolated enum ScanOutputFormat: String, CaseIterable, Identifiable, Sendable, Codable { case pdf = "PDF"; case searchablePDF = "Searchable PDF"; case jpeg = "JPEG"; case png = "PNG"; case tiff = "TIFF"; var id: String { rawValue } }
+nonisolated enum ScanOutputFormat: String, CaseIterable, Identifiable, Sendable, Codable {
+    case pdf = "PDF", searchablePDF = "Searchable PDF", jpeg = "JPEG", png = "PNG", tiff = "TIFF"
+    var id: String { rawValue }
+
+    var fileExtension: String {
+        switch self {
+        case .pdf, .searchablePDF: "pdf"
+        case .jpeg: "jpg"
+        case .png: "png"
+        case .tiff: "tiff"
+        }
+    }
+}
 nonisolated enum ScanExportMode: String, CaseIterable, Identifiable, Sendable, Codable { case combinedPDF = "One combined PDF"; case separateSheets = "One file per sheet"; case separateFiles = "Separate per-page files"; var id: String { rawValue } }
 
 nonisolated enum ScanFileSizePreset: String, CaseIterable, Identifiable, Sendable, Codable {
@@ -173,6 +185,19 @@ nonisolated struct ExportSettings: Hashable, Sendable, Codable {
 
     /// `{name}` is proposed from the document's text by the on-device model.
     var filenameTemplate = ExportSettings.defaultFilenameTemplate
+    var filenameComponents: [String] {
+        filenameTemplate.components(separatedBy: "/").filter { !$0.isEmpty }
+    }
+
+    /// Avoid creating provisional folders from incomplete document metadata.
+    var quickSaveTemplate: String {
+        let parts = filenameComponents
+        guard parts.count > 1, let filename = parts.last else { return filenameTemplate }
+        var folders = self
+        folders.filenameTemplate = parts.dropLast().joined(separator: "/")
+        return folders.usesDocumentContent ? filename : filenameTemplate
+    }
+
     static let defaultFilenameTemplate = "{date}-{time}-{name}"
     static let previousDefaultFilenameTemplate = "Scan-{date}-{page}"
     /// Languages Vision reads a Searchable PDF in: the Mac's language when
