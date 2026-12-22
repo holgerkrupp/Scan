@@ -188,14 +188,17 @@ struct RawPage: Identifiable, Sendable {
     let width: Int
     let height: Int
     let resolutionDPI: Int
+    let isLineart: Bool
     let fileURL: URL
 
     nonisolated init(frame: PageFrame, fileURL: URL) {
-        id = frame.id; pageIndex = frame.pageIndex; side = frame.side; pixelFormat = frame.pixelFormat; width = frame.width; height = frame.height; resolutionDPI = frame.resolutionDPI; self.fileURL = fileURL
+        id = frame.id; pageIndex = frame.pageIndex; side = frame.side; pixelFormat = frame.pixelFormat; width = frame.width; height = frame.height; resolutionDPI = frame.resolutionDPI; isLineart = frame.isLineart; self.fileURL = fileURL
     }
 
     nonisolated func frame() throws -> PageFrame {
-        PageFrame(id: id, pageIndex: pageIndex, side: side, pixelFormat: pixelFormat, width: width, height: height, resolutionDPI: resolutionDPI, data: try Data(contentsOf: fileURL, options: .mappedIfSafe))
+        var frame = PageFrame(id: id, pageIndex: pageIndex, side: side, pixelFormat: pixelFormat, width: width, height: height, resolutionDPI: resolutionDPI, data: try Data(contentsOf: fileURL, options: .mappedIfSafe))
+        frame.isLineart = isLineart
+        return frame
     }
 }
 
@@ -275,7 +278,10 @@ struct ScanInterruption: Equatable, Sendable {
 extension PageFrame {
     /// The same page placed after `offset` pages already in the document.
     nonisolated func renumbered(by offset: Int) -> PageFrame {
-        offset == 0 ? self : PageFrame(id: id, pageIndex: pageIndex + offset, side: side, pixelFormat: pixelFormat, width: width, height: height, resolutionDPI: resolutionDPI, data: data)
+        guard offset != 0 else { return self }
+        var frame = PageFrame(id: id, pageIndex: pageIndex + offset, side: side, pixelFormat: pixelFormat, width: width, height: height, resolutionDPI: resolutionDPI, data: data)
+        frame.isLineart = isLineart
+        return frame
     }
 }
 
@@ -783,9 +789,12 @@ final class ScannerWorkspaceViewModel {
             capabilities = device.capabilities
             reconcileProfile(using: device.capabilities)
             if let transport { log("Opened USB pipes: \(await transport.endpointSummary).") }
-            let stream = try await device.startScan(options: selectedProfile.options.forScanner)
+            let scanOptions = selectedProfile.options.forScanner
+            let stream = try await device.startScan(options: scanOptions)
             for try await frame in stream {
-                try await ingest(frame.renumbered(by: pageOffset))
+                var page = frame.renumbered(by: pageOffset)
+                page.isLineart = scanOptions.acquisition.colorMode == .lineart
+                try await ingest(page)
                 status = .scanning(progress: nil, pagesScanned: rawPages.count)
             }
             status = .idle; log("Received \(rawPages.count) page\(rawPages.count == 1 ? "" : "s").")
@@ -1177,7 +1186,9 @@ final class ScannerWorkspaceViewModel {
               let rotated = ScanImageProcessor.rotate(image, degrees: 90) else {
             throw ScannerError.outputFailed("Could not rotate page \(stored.pageIndex).")
         }
-        return PageFrame(id: stored.id, pageIndex: stored.pageIndex, side: stored.side, pixelFormat: .jpeg, width: rotated.width, height: rotated.height, resolutionDPI: stored.resolutionDPI, data: try ScanImageProcessor.encodeJPEG(rotated, quality: 1.0))
+        var frame = PageFrame(id: stored.id, pageIndex: stored.pageIndex, side: stored.side, pixelFormat: .jpeg, width: rotated.width, height: rotated.height, resolutionDPI: stored.resolutionDPI, data: try ScanImageProcessor.encodeJPEG(rotated, quality: 1.0))
+        frame.isLineart = stored.isLineart
+        return frame
     }
 
     /// Edit > Auto-Align Page: straightens the selected page and crops its

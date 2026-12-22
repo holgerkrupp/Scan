@@ -57,6 +57,9 @@ final class ScanCoreTests: XCTestCase {
         options.acquisition.colorMode = .automatic; options.applyPreset(.highQuality)
         XCTAssertEqual(options.acquisition.colorMode, .automatic, "a preset must not switch automatic color off")
         XCTAssertEqual(options.export.outputDPI, 300)
+        options.acquisition.colorMode = .lineart; options.applyPreset(.small)
+        XCTAssertEqual(options.acquisition.colorMode, .lineart, "a preset must not turn Lineart into gray")
+        XCTAssertEqual(options.export.outputDPI, 150)
     }
 
     /// The Fujitsu drivers list color, gray and lineart but not Automatic,
@@ -268,6 +271,44 @@ final class ScanCoreTests: XCTestCase {
         let settings = try JSONDecoder().decode(ImageProcessingSettings.self, from: json)
         XCTAssertTrue(settings.removeBlankPages)
         XCTAssertEqual(settings.paperCleanup, 0)
+    }
+
+    func testLineartPagesAreStoredAsOneBitImagesInPDFs() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("ScanTests-\(UUID().uuidString)"); defer { try? FileManager.default.removeItem(at: folder) }
+        var lineart = try makeFrame(pageIndex: 1, blank: false); lineart.isLineart = true
+        let gray = try makeFrame(pageIndex: 2, blank: false)
+        // 100 dpi rescales the page, so the 1-bit copy has softened edges and a width that is not a whole number of bytes.
+        let options = ScanOptions(export: ExportSettings(outputFormat: .pdf, sizePreset: .custom, outputDPI: 100, exportMode: .combinedPDF, filenameTemplate: "Fixed"))
+        let result = try await ScanOutputWriter(nameSuggester: nil).write(frames: [lineart, gray], options: options, destinationFolder: folder)
+        let document = try XCTUnwrap(CGPDFDocument(result.outputURLs[0] as CFURL))
+        XCTAssertEqual(try imageBitsPerComponent(XCTUnwrap(document.page(at: 1))), 1)
+        XCTAssertEqual(try imageBitsPerComponent(XCTUnwrap(document.page(at: 2))), 8, "other pages keep their tones")
+    }
+
+    func testBilevelKeepsBlackAndWhiteTheRightWayRound() throws {
+        let context = try XCTUnwrap(CGContext(data: nil, width: 13, height: 4, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue))
+        context.setFillColor(gray: 0.9, alpha: 1); context.fill(CGRect(x: 0, y: 0, width: 13, height: 4))
+        context.setFillColor(gray: 0.1, alpha: 1); context.fill(CGRect(x: 9, y: 0, width: 4, height: 4))
+        let bilevel = try XCTUnwrap(ScanImageProcessor.bilevel(XCTUnwrap(context.makeImage())))
+        XCTAssertEqual(bilevel.bitsPerPixel, 1)
+        let bits = try XCTUnwrap(bilevel.dataProvider?.data as Data?)
+        XCTAssertEqual([UInt8](bits.prefix(2)), [0b1111_1111, 0b1000_0000])
+    }
+
+    private func imageBitsPerComponent(_ page: CGPDFPage) throws -> Int {
+        var resources: CGPDFDictionaryRef?, objects: CGPDFDictionaryRef?
+        let dictionary = try XCTUnwrap(page.dictionary)
+        XCTAssertTrue(CGPDFDictionaryGetDictionary(dictionary, "Resources", &resources))
+        XCTAssertTrue(CGPDFDictionaryGetDictionary(try XCTUnwrap(resources), "XObject", &objects))
+        var bits = 0
+        CGPDFDictionaryApplyBlock(try XCTUnwrap(objects), { _, object, info in
+            var stream: CGPDFStreamRef?, value: CGPDFInteger = 0
+            if CGPDFObjectGetValue(object, .stream, &stream), let stream, let dictionary = CGPDFStreamGetDictionary(stream), CGPDFDictionaryGetInteger(dictionary, "BitsPerComponent", &value) {
+                info?.assumingMemoryBound(to: Int.self).pointee = value
+            }
+            return true
+        }, &bits)
+        return bits
     }
 
     func testPDFPageCountBlankRemovalAndUniqueFilenames() async throws {

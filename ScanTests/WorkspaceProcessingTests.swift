@@ -170,6 +170,19 @@ final class WorkspaceProcessingTests: XCTestCase {
         return ink.indices.max { ink[$0] < ink[$1] }!
     }
 
+    func testLineartMarkSurvivesProcessingAndRotation() async throws {
+        let workspace = makeWorkspace()
+        var page = try frame(index: 1, paper: 1, textLines: 4).renumbered(by: 2)
+        page.isLineart = true
+        try await workspace.ingest(page.renumbered(by: 1))
+        await workspace.waitForProcessing()
+        XCTAssertEqual(workspace.pages.map(\.isLineart), [true])
+        workspace.selectedPageID = workspace.pages[0].id
+        await workspace.rotateSelectedPage()
+        await workspace.waitForProcessing()
+        XCTAssertEqual(workspace.pages.map(\.isLineart), [true])
+    }
+
     func testDeleteAndClearDropRawPagesToo() async throws {
         let workspace = makeWorkspace()
         try await workspace.ingest(frame(index: 1, paper: 1, textLines: 4))
