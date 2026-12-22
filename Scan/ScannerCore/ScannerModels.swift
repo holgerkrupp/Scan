@@ -234,7 +234,8 @@ nonisolated struct ScanOptions: Hashable, Sendable, Codable {
     var autoRotate: Bool { get { processing.autoRotate } set { processing.autoRotate = newValue } }
     /// What the scanner itself is asked for: `automatic` is decided per page after a color scan.
     var forScanner: ScanOptions { var options = self; if options.acquisition.colorMode == .automatic { options.acquisition.colorMode = .color }; return options }
-    mutating func applyPreset(_ preset: ScanFileSizePreset) { export.sizePreset = preset; guard preset != .custom else { return }; let mapping = preset.documentedMapping; export.outputDPI = mapping.outputDPI; export.jpegQuality = mapping.quality; if acquisition.colorMode != .automatic { acquisition.colorMode = mapping.colorMode } }
+    /// Automatic and Lineart are deliberate choices a preset keeps.
+    mutating func applyPreset(_ preset: ScanFileSizePreset) { export.sizePreset = preset; guard preset != .custom else { return }; let mapping = preset.documentedMapping; export.outputDPI = mapping.outputDPI; export.jpegQuality = mapping.quality; if acquisition.colorMode != .automatic, acquisition.colorMode != .lineart { acquisition.colorMode = mapping.colorMode } }
 }
 
 nonisolated struct ScanProfile: Identifiable, Hashable, Sendable, Codable {
@@ -307,8 +308,9 @@ nonisolated struct ScannerCapabilities: Equatable, Sendable, Codable {
 
 nonisolated enum PageSide: String, Sendable, Codable { case front, back, unknown }
 nonisolated enum PagePixelFormat: String, Sendable, Codable { case jpeg, png, tiff, rgb8, gray8, unknown }
-nonisolated struct PageFrame: Identifiable, Sendable, Codable { let id: UUID; let pageIndex: Int; let side: PageSide; let pixelFormat: PagePixelFormat; let width: Int; let height: Int; let resolutionDPI: Int; let data: Data; init(id: UUID = UUID(), pageIndex: Int, side: PageSide, pixelFormat: PagePixelFormat, width: Int, height: Int, resolutionDPI: Int, data: Data) { self.id = id; self.pageIndex = pageIndex; self.side = side; self.pixelFormat = pixelFormat; self.width = width; self.height = height; self.resolutionDPI = resolutionDPI; self.data = data } }
-nonisolated struct StoredPage: Identifiable, Sendable { let id: UUID; let pageIndex: Int; let side: PageSide; let pixelFormat: PagePixelFormat; let width: Int; let height: Int; let resolutionDPI: Int; var fileURL: URL; nonisolated init(frame: PageFrame, fileURL: URL) { id = frame.id; pageIndex = frame.pageIndex; side = frame.side; pixelFormat = frame.pixelFormat; width = frame.width; height = frame.height; resolutionDPI = frame.resolutionDPI; self.fileURL = fileURL } }
+/// `isLineart` marks a page scanned in Lineart mode: PDFs store it as a 1-bit image.
+nonisolated struct PageFrame: Identifiable, Sendable, Codable { var isLineart = false; let id: UUID; let pageIndex: Int; let side: PageSide; let pixelFormat: PagePixelFormat; let width: Int; let height: Int; let resolutionDPI: Int; let data: Data; init(id: UUID = UUID(), pageIndex: Int, side: PageSide, pixelFormat: PagePixelFormat, width: Int, height: Int, resolutionDPI: Int, data: Data) { self.id = id; self.pageIndex = pageIndex; self.side = side; self.pixelFormat = pixelFormat; self.width = width; self.height = height; self.resolutionDPI = resolutionDPI; self.data = data } }
+nonisolated struct StoredPage: Identifiable, Sendable { let isLineart: Bool; let id: UUID; let pageIndex: Int; let side: PageSide; let pixelFormat: PagePixelFormat; let width: Int; let height: Int; let resolutionDPI: Int; var fileURL: URL; nonisolated init(frame: PageFrame, fileURL: URL) { isLineart = frame.isLineart; id = frame.id; pageIndex = frame.pageIndex; side = frame.side; pixelFormat = frame.pixelFormat; width = frame.width; height = frame.height; resolutionDPI = frame.resolutionDPI; self.fileURL = fileURL } }
 
 nonisolated enum ScannerStatus: Equatable, Sendable {
     case disconnected, idle, scanning(progress: Double?, pagesScanned: Int), error(String)

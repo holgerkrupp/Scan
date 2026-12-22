@@ -39,7 +39,9 @@ nonisolated enum ScanImageProcessor {
         var scaled = dpi == frame.resolutionDPI && metadataCorrection == 1 ? rendered : resize(rendered, scale: requestedScale * metadataCorrection) ?? rendered
         if automaticColor, !hasColor(scaled) { scaled = grayscale(scaled) ?? scaled }
         let data = try encodeJPEG(scaled, quality: 1.0)
-        return PageFrame(id: frame.id, pageIndex: frame.pageIndex, side: frame.side, pixelFormat: .jpeg, width: scaled.width, height: scaled.height, resolutionDPI: dpi, data: data)
+        var processed = PageFrame(id: frame.id, pageIndex: frame.pageIndex, side: frame.side, pixelFormat: .jpeg, width: scaled.width, height: scaled.height, resolutionDPI: dpi, data: data)
+        processed.isLineart = frame.isLineart
+        return processed
     }
 
     /// Standard sheet sizes in millimetres, portrait: ISO A3 to A6, US Letter and Legal.
@@ -103,6 +105,26 @@ nonisolated enum ScanImageProcessor {
         guard let context = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return nil }
         context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
         return context.makeImage()
+    }
+
+    /// A 1-bit copy for Lineart pages. The processed page is a gray JPEG whose
+    /// edges were softened by straightening and scaling, so it is thresholded
+    /// again. PDFs compress such an image losslessly to a fraction of a JPEG.
+    static func bilevel(_ image: CGImage, threshold: UInt8 = 128) -> CGImage? {
+        guard let gray = grayscale(image), let source = gray.dataProvider?.data as Data? else { return nil }
+        let width = gray.width, height = gray.height, sourceRow = gray.bytesPerRow, rowBytes = (width + 7) / 8
+        var bits = Data(count: rowBytes * height)
+        source.withUnsafeBytes { pixels in
+            bits.withUnsafeMutableBytes { output in
+                for y in 0..<height {
+                    for x in 0..<width where pixels[y * sourceRow + x] >= threshold {
+                        output[y * rowBytes + x / 8] |= 0x80 >> UInt8(x % 8)
+                    }
+                }
+            }
+        }
+        guard let provider = CGDataProvider(data: bits as CFData) else { return nil }
+        return CGImage(width: width, height: height, bitsPerComponent: 1, bitsPerPixel: 1, bytesPerRow: rowBytes, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: [], provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
     }
 
     /// A page is blank when almost none of it is ink. Ink is judged relative

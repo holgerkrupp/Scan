@@ -63,7 +63,7 @@ final class ScanOutputWriter {
                 for (index, page) in pages.enumerated() {
                     onProgress?(.writingPage(page: index + 1, of: pages.count, recognizingText: searchable))
                     if let frame = try process(page, options: options) {
-                        let image = try decode(frame, quality: options.export.jpegQuality)
+                        let image = try decode(frame, quality: frame.isLineart ? 1 : options.export.jpegQuality)
                         let lines = searchable ? try await recognizeText(in: image, languages: options.export.ocrLanguages) : []
                         writePDFPage(frame: frame, image: image, lines: lines, context: context)
                         count += 1
@@ -169,7 +169,8 @@ final class ScanOutputWriter {
     private static func sheetSide(_ sheet: [PageFrame]) -> String? { sheet.count == 1 ? sheet[0].side.rawValue : nil }
 
     private func process(_ page: StoredPage, options: ScanOptions) throws -> PageFrame? {
-        let frame = PageFrame(id: page.id, pageIndex: page.pageIndex, side: page.side, pixelFormat: page.pixelFormat, width: page.width, height: page.height, resolutionDPI: page.resolutionDPI, data: try Data(contentsOf: page.fileURL, options: .mappedIfSafe))
+        var frame = PageFrame(id: page.id, pageIndex: page.pageIndex, side: page.side, pixelFormat: page.pixelFormat, width: page.width, height: page.height, resolutionDPI: page.resolutionDPI, data: try Data(contentsOf: page.fileURL, options: .mappedIfSafe))
+        frame.isLineart = page.isLineart
         return try ScanImageProcessor.process(frame, settings: ImageProcessingSettings(), outputDPI: options.export.outputDPI)
     }
 
@@ -230,7 +231,7 @@ final class ScanOutputWriter {
         guard let consumer = CGDataConsumer(url: url as CFURL), let context = CGContext(consumer: consumer, mediaBox: nil, nil) else { throw ScannerError.outputFailed("Could not write PDF to \(url.path).") }
         do {
             for frame in frames {
-                let image = try decode(frame, quality: options.export.jpegQuality)
+                let image = try decode(frame, quality: frame.isLineart ? 1 : options.export.jpegQuality)
                 let lines = searchable ? try await recognizeText(in: image, languages: options.export.ocrLanguages) : []
                 writePDFPage(frame: frame, image: image, lines: lines, context: context)
             }
@@ -239,6 +240,8 @@ final class ScanOutputWriter {
     }
 
     private func writePDFPage(frame: PageFrame, image: CGImage, lines: [RecognizedTextLine], context: CGContext) {
+        // Text was read from the gray image; only the picture in the file is 1-bit.
+        let image = frame.isLineart ? ScanImageProcessor.bilevel(image) ?? image : image
         let pageBounds = pageBounds(for: frame); var box = pageBounds; let boxData = Data(bytes: &box, count: MemoryLayout<CGRect>.size)
         context.beginPDFPage([kCGPDFContextMediaBox as String: boxData] as CFDictionary); context.interpolationQuality = .high; context.draw(image, in: pageBounds); drawInvisibleText(lines, in: pageBounds, context: context); context.endPDFPage()
     }
