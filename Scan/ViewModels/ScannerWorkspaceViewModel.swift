@@ -930,9 +930,9 @@ final class ScannerWorkspaceViewModel {
         let scannerID = lastScanScannerID ?? selectedIdentity?.id ?? "unknown"
         let date = Date()
         // Only these two need the document's text, which takes a while.
-        let template = options.export.filenameTemplate
-        let readsText = options.export.outputFormat == .searchablePDF || template.contains("{name}") || ScanOutputWriter.analysisTokens.contains(where: template.contains)
+        let readsText = options.export.outputFormat == .searchablePDF || options.export.usesDocumentContent
         var quick = options
+        quick.export.filenameTemplate = options.export.quickSaveTemplate
         if quick.export.outputFormat == .searchablePDF { quick.export.outputFormat = .pdf }
         exportSessions.append(session)
         isSavingPages = true
@@ -956,7 +956,7 @@ final class ScannerWorkspaceViewModel {
         let task = Task {
             await previous?.value
             defer { try? FileManager.default.removeItem(at: snapshot.folder); if let index = exportSessions.firstIndex(of: session) { exportSessions.remove(at: index) } }
-            return await finishExport(saved, pages: snapshot.pages, options: options, readsText: readsText, date: date, session: session, scannerID: scannerID)
+            return await finishExport(saved, destination: folder, pages: snapshot.pages, options: options, readsText: readsText, date: date, session: session, scannerID: scannerID)
         }
         exportQueue = Task { _ = await task.value }
         latestExport = (session, task)
@@ -972,7 +972,7 @@ final class ScannerWorkspaceViewModel {
     /// place of the saved ones, then runs ocrmypdf and opens the files. The
     /// saved files stay as they are when a step fails. Only the export of
     /// the pages still on screen updates the window.
-    private func finishExport(_ saved: ScanJobResult, pages exported: [StoredPage], options: ScanOptions, readsText: Bool, date: Date, session: Int, scannerID: String) async -> ScanJobResult {
+    private func finishExport(_ saved: ScanJobResult, destination: URL, pages exported: [StoredPage], options: ScanOptions, readsText: Bool, date: Date, session: Int, scannerID: String) async -> ScanJobResult {
         let startedAt = Date()
         var outputs = saved.outputURLs
         pageProgress = [:]
@@ -984,18 +984,17 @@ final class ScannerWorkspaceViewModel {
             }
         }
         defer { outputWriter.onProgress = nil; postScanActivity = nil }
-        if readsText, let folder = outputs.first?.deletingLastPathComponent() {
+        if readsText {
             do {
                 // A folder on the same volume, so the finished files move into place without a copy.
-                let staging = try FileManager.default.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: folder, create: true)
+                let staging = try FileManager.default.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: destination, create: true)
                 defer { try? FileManager.default.removeItem(at: staging) }
                 let finished = try await outputWriter.write(pages: exported, options: options, destinationFolder: staging, ocrLanguage: ocrSettings.language, people: ocrSettings.people, date: date)
-                guard finished.outputURLs.count == outputs.count else { throw ScannerError.outputFailed("The finished export has \(finished.outputURLs.count) files instead of \(outputs.count).") }
-                outputs = try outputWriter.replace(outputs, with: finished.outputURLs)
+                try outputWriter.replace(&outputs, with: finished.outputURLs, staging: staging, destination: destination)
                 log("Finished \(outputs.map(\.lastPathComponent).joined(separator: ", ")).")
             } catch {
                 for page in exported { pageProgress[page.id] = nil }
-                log("Could not add the text and the name; the files are saved without them: \(error.localizedDescription)")
+                log("Could not finish all saved files: \(error.localizedDescription)")
                 if session == pageSession { status = .error(error.localizedDescription) }
             }
         }

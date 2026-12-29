@@ -92,10 +92,39 @@ unrelated single-sheet documents scanned in duplex. A side whose other side
 was blank and removed makes a file of its own, and `{page}` is the sheet
 number.
 
+**Naming separate files.** In the profile's **File name** section, choose
+**Content analysis** when a scan produces separate PDFs or images.
+
+- **Per file** reads each output file independently. A duplex PDF saved
+  per sheet uses its front and back together. Saving per page gives each
+  side its own title, document date and other fields.
+- **Once per batch** reads up to the first three pages of the stack and
+  reuses the same document fields for all files. Use this for one long
+  document saved as separate pages. A template like `{name}-{page}`
+  keeps the pages in order.
+
+Fresh profiles default to **Per file**. Previously saved profiles keep
+**Once per batch**, and copies inherit their source profile's choice.
+A combined PDF always uses one analysis. Templates without content fields
+skip filename analysis. The setting does not affect searchable PDF text.
+
 **Destination.** The default saving location is set in **Settings ▸ Saving**.
 In the inspector's **Destination** section a profile can have its own folder
 instead (**Choose…**, or **Use Default** to go back). Folders are kept across
 launches as security-scoped bookmarks.
+
+**Subfolders.** Use `/` in a profile’s filename template to create folders
+under the selected destination. For example, `Archive/{sender}/{subject}`
+can produce `Archive/Stadtwerke/Water-Gas.pdf`. Choose **Per file** to sort
+a stack by sender. Scan saves a first copy in the destination while it
+reads the document to determine the folder.
+
+Leading, trailing and repeated slashes are ignored. Slashes in token values
+or date formats become hyphens. Scan skips empty folder names and uses
+`Scan` for an empty filename. If the sender is missing in the example,
+the file goes directly into `Archive`. Duplicate names are numbered within
+each folder. Existing templates with slashes follow these rules on the next
+export. Previously saved files stay where they are.
 
 **Email.** With **Attach to a new email** on, every save of that profile opens
 a message in the default mail app with the files attached. Scan does not send

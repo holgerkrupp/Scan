@@ -332,7 +332,8 @@ final class ScanCoreTests: XCTestCase {
         let saved = [try file(folder.appendingPathComponent("Letter-2.pdf"), "saved"), try file(folder.appendingPathComponent("Scan.pdf"), "saved")]
         let finished = [try file(staging.appendingPathComponent("Letter.pdf"), "finished 1"), try file(staging.appendingPathComponent("Invoice.pdf"), "finished 2")]
 
-        let result = try ScanOutputWriter().replace(saved, with: finished)
+        var result = saved
+        try ScanOutputWriter().replace(&result, with: finished, staging: staging, destination: folder)
 
         XCTAssertEqual(result.map(\.lastPathComponent), ["Letter-2.pdf", "Invoice.pdf"])
         XCTAssertEqual(try String(contentsOf: result[0], encoding: .utf8), "finished 1")
@@ -341,9 +342,59 @@ final class ScanCoreTests: XCTestCase {
         XCTAssertFalse(manager.fileExists(atPath: saved[1].path))
 
         // A second batch named like the first: its files are numbered after those already there.
-        let second = [try file(folder.appendingPathComponent("Scan-2.pdf"), "saved"), try file(folder.appendingPathComponent("Scan-3.pdf"), "saved")]
+        var second = [try file(folder.appendingPathComponent("Scan-2.pdf"), "saved"), try file(folder.appendingPathComponent("Scan-3.pdf"), "saved")]
         let renamed = [try file(staging.appendingPathComponent("Invoice.pdf"), "page 1"), try file(staging.appendingPathComponent("Invoice-2.pdf"), "page 2")]
-        XCTAssertEqual(try ScanOutputWriter().replace(second, with: renamed).map(\.lastPathComponent), ["Invoice-2.pdf", "Invoice-3.pdf"])
+        try ScanOutputWriter().replace(&second, with: renamed, staging: staging, destination: folder)
+        XCTAssertEqual(second.map(\.lastPathComponent), ["Invoice-2.pdf", "Invoice-3.pdf"])
+    }
+
+    func testNestedExportRejectsSymlinksAndNumbersWithinFolders() async throws {
+        let manager = FileManager.default
+        let root = manager.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? manager.removeItem(at: root) }
+        let destination = root.appending(path: "Scans")
+        let writer = ScanOutputWriter()
+        let frames = [try makeFrame(pageIndex: 1, blank: false)]
+        var options = ScanOptions(export: ExportSettings(filenameTemplate: "/Archive//Bills/Letter/"))
+        for filename in ["Letter.pdf", "Letter-2.pdf"] {
+            let result = try await writer.write(frames: frames, options: options, destinationFolder: destination)
+            XCTAssertEqual(result.outputURLs.first, destination.appending(path: "Archive/Bills/" + filename))
+        }
+        let missing = root.appending(path: "Missing.png")
+        try manager.createSymbolicLink(at: destination.appending(path: "Archive/Bills/001.png"), withDestinationURL: missing)
+        options.export.outputFormat = .png
+        options.export.filenameTemplate = "Archive/Bills/{page}"
+        let image = try await writer.write(frames: frames, options: options, destinationFolder: destination)
+        XCTAssertEqual(image.outputURLs, [destination.appending(path: "Archive/Bills/001-2.png")])
+        XCTAssertFalse(manager.fileExists(atPath: missing.path))
+
+        try manager.createSymbolicLink(at: destination.appending(path: "Archive/Link"), withDestinationURL: root)
+        options.export.filenameTemplate = "Archive/Link/Outside/Letter"
+        do {
+            _ = try await writer.write(frames: frames, options: options, destinationFolder: destination)
+            XCTFail("Should reject a symbolic link in the folder path")
+        } catch ScannerError.outputFailed { }
+        XCTAssertFalse(manager.fileExists(atPath: root.appending(path: "Outside").path))
+    }
+
+    func testPartialReplacementKeepsCorrectURLsAndScopesNumberingToEachFolder() throws {
+        let manager = FileManager.default
+        let root = manager.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? manager.removeItem(at: root) }
+        let staging = root.appending(path: "Staging")
+        func file(_ path: String) throws -> URL {
+            let url = root.appending(path: path)
+            try manager.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(path.utf8).write(to: url)
+            return url
+        }
+        var outputs = try ["Scan.pdf", "Scan-2.pdf", "Scan-3.pdf"].map(file)
+        let finished = try ["Staging/A/Bill.pdf", "Staging/B/Bill-2.pdf", "Staging/C/Letter.pdf"].map(file)
+        _ = try file("C")
+        XCTAssertThrowsError(try ScanOutputWriter().replace(&outputs, with: finished, staging: staging, destination: root))
+        XCTAssertEqual(outputs, ["A/Bill.pdf", "B/Bill-2.pdf", "Scan-3.pdf"].map { root.appending(path: $0) })
+        XCTAssertEqual(try outputs.map { try String(contentsOf: $0, encoding: .utf8) },
+                       ["Staging/A/Bill.pdf", "Staging/B/Bill-2.pdf", "Scan-3.pdf"])
     }
 
     func testPagesAreGroupedBySheet() {

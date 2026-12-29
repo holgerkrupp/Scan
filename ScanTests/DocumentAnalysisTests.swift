@@ -99,6 +99,28 @@ import XCTest
         ScanOutputWriter.renderName(ExportSettings(filenameTemplate: template, dateFormat: dateFormat, timeFormat: timeFormat), date: exportDate, naming: naming, page: nil, side: nil)
     }
 
+    func testTemplateFoldersAreSeparatedBeforeRenderingTokens() {
+        let doc = DocumentNaming(name: "Water/Gas", metadata: DocumentMetadata(sender: "A/B", subject: "Bill/12"))
+        XCTAssertEqual(name("/{name}", doc), "Water-Gas")
+        XCTAssertEqual(name("{name}/", doc), "Water-Gas")
+        XCTAssertEqual(name("///{sender}//{subject}///", doc), "A-B/Bill-12")
+        XCTAssertEqual(name("Archive/{date}/{name}", doc, dateFormat: "dd/MM/yyyy"), "Archive/09-11-2026/Water-Gas")
+        XCTAssertEqual(name(".././Archive/ .. /{name}", doc), "Archive/Water-Gas")
+        XCTAssertEqual(name("Archive/{sender}/  /{name}"), "Archive/Scan")
+        XCTAssertEqual(name("{sender}/{subject}", DocumentNaming(metadata: DocumentMetadata(sender: "A"))), "A/Scan")
+        XCTAssertEqual(name("///"), "Scan")
+        var settings = ExportSettings(filenameTemplate: "Büro/{sender}/{subject}", filenameStyle: .lowercaseHyphens)
+        XCTAssertEqual(FilenameRecipe.example(for: settings), "buero/stadtwerke/muellgebuehren")
+        settings.filenameTemplate = "A／B/{name}"
+        XCTAssertEqual(FilenameRecipe.example(for: settings), "a-b/stadtwerke-rechnung-muellgebuehren")
+    }
+
+    func testQuickSaveUsesOnlyKnownFolderPaths() {
+        XCTAssertEqual(ExportSettings(filenameTemplate: "Archive/{date}/{name}").quickSaveTemplate, "Archive/{date}/{name}")
+        XCTAssertEqual(ExportSettings(filenameTemplate: "Archive/{docdate}//{name}/").quickSaveTemplate, "{name}")
+        XCTAssertEqual(ExportSettings(filenameTemplate: "{sender}/{page}").quickSaveTemplate, "{page}")
+    }
+
     func testEmptyTokensLeaveNoDoubledSeparators() {
         let naming = DocumentNaming(name: nil, metadata: DocumentMetadata(date: "2026-03-12", sender: "Stadtwerke", type: "Rechnung", subject: "", person: ""))
         XCTAssertEqual(name("{docdate} {sender} {type} {subject} {person}", naming), "2026-03-12 Stadtwerke Rechnung")
@@ -153,6 +175,18 @@ import XCTest
         export.filenameStyle = .asWritten
         export.dateFormat = "dd.MM.yyyy"
         XCTAssertEqual(FilenameRecipe.example(for: export), "26.04.2026-Rechnung Stadtwerke Müllgebühren")
+    }
+
+    func testFilenameAnalysisDefaultsAndPersistence() throws {
+        let legacy = try JSONDecoder().decode(ExportSettings.self, from: Data(#"{"filenameTemplate":"{sender}"}"#.utf8))
+        XCTAssertEqual(legacy.filenameAnalysis, .batch)
+        XCTAssertTrue(legacy.usesDocumentContent)
+        XCTAssertEqual(ExportSettings().filenameAnalysis, .perFile)
+        for scope in [FilenameAnalysis.perFile, .batch] {
+            let profile = ScanProfile(name: "Test", options: ScanOptions(export: ExportSettings(filenameAnalysis: scope)))
+            let saved = try JSONEncoder().encode(profile)
+            XCTAssertEqual(try JSONDecoder().decode(ScanProfile.self, from: saved), profile)
+        }
     }
 
     func testProfilesSavedWithoutDateFormatsStillLoad() throws {

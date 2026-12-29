@@ -4767,6 +4767,70 @@
         }
       }
     },
+    "A file or symbolic link blocks the scan folder at %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يوجد ملف أو رابط رمزي يمنع إنشاء مجلد المسح الضوئي في %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Datei oder ein symbolischer Link blockiert den Scanordner unter %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un archivo o enlace simbólico bloquea la carpeta de escaneos en %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un fichier ou un lien symbolique bloque le dossier de numérisation à l’emplacement %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un file o un link simbolico blocca la cartella delle scansioni in %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ にファイルまたはシンボリックリンクがあるため、スキャン用フォルダを作成できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 파일 또는 심볼릭 링크가 있어 스캔 폴더를 만들 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een bestand of symbolische koppeling blokkeert de scanmap op %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um arquivo ou link simbólico bloqueia a pasta de digitalização em %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ konumundaki bir dosya veya sembolik bağlantı tarama klasörünü engelliyor."
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "ar" : {
@@ -20349,6 +20413,70 @@
         }
       }
     },
+    "The saved scan is no longer available at %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يعد المستند الممسوح ضوئيًا متاحًا في %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der gespeicherte Scan ist unter %@ nicht mehr verfügbar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El escaneo guardado ya no está disponible en %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le scan enregistré n’est plus disponible à l’emplacement %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La scansione salvata non è più disponibile in %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存したスキャンは %@ で利用できなくなりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장된 스캔을 더 이상 %@에서 사용할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De bewaarde scan is niet meer beschikbaar op %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A digitalização salva não está mais disponível em %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedilen tarama artık %@ konumunda kullanılamıyor."
+          }
+        }
+      }
+    },
     "The scan was cancelled." : {
       "localizations" : {
         "ar" : {
@@ -22522,6 +22650,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adsız profil"
+          }
+        }
+      }
+    },
+    "Use / to create subfolders. For example, {sender}/{name} saves each scan in the sender’s folder." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدم / لإنشاء مجلدات فرعية. مثلاً، يحفظ ⁦{sender}/{name}⁩ كل مستند ممسوح ضوئيًا في مجلد المرسل."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit / legst du Unterordner an. Zum Beispiel speichert {sender}/{name} jeden Scan im Ordner des Absenders."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa / para crear subcarpetas. Por ejemplo, {sender}/{name} guarda cada escaneo en la carpeta del remitente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez / pour créer des sous-dossiers. Par exemple, {sender}/{name} enregistre chaque scan dans le dossier de l’expéditeur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa / per creare sottocartelle. Ad esempio, {sender}/{name} salva ogni scansione nella cartella del mittente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "/ でサブフォルダを作成できます。例えば、{sender}/{name} を指定すると、各スキャンが差出人のフォルダに保存されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "/로 하위 폴더를 만드세요. 예를 들어 {sender}/{name}을 사용하면 각 스캔이 발신자 폴더에 저장됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruik / om submappen aan te maken. Met {sender}/{name} bewaar je bijvoorbeeld elke scan in de map van de afzender."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use / para criar subpastas. Por exemplo, {sender}/{name} salva cada digitalização na pasta do remetente."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt klasör oluşturmak için / kullanın. Örneğin {sender}/{name}, her taramayı gönderenin klasörüne kaydeder."
           }
         }
       }

@@ -28,12 +28,21 @@ struct FilenameBuilderSection: View {
                 Text("No title").tag(Optional(FilenameRecipe.TitlePart.noTitle))
                 if recipe == nil { Text("Custom").tag(nil as FilenameRecipe.TitlePart?) }
             }
+            if !export.combinesPages {
+                Picker("Content analysis", selection: $export.filenameAnalysis) {
+                    Text("Per file").tag(FilenameAnalysis.perFile)
+                    Text("Once per batch").tag(FilenameAnalysis.batch)
+                }
+                .disabled(!export.usesDocumentContent)
+            }
             Picker("Name style", selection: $export.filenameStyle) {
                 Text("As written").tag(FilenameStyle.asWritten)
                 Text(verbatim: "lowercase-with-hyphens").tag(FilenameStyle.lowercaseHyphens)
             }
             LabeledContent("Example") {
-                Text(verbatim: FilenameRecipe.example(for: export) + ".pdf").textSelection(.enabled)
+                Text(verbatim: FilenameRecipe.example(for: export) + "." + export.outputFormat.fileExtension)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
             }
             if let reason = FoundationModelNameSuggester.unavailableReason, recipe?.title != .noTitle {
                 Text("\(reason) The title stays empty or becomes \"\(DocumentName.fallback)\"; the date of the document still works.").font(.caption).foregroundStyle(.orange)
@@ -42,6 +51,7 @@ struct FilenameBuilderSection: View {
             }
             DisclosureGroup("Template") {
                 TextField("Filename template", text: $export.filenameTemplate)
+                Text("Use / to create subfolders. For example, {sender}/{name} saves each scan in the sender’s folder.").font(.caption).foregroundStyle(.secondary)
                 Text("Tokens: {date}, {time}, {name}, {docdate}, {sender}, {type}, {subject}, {person}, {page}, {side}").font(.caption).foregroundStyle(.secondary)
                 TextField("Date format", text: $export.dateFormat, prompt: Text(verbatim: ExportSettings.defaultDateFormat))
                 TextField("Time format", text: $export.timeFormat, prompt: Text(verbatim: ExportSettings.defaultTimeFormat))

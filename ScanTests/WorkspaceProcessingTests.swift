@@ -12,9 +12,9 @@ final class WorkspaceProcessingTests: XCTestCase {
         func discover() async -> [ScannerIdentity] { [] }
     }
 
-    private func makeWorkspace() -> ScannerWorkspaceViewModel {
+    private func makeWorkspace(writer: ScanOutputWriter? = nil) -> ScannerWorkspaceViewModel {
         let defaults = UserDefaults(suiteName: "WorkspaceProcessingTests-\(UUID().uuidString)")!
-        let workspace = ScannerWorkspaceViewModel(discovery: NoDiscovery(), registry: ScannerDriverRegistry(drivers: []), outputWriter: ScanOutputWriter(), profileStore: ScanProfileStore(defaults: defaults))
+        let workspace = ScannerWorkspaceViewModel(discovery: NoDiscovery(), registry: ScannerDriverRegistry(drivers: []), outputWriter: writer ?? ScanOutputWriter(), profileStore: ScanProfileStore(defaults: defaults))
         var profile = workspace.selectedProfile
         profile.options.processing = ImageProcessingSettings(removeBlankPages: true, whitenPaper: true)
         workspace.updateProfile(profile)
@@ -250,7 +250,94 @@ final class WorkspaceProcessingTests: XCTestCase {
         XCTAssertTrue(workspace.lastOutputs.isEmpty, "a cleared window is not filled again")
     }
 
-    private func textFrame(index: Int, text: String) throws -> PageFrame {
+    /// Keep Vision in the test, but make naming independent of Apple Intelligence.
+    private struct TestNamer: DocumentNameSuggesting, DocumentModel {
+        func suggestName(forText text: String) async -> String? {
+            let words = ["ALPHA", "BRAVO", "CHARLIE", "DELTA"].filter { text.uppercased().contains($0) }
+            return words.isEmpty ? nil : words.joined(separator: "-")
+        }
+
+        nonisolated func reply(toPrompt prompt: String) async -> DocumentModelReply? { nil }
+    }
+
+    func testSheetAndPageNamingUseOnlyTheFilesContentOrShareOneAnalysis() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let frames = try ["ALPHA", "BRAVO", "CHARLIE", "DELTA"].enumerated().map { index, text in
+            try textFrame(index: index + 1, text: text, side: index.isMultiple(of: 2) ? .front : .back)
+        }
+        let writer = ScanOutputWriter(nameSuggester: TestNamer(), documentModel: TestNamer())
+        var analyses = 0
+        writer.onProgress = { if $0 == .proposingName { analyses += 1 } }
+        var options = ScanOptions(export: ExportSettings(exportMode: .separateSheets, filenameTemplate: "{name}-{person}"))
+        let people = "A = ALPHA\nB = BRAVO\nC = CHARLIE\nD = DELTA"
+        let sheets = try await writer.write(frames: frames, options: options, destinationFolder: folder, people: people)
+        XCTAssertEqual(sheets.outputURLs.map(\.lastPathComponent), ["ALPHA-BRAVO-A.pdf", "CHARLIE-DELTA-C.pdf"])
+        XCTAssertEqual(analyses, 2)
+
+        options.export.exportMode = .separateFiles
+        let pages = try await writer.write(frames: frames, options: options, destinationFolder: folder, people: people)
+        XCTAssertEqual(pages.outputURLs.map(\.lastPathComponent), ["ALPHA-A.pdf", "BRAVO-B.pdf", "CHARLIE-C.pdf", "DELTA-D.pdf"])
+        XCTAssertEqual(analyses, 6)
+
+        options.export.filenameAnalysis = .batch
+        options.export.filenameTemplate = "{name}-{page}-{side}"
+        let batch = try await writer.write(frames: frames, options: options, destinationFolder: folder)
+        XCTAssertEqual(batch.outputURLs.map(\.lastPathComponent), ["001-front", "002-back", "003-front", "004-back"].map { "ALPHA-BRAVO-CHARLIE-\($0).pdf" })
+        XCTAssertEqual(analyses, 7)
+    }
+
+    func testBackgroundExportReplacesTemporaryNamesAccordingToProfile() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let workspace = makeWorkspace(writer: ScanOutputWriter(nameSuggester: TestNamer()))
+        try await workspace.ingest(textFrame(index: 1, text: "ALPHA"))
+        try await workspace.ingest(textFrame(index: 2, text: "BRAVO"))
+        await workspace.waitForProcessing()
+        for scope in [FilenameAnalysis.perFile, .batch] {
+            let destination = folder.appending(path: scope.rawValue)
+            var profile = workspace.selectedProfile
+            profile.options.export = ExportSettings(outputFormat: .searchablePDF, exportMode: .separateSheets, filenameAnalysis: scope, filenameTemplate: "{name}")
+            workspace.updateProfile(profile)
+            let queued = await workspace.saveExport(destinationOverride: destination)
+            let task = try XCTUnwrap(queued)
+            XCTAssertEqual(workspace.lastOutputs.map(\.lastPathComponent), ["Scan.pdf", "Scan-2.pdf"])
+            let result = await task.value
+            let expected = scope == .perFile ? ["ALPHA.pdf", "BRAVO.pdf"] : ["ALPHA-BRAVO.pdf", "ALPHA-BRAVO-2.pdf"]
+            XCTAssertEqual(result.outputURLs.map(\.lastPathComponent), expected)
+            XCTAssertEqual(workspace.lastOutputs, result.outputURLs)
+            XCTAssertEqual(Set(try FileManager.default.contentsOfDirectory(atPath: destination.path)), Set(expected))
+            for (url, word) in zip(result.outputURLs, ["ALPHA", "BRAVO"]) {
+                XCTAssertTrue(PDFDocument(url: url)?.string?.contains(word) == true)
+            }
+        }
+    }
+
+    func testBackgroundExportFilesIntoDocumentFolders() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let workspace = makeWorkspace(writer: ScanOutputWriter(nameSuggester: TestNamer()))
+        try await workspace.ingest(textFrame(index: 1, text: "ALPHA"))
+        try await workspace.ingest(textFrame(index: 2, text: "BRAVO"))
+        await workspace.waitForProcessing()
+        for scope in [FilenameAnalysis.perFile, .batch] {
+            let destination = folder.appending(path: scope.rawValue)
+            var profile = workspace.selectedProfile
+            profile.options.export = ExportSettings(exportMode: .separateSheets, filenameAnalysis: scope, filenameTemplate: "Archive/{name}/Letter")
+            workspace.updateProfile(profile)
+            let queued = await workspace.saveExport(destinationOverride: destination)
+            let task = try XCTUnwrap(queued)
+            XCTAssertEqual(workspace.lastOutputs, ["Letter.pdf", "Letter-2.pdf"].map { destination.appending(path: $0) })
+            let result = await task.value
+            let expected = scope == .perFile ? ["ALPHA/Letter.pdf", "BRAVO/Letter.pdf"] : ["ALPHA-BRAVO/Letter.pdf", "ALPHA-BRAVO/Letter-2.pdf"]
+            XCTAssertEqual(result.outputURLs, expected.map { destination.appending(path: "Archive/" + $0) })
+            XCTAssertEqual(workspace.lastOutputs, result.outputURLs)
+            XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination.path), ["Archive"])
+            for url in result.outputURLs { XCTAssertEqual(PDFDocument(url: url)?.pageCount, 1) }
+        }
+    }
+
+    private func textFrame(index: Int, text: String, side: PageSide = .front) throws -> PageFrame {
         let width = 1240, height = 1754
         let context = try XCTUnwrap(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
         context.setFillColor(CGColor(gray: 1, alpha: 1)); context.fill(CGRect(x: 0, y: 0, width: width, height: height))
@@ -259,6 +346,6 @@ final class WorkspaceProcessingTests: XCTestCase {
         context.textPosition = CGPoint(x: 120, y: height - 300)
         CTLineDraw(line, context)
         let data = try ScanImageProcessor.encodeJPEG(try XCTUnwrap(context.makeImage()), quality: 0.95)
-        return PageFrame(pageIndex: index, side: .front, pixelFormat: .jpeg, width: width, height: height, resolutionDPI: 300, data: data)
+        return PageFrame(pageIndex: index, side: side, pixelFormat: .jpeg, width: width, height: height, resolutionDPI: 300, data: data)
     }
 }
