@@ -930,8 +930,7 @@ final class ScannerWorkspaceViewModel {
         let scannerID = lastScanScannerID ?? selectedIdentity?.id ?? "unknown"
         let date = Date()
         // Only these two need the document's text, which takes a while.
-        let template = options.export.filenameTemplate
-        let readsText = options.export.outputFormat == .searchablePDF || template.contains("{name}") || ScanOutputWriter.analysisTokens.contains(where: template.contains)
+        let readsText = options.export.outputFormat == .searchablePDF || options.export.usesDocumentContent
         var quick = options
         if quick.export.outputFormat == .searchablePDF { quick.export.outputFormat = .pdf }
         exportSessions.append(session)

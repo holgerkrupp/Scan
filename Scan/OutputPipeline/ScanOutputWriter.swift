@@ -23,8 +23,22 @@ struct DocumentNaming: Sendable {
 }
 
 final class ScanOutputWriter {
-    /// The tokens filled by `DocumentAnalysis` rather than by the name suggester.
-    static let analysisTokens = ["{docdate}", "{sender}", "{type}", "{subject}", "{person}"]
+    /// Both input paths use the same grouping and naming rules. Stored pages
+    /// are loaded on demand so the export never holds a whole feeder batch.
+    private struct ExportPage {
+        let side: PageSide
+        let load: () throws -> PageFrame?
+
+        init(side: PageSide, load: @escaping () throws -> PageFrame?) {
+            self.side = side
+            self.load = load
+        }
+
+        init(_ frame: PageFrame) {
+            self.init(side: frame.side) { frame }
+        }
+    }
+
     /// Fills the `{name}` token of the filename template; nil leaves it at the fallback.
     private let nameSuggester: DocumentNameSuggesting?
     /// Fills the sender, type and subject; the date and person need no model.
@@ -40,7 +54,7 @@ final class ScanOutputWriter {
     /// `people` is the list `{person}` is chosen from, one person per line.
     func write(frames: [PageFrame], options: ScanOptions, destinationFolder: URL, ocrLanguage: OCRLanguage = .german, people: String = "") async throws -> ScanJobResult {
         let processed = try frames.compactMap { try ScanImageProcessor.process($0, settings: options.processing, outputDPI: options.export.outputDPI) }
-        return try await writeProcessed(processed, options: options, destinationFolder: destinationFolder, ocrLanguage: ocrLanguage, people: people)
+        return try await export(processed.map(ExportPage.init), options: options, destinationFolder: destinationFolder, ocrLanguage: ocrLanguage, people: people, date: Date(), naming: nil)
     }
 
     /// File-backed pages are read one at a time, so large feeder batches do not
@@ -50,62 +64,66 @@ final class ScanOutputWriter {
     /// A given `naming` skips reading the document for its name and reports no
     /// progress: the quick save before the export in the background uses it.
     func write(pages: [StoredPage], options: ScanOptions, destinationFolder: URL, ocrLanguage: OCRLanguage = .german, people: String = "", date: Date = Date(), naming: DocumentNaming? = nil) async throws -> ScanJobResult {
+        let sources = pages.map { page in
+            ExportPage(side: page.side) { try self.process(page, options: options) }
+        }
+        return try await export(sources, options: options, destinationFolder: destinationFolder, ocrLanguage: ocrLanguage, people: people, date: date, naming: naming)
+    }
+
+    private func export(_ pages: [ExportPage], options: ScanOptions, destinationFolder: URL, ocrLanguage: OCRLanguage, people: String, date: Date, naming: DocumentNaming?) async throws -> ScanJobResult {
+        guard !pages.isEmpty else { throw ScannerError.outputFailed("No non-blank pages were received from the scanner.") }
         try FileManager.default.createDirectory(at: destinationFolder, withIntermediateDirectories: true)
         let onProgress = naming == nil ? self.onProgress : nil
-        let documentName: DocumentNaming
-        if let naming { documentName = naming } else { documentName = await documentNaming(for: options.export.filenameTemplate, language: ocrLanguage, people: people, frames: pages.map { page in { try self.process(page, options: options) } }) }
-        if (options.export.outputFormat == .pdf || options.export.outputFormat == .searchablePDF) && options.export.exportMode == .combinedPDF {
+        let settings = options.export
+        var sharedNaming = naming
+        if sharedNaming == nil && (settings.combinesPages || settings.filenameAnalysis == .batch) {
+            sharedNaming = await documentNaming(for: settings, language: ocrLanguage, people: people, pages: pages)
+        }
+        if settings.combinesPages, let documentName = sharedNaming {
             let url = uniqueURL(folder: destinationFolder, name: Self.renderName(options.export, date: date, naming: documentName, page: nil, side: nil), ext: "pdf")
-            guard let consumer = CGDataConsumer(url: url as CFURL), let context = CGContext(consumer: consumer, mediaBox: nil, nil) else { throw ScannerError.outputFailed("Could not write PDF to \(url.path).") }
-            var count = 0
-            let searchable = options.export.outputFormat == .searchablePDF
-            do {
-                for (index, page) in pages.enumerated() {
-                    onProgress?(.writingPage(page: index + 1, of: pages.count, recognizingText: searchable))
-                    if let frame = try process(page, options: options) {
-                        let image = try decode(frame, quality: frame.isLineart ? 1 : options.export.jpegQuality)
-                        let lines = searchable ? try await recognizeText(in: image, languages: options.export.ocrLanguages) : []
-                        writePDFPage(frame: frame, image: image, lines: lines, context: context)
-                        count += 1
-                    }
-                }
-                context.closePDF()
-            } catch { context.closePDF(); try? FileManager.default.removeItem(at: url); throw error }
-            guard count > 0 else { try? FileManager.default.removeItem(at: url); throw ScannerError.outputFailed(String(localized: "There are no pages to export.")) }
+            let count = try await writePDF(pages: pages, to: url, settings: settings, offset: 0, total: pages.count, progress: onProgress)
             return ScanJobResult(outputURLs: [url], pagesScanned: count, outputByteCount: fileSize(url))
         }
-        if options.export.outputFormat == .pdf || options.export.outputFormat == .searchablePDF, options.export.exportMode == .separateSheets {
-            // Only one sheet's pages are in memory at a time.
-            var urls: [URL] = []; var count = 0; var bytes: Int64 = 0
-            for sheet in Self.sheets(pages, side: \.side) {
-                var frames: [PageFrame] = []
-                for page in sheet {
-                    onProgress?(.writingPage(page: count + frames.count + 1, of: pages.count, recognizingText: options.export.outputFormat == .searchablePDF))
-                    if let frame = try process(page, options: options) { frames.append(frame) }
-                }
-                guard !frames.isEmpty else { continue }
-                let url = uniqueURL(folder: destinationFolder, name: Self.renderName(options.export, date: date, naming: documentName, page: urls.count + 1, side: Self.sheetSide(frames)), ext: "pdf")
-                try await writePDF(frames: frames, to: url, searchable: options.export.outputFormat == .searchablePDF, options: options)
-                count += frames.count; bytes += fileSize(url); urls.append(url)
-            }
-            guard count > 0 else { throw ScannerError.outputFailed("No non-blank pages were received from the scanner.") }
-            return ScanJobResult(outputURLs: urls, pagesScanned: count, outputByteCount: bytes)
-        }
 
-        var urls: [URL] = []; var count = 0; var bytes: Int64 = 0
-        for (index, page) in pages.enumerated() {
-            onProgress?(.writingPage(page: index + 1, of: pages.count, recognizingText: options.export.outputFormat == .searchablePDF))
-            guard let frame = try process(page, options: options) else { continue }
-            let ext: String
-            switch options.export.outputFormat { case .pdf, .searchablePDF: ext = "pdf"; case .jpeg: ext = "jpg"; case .png: ext = "png"; case .tiff: ext = "tiff" }
-            let url = uniqueURL(folder: destinationFolder, name: Self.renderName(options.export, date: date, naming: documentName, page: count + 1, side: frame.side.rawValue), ext: ext)
-            switch options.export.outputFormat {
-            case .pdf, .searchablePDF: try await writePDF(frames: [frame], to: url, searchable: options.export.outputFormat == .searchablePDF, options: options)
-            case .jpeg: try encode(frame: frame, to: url, type: .jpeg, quality: options.export.jpegQuality)
-            case .png: try encode(frame: frame, to: url, type: .png, quality: 1)
-            case .tiff: try encode(frame: frame, to: url, type: .tiff, quality: 1)
+        let isPDF = settings.outputFormat == .pdf || settings.outputFormat == .searchablePDF
+        let bySheet = isPDF && settings.exportMode == .separateSheets
+        let groups = bySheet ? Self.sheets(pages, side: \.side) : pages.map { [$0] }
+        let ext: String
+        switch settings.outputFormat {
+        case .pdf, .searchablePDF: ext = "pdf"
+        case .jpeg: ext = "jpg"
+        case .png: ext = "png"
+        case .tiff: ext = "tiff"
+        }
+        var urls: [URL] = []
+        var count = 0
+        var bytes: Int64 = 0
+        for group in groups {
+            let frames = try group.compactMap { try $0.load() }
+            guard let first = frames.first else { continue }
+            let filePages = frames.map(ExportPage.init)
+            let documentName: DocumentNaming
+            if let sharedNaming {
+                documentName = sharedNaming
+            } else {
+                documentName = await documentNaming(for: settings, language: ocrLanguage, people: people,
+                                                    pages: filePages, offset: count, total: pages.count)
             }
-            count += 1; bytes += fileSize(url); urls.append(url)
+            let name = Self.renderName(settings, date: date, naming: documentName, page: urls.count + 1, side: Self.sheetSide(frames))
+            let url = uniqueURL(folder: destinationFolder, name: name, ext: ext)
+            if !isPDF {
+                onProgress?(.writingPage(page: count + 1, of: pages.count, recognizingText: false))
+            }
+            switch settings.outputFormat {
+            case .pdf, .searchablePDF:
+                _ = try await writePDF(pages: filePages, to: url, settings: settings, offset: count, total: pages.count, progress: onProgress)
+            case .jpeg: try encode(frame: first, to: url, type: .jpeg, quality: settings.jpegQuality)
+            case .png: try encode(frame: first, to: url, type: .png, quality: 1)
+            case .tiff: try encode(frame: first, to: url, type: .tiff, quality: 1)
+            }
+            count += frames.count
+            bytes += fileSize(url)
+            urls.append(url)
         }
         guard count > 0 else { throw ScannerError.outputFailed("No non-blank pages were received from the scanner.") }
         return ScanJobResult(outputURLs: urls, pagesScanned: count, outputByteCount: bytes)
@@ -183,43 +201,6 @@ final class ScanOutputWriter {
         return image
     }
 
-    private func writeProcessed(_ frames: [PageFrame], options: ScanOptions, destinationFolder: URL, ocrLanguage: OCRLanguage, people: String) async throws -> ScanJobResult {
-        guard !frames.isEmpty else { throw ScannerError.outputFailed("No non-blank pages were received from the scanner.") }
-        try FileManager.default.createDirectory(at: destinationFolder, withIntermediateDirectories: true)
-        let date = Date()
-        let documentName = await documentNaming(for: options.export.filenameTemplate, language: ocrLanguage, people: people, frames: frames.map { frame in { frame } })
-        if (options.export.outputFormat == .pdf || options.export.outputFormat == .searchablePDF) && options.export.exportMode == .combinedPDF {
-            let url = uniqueURL(folder: destinationFolder, name: Self.renderName(options.export, date: date, naming: documentName, page: nil, side: nil), ext: "pdf")
-            try await writePDF(frames: frames, to: url, searchable: options.export.outputFormat == .searchablePDF, options: options)
-            return ScanJobResult(outputURLs: [url], pagesScanned: frames.count, outputByteCount: fileSize(url))
-        }
-        if options.export.outputFormat == .pdf || options.export.outputFormat == .searchablePDF, options.export.exportMode == .separateSheets {
-            var urls: [URL] = []
-            for (index, sheet) in Self.sheets(frames, side: \.side).enumerated() {
-                let url = uniqueURL(folder: destinationFolder, name: Self.renderName(options.export, date: date, naming: documentName, page: index + 1, side: Self.sheetSide(sheet)), ext: "pdf")
-                try await writePDF(frames: sheet, to: url, searchable: options.export.outputFormat == .searchablePDF, options: options)
-                urls.append(url)
-            }
-            return ScanJobResult(outputURLs: urls, pagesScanned: frames.count, outputByteCount: urls.reduce(0) { $0 + fileSize($1) })
-        }
-
-        var urls: [URL] = []
-        for (index, frame) in frames.enumerated() {
-            let ext: String
-            switch options.export.outputFormat { case .pdf, .searchablePDF: ext = "pdf"; case .jpeg: ext = "jpg"; case .png: ext = "png"; case .tiff: ext = "tiff" }
-            let name = Self.renderName(options.export, date: date, naming: documentName, page: index + 1, side: frame.side.rawValue)
-            let url = uniqueURL(folder: destinationFolder, name: name, ext: ext)
-            switch options.export.outputFormat {
-            case .pdf, .searchablePDF: try await writePDF(frames: [frame], to: url, searchable: options.export.outputFormat == .searchablePDF, options: options)
-            case .jpeg: try encode(frame: frame, to: url, type: .jpeg, quality: options.export.jpegQuality)
-            case .png: try encode(frame: frame, to: url, type: .png, quality: 1)
-            case .tiff: try encode(frame: frame, to: url, type: .tiff, quality: 1)
-            }
-            urls.append(url)
-        }
-        return ScanJobResult(outputURLs: urls, pagesScanned: frames.count, outputByteCount: urls.reduce(0) { $0 + fileSize($1) })
-    }
-
     private func encode(frame: PageFrame, to url: URL, type: NSBitmapImageRep.FileType, quality: Double) throws {
         guard let image = NSImage(data: frame.data)?.cgImage(forProposedRect: nil, context: nil, hints: nil) else { throw ScannerError.outputFailed("Could not encode page \(frame.pageIndex).") }
         let rep = NSBitmapImageRep(cgImage: image)
@@ -227,15 +208,22 @@ final class ScanOutputWriter {
         try data.write(to: url, options: .atomic)
     }
 
-    private func writePDF(frames: [PageFrame], to url: URL, searchable: Bool, options: ScanOptions) async throws {
+    private func writePDF(pages: [ExportPage], to url: URL, settings: ExportSettings, offset: Int, total: Int, progress: ((ExportProgress) -> Void)?) async throws -> Int {
         guard let consumer = CGDataConsumer(url: url as CFURL), let context = CGContext(consumer: consumer, mediaBox: nil, nil) else { throw ScannerError.outputFailed("Could not write PDF to \(url.path).") }
+        let searchable = settings.outputFormat == .searchablePDF
+        var count = 0
         do {
-            for frame in frames {
-                let image = try decode(frame, quality: frame.isLineart ? 1 : options.export.jpegQuality)
-                let lines = searchable ? try await recognizeText(in: image, languages: options.export.ocrLanguages) : []
+            for (index, page) in pages.enumerated() {
+                progress?(.writingPage(page: offset + index + 1, of: total, recognizingText: searchable))
+                guard let frame = try page.load() else { continue }
+                let image = try decode(frame, quality: frame.isLineart ? 1 : settings.jpegQuality)
+                let lines = searchable ? try await recognizeText(in: image, languages: settings.ocrLanguages) : []
                 writePDFPage(frame: frame, image: image, lines: lines, context: context)
+                count += 1
             }
+            guard count > 0 else { throw ScannerError.outputFailed(String(localized: "There are no pages to export.")) }
             context.closePDF()
+            return count
         } catch { context.closePDF(); try? FileManager.default.removeItem(at: url); throw error }
     }
 
@@ -273,18 +261,18 @@ final class ScanOutputWriter {
         context.restoreGState()
     }
 
-    /// The document tokens for the whole batch, from the text Vision reads on
+    /// The document tokens for one file or the whole batch, from the text Vision reads on
     /// the first pages. Only runs for the tokens the template asks for; any
     /// failure leaves them empty so the export itself is never held up.
-    private func documentNaming(for template: String, language: OCRLanguage, people: String, frames: [() throws -> PageFrame?]) async -> DocumentNaming {
-        let wantsName = template.contains("{name}") && nameSuggester != nil
-        let wantsAnalysis = Self.analysisTokens.contains(where: template.contains)
+    private func documentNaming(for settings: ExportSettings, language: OCRLanguage, people: String, pages: [ExportPage], offset: Int = 0, total: Int? = nil) async -> DocumentNaming {
+        let wantsName = settings.filenameTemplate.contains("{name}") && nameSuggester != nil
+        let wantsAnalysis = settings.usesDocumentMetadata
         guard wantsName || wantsAnalysis else { return DocumentNaming() }
         var pageTexts: [String] = []
-        let pagesToRead = min(frames.count, 3)
-        for (index, frame) in frames.prefix(pagesToRead).enumerated() {
-            onProgress?(.readingText(page: index + 1, of: pagesToRead))
-            guard let frame = try? frame(), let image = try? decode(frame), let lines = try? await recognizeText(in: image, languages: [language.visionCode]) else { continue }
+        let pagesToRead = min(pages.count, 3)
+        for (index, page) in pages.prefix(pagesToRead).enumerated() {
+            onProgress?(.readingText(page: offset + index + 1, of: total ?? pagesToRead))
+            guard let frame = try? page.load(), let image = try? decode(frame), let lines = try? await recognizeText(in: image, languages: [language.visionCode]) else { continue }
             pageTexts.append(lines.map(\.text).joined(separator: "\n"))
             // {name} only needs the start; the document's date can be further down.
             if !wantsAnalysis, pageTexts.joined().count >= 400 { break }

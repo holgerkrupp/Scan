@@ -152,12 +152,25 @@ nonisolated struct ImageProcessingSettings: Hashable, Sendable, Codable {
         whitenPaper = try container.decodeIfPresent(Bool.self, forKey: .whitenPaper) ?? false
     }
 }
+nonisolated enum FilenameAnalysis: String, Sendable, Codable {
+    case perFile, batch
+}
+
 nonisolated struct ExportSettings: Hashable, Sendable, Codable {
     var outputFormat: ScanOutputFormat = .pdf
     var sizePreset: ScanFileSizePreset = .balanced
     var outputDPI: Int = 200
     var jpegQuality: Double = 0.82
     var exportMode: ScanExportMode = .combinedPDF
+    var filenameAnalysis: FilenameAnalysis = .perFile
+    var combinesPages: Bool {
+        (outputFormat == .pdf || outputFormat == .searchablePDF) && exportMode == .combinedPDF
+    }
+    var usesDocumentMetadata: Bool {
+        ["{docdate}", "{sender}", "{type}", "{subject}", "{person}"].contains(where: filenameTemplate.contains)
+    }
+    var usesDocumentContent: Bool { filenameTemplate.contains("{name}") || usesDocumentMetadata }
+
     /// `{name}` is proposed from the document's text by the on-device model.
     var filenameTemplate = ExportSettings.defaultFilenameTemplate
     static let defaultFilenameTemplate = "{date}-{time}-{name}"
@@ -206,6 +219,8 @@ nonisolated extension ExportSettings {
         outputDPI = try container.decodeIfPresent(Int.self, forKey: .outputDPI) ?? outputDPI
         jpegQuality = try container.decodeIfPresent(Double.self, forKey: .jpegQuality) ?? jpegQuality
         exportMode = try container.decodeIfPresent(ScanExportMode.self, forKey: .exportMode) ?? exportMode
+        // Older profiles shared the naming analysis across the whole batch.
+        filenameAnalysis = try container.decodeIfPresent(FilenameAnalysis.self, forKey: .filenameAnalysis) ?? .batch
         filenameTemplate = try container.decodeIfPresent(String.self, forKey: .filenameTemplate) ?? filenameTemplate
         ocrLanguages = try container.decodeIfPresent([String].self, forKey: .ocrLanguages) ?? ocrLanguages
         automaticallySaveAfterScanning = try container.decodeIfPresent(Bool.self, forKey: .automaticallySaveAfterScanning) ?? automaticallySaveAfterScanning
@@ -353,7 +368,11 @@ nonisolated struct ScanProfileStore {
         let markedKey = "scan.profiles.includedProfilesMarked"
         guard !defaults.bool(forKey: markedKey) else { return profiles }
         let marked = profiles.map { profile in
-            guard !profile.isIncluded, let index = ScanProfile.shippedNames.firstIndex(of: profile.name), profile.options == ScanProfile.defaults[index].options else { return profile }
+            guard !profile.isIncluded, let index = ScanProfile.shippedNames.firstIndex(of: profile.name) else { return profile }
+            // This migration predates the filename analysis setting.
+            var shipped = ScanProfile.defaults[index].options
+            shipped.export.filenameAnalysis = profile.options.export.filenameAnalysis
+            guard profile.options == shipped else { return profile }
             return ScanProfile(id: profile.id, isIncluded: true, name: ScanProfile.defaults[index].name, options: profile.options)
         }
         save(marked); defaults.set(true, forKey: markedKey)
